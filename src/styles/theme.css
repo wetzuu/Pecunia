@@ -1,0 +1,96 @@
+/* ============================================================
+   Pecunia · Clarity over clutter
+   Design tokens: a light, wabi-sabi aesthetic.
+   Warm rice-paper, sumi ink, clay, moss, ochre. Matte, hand-made,
+   asymmetric, calm — beauty in imperfection and empty space.
+   ============================================================ */
+
+:root {
+  /* --- Surfaces: washi / rice paper, warm and matte --- */
+  --bg-abyss: #e8e0d1;        /* recessed insets, input wells, bar tracks */
+  --bg-charcoal: #f4efe6;     /* app background (rice paper) */
+  --bg-walnut: #f0e9dc;       /* sidebar / modal ground */
+  --bg-leather: #faf6ed;      /* cards — cleaner washi that lifts off the ground */
+  --bg-leather-hi: #f3ecdd;   /* hovered card / surface */
+  --bg-stone: #f1eadc;        /* recessed stone insets */
+
+  /* --- Borders & hairline ink lines --- */
+  --line-soft: rgba(51, 48, 43, 0.10);
+  --line-mid: rgba(51, 48, 43, 0.18);
+  --line-strong: rgba(51, 48, 43, 0.32);
+  --line-shadow: rgba(51, 48, 43, 0.08);
+
+  /* --- Sumi-ink text --- */
+  --ink: #33302b;             /* primary sumi ink */
+  --ink-soft: #56514a;        /* secondary */
+  --ink-faint: #857c6d;       /* muted / labels */
+  --ink-ghost: #a89e8c;       /* disabled / hints */
+
+  /* --- Natural pigment accents (matte) --- */
+  --gold: #b8925a;            /* ochre — primary accent (name kept for reuse) */
+  --gold-bright: #c7a56b;
+  --gold-deep: #977336;
+  --brass: #a6674a;           /* clay */
+  --brass-soft: #b98a72;
+
+  /* --- Semantic (all muted, earthen) --- */
+  --emerald: #6f7a5a;         /* moss — success / income */
+  --emerald-bright: #79855f;
+  --crimson: #9a5b46;         /* burnt clay — danger */
+  --crimson-bright: #a8624a;
+  --sapphire: #5f7080;        /* indigo stone — neutral info */
+  --amethyst: #7a6270;        /* muted aubergine */
+
+  /* --- Chart series (aged natural pigments) --- */
+  --c-1: #a6674a;             /* clay */
+  --c-2: #6f7a5a;             /* moss */
+  --c-3: #b8925a;             /* ochre */
+  --c-4: #5f7080;             /* indigo stone */
+  --c-5: #8a7b60;             /* khaki stone */
+  --c-6: #7a6270;             /* aubergine */
+  --c-7: #97824d;             /* olive gold */
+  --c-8: #b0765a;             /* sienna */
+
+  /* --- Typography --- */
+  --font-serif: 'Zen Old Mincho', 'Cormorant Garamond', 'Iowan Old Style',
+    'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Zen Kaku Gothic New', 'Inter', -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* --- Radii — soft, slightly organic --- */
+  --r-sm: 5px;
+  --r-md: 9px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+
+  /* --- Shadows: very soft, warm, matte — barely there --- */
+  --shadow-sm: 0 1px 2px rgba(51, 48, 43, 0.05);
+  --shadow-md: 0 3px 14px rgba(51, 48, 43, 0.07);
+  --shadow-lg: 0 16px 46px rgba(51, 48, 43, 0.12);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --glow-gold: 0 0 0 1px rgba(184, 146, 90, 0.35);
+
+  /* --- Motion --- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* --- Layout --- */
+  --sidebar-w: 268px;
+  --topbar-h: 76px;
+  --content-max: 1300px;
+}
+
+/* Rice-paper grain, reused across surfaces */
+.tex-parchment {
+  background-image:
+    radial-gradient(
+      120% 120% at 0% 0%,
+      rgba(166, 103, 74, 0.04) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      120% 120% at 100% 100%,
+      rgba(111, 122, 90, 0.04) 0%,
+      transparent 45%
+    );
+}
