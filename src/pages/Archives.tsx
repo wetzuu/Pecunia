@@ -55,6 +55,10 @@ export function Archives() {
     notify('Your data has been exported.', 'gold');
   }
 
+  function locateExport() {
+    notify('Check your browser’s Downloads folder — pages can’t open it directly.', 'gold');
+  }
+
   function importData(file: File) {
     const reader = new FileReader();
     reader.onload = () => {
@@ -215,6 +219,16 @@ export function Archives() {
           </div>
           <Button onClick={exportData}>
             <Icon name="download" size={16} /> Export
+          </Button>
+        </div>
+
+        <div className="danger-row">
+          <div className="danger-row__text">
+            <h4>Locate</h4>
+            <p>Browsers keep exports in your Downloads folder.</p>
+          </div>
+          <Button onClick={locateExport}>
+            <Icon name="search" size={16} /> Locate
           </Button>
         </div>
 
