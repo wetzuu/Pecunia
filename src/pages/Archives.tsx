@@ -6,6 +6,9 @@ import { TextInput } from '@/components/ui/Field';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useStore } from '@/store/useStore';
 import { useToast } from '@/store/useToast';
+import { isDesktopApp, locateFile, saveExportToDocuments } from '@/lib/desktopExport';
+
+const LAST_EXPORT_PATH_KEY = 'pecunia-last-export-path';
 
 const CURRENCIES = [
   { symbol: '₱', code: 'PHP' },
@@ -30,9 +33,12 @@ export function Archives() {
   const [newMethod, setNewMethod] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [lastExportPath, setLastExportPath] = useState<string | null>(() =>
+    localStorage.getItem(LAST_EXPORT_PATH_KEY)
+  );
   const fileRef = useRef<HTMLInputElement>(null);
 
-  function exportData() {
+  async function exportData() {
     const state = useStore.getState();
     const payload = {
       transactions: state.transactions,
@@ -43,16 +49,48 @@ export function Archives() {
       settings: state.settings,
       exportedAt: new Date().toISOString(),
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json',
-    });
+    const contents = JSON.stringify(payload, null, 2);
+    const filename = `serva-ledger-${new Date().toISOString().slice(0, 10)}.json`;
+
+    if (isDesktopApp()) {
+      try {
+        const path = await saveExportToDocuments(filename, contents);
+        setLastExportPath(path);
+        localStorage.setItem(LAST_EXPORT_PATH_KEY, path);
+        notify('Your data has been exported to Documents/Pecunia.', 'gold');
+        return;
+      } catch {
+        notify('Could not save the export file.', 'danger');
+        return;
+      }
+    }
+
+    const blob = new Blob([contents], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `serva-ledger-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+    setLastExportPath(null);
+    localStorage.removeItem(LAST_EXPORT_PATH_KEY);
     notify('Your data has been exported.', 'gold');
+  }
+
+  async function locateExport() {
+    if (!isDesktopApp()) {
+      notify('Check your browser’s Downloads folder — pages can’t open it directly.', 'gold');
+      return;
+    }
+    if (!lastExportPath) {
+      notify('Export your data first.', 'gold');
+      return;
+    }
+    try {
+      await locateFile(lastExportPath);
+    } catch {
+      notify('Could not locate the exported file.', 'danger');
+    }
   }
 
   function importData(file: File) {
@@ -215,6 +253,20 @@ export function Archives() {
           </div>
           <Button onClick={exportData}>
             <Icon name="download" size={16} /> Export
+          </Button>
+        </div>
+
+        <div className="danger-row">
+          <div className="danger-row__text">
+            <h4>Locate</h4>
+            <p>
+              {isDesktopApp()
+                ? 'Open the folder where your last export was saved.'
+                : 'Browsers keep exports in your Downloads folder.'}
+            </p>
+          </div>
+          <Button onClick={locateExport} disabled={isDesktopApp() && !lastExportPath}>
+            <Icon name="search" size={16} /> Locate
           </Button>
         </div>
 
