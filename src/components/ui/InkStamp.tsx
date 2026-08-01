@@ -3,58 +3,55 @@ import { motion } from 'framer-motion';
 interface InkStampProps {
   size?: number;
   tone?: 'clay' | 'ink' | 'moss';
+  label?: string;
 }
 
 const TONES: Record<string, string> = {
-  clay: '#a6674a',
-  moss: '#6f7a5a',
-  ink: '#33302b',
+  clay: '#7d3b3b',
+  moss: '#2f5241',
+  ink: '#23201c',
 };
 
 /**
- * An ensō — the zen ink-brush circle — drawn in a single breath.
- * A quiet, wabi-sabi confirmation: imperfect, open, and complete in itself.
+ * A rubber stamp pressed onto the page to confirm an entry. It lands
+ * slightly off-square and a touch heavy, then settles — the way a real
+ * stamp does when you lift your hand off it.
  */
-export function InkStamp({ size = 104, tone = 'clay' }: InkStampProps) {
-  const stroke = TONES[tone];
-  // A near-closed circle with a deliberate opening — the ensō's gap.
-  const d =
-    'M74 30 C86 40 90 58 84 74 C78 90 60 96 44 92 C26 88 16 72 18 55 C20 38 34 24 52 22 C60 21 68 23 74 27';
+export function InkStamp({ size = 132, tone = 'clay', label = 'Recorded' }: InkStampProps) {
+  const colour = TONES[tone];
 
   return (
-    <div style={{ display: 'grid', placeItems: 'center' }} aria-hidden="true">
-      <motion.svg
-        width={size}
-        height={size}
-        viewBox="0 0 104 104"
-        fill="none"
-        initial={{ rotate: -12 }}
-        animate={{ rotate: 0 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        style={{ filter: 'drop-shadow(0 2px 5px rgba(51,48,43,0.14))' }}
-      >
-        {/* faint ink wash behind the stroke */}
-        <motion.path
-          d={d}
-          stroke={stroke}
-          strokeOpacity={0.14}
-          strokeWidth={13}
+    <motion.div
+      aria-hidden="true"
+      initial={{ scale: 1.5, opacity: 0, rotate: -9 }}
+      animate={{ scale: 1, opacity: 0.88, rotate: -3.5 }}
+      transition={{ type: 'spring', stiffness: 520, damping: 26, mass: 0.7 }}
+      style={{
+        width: size,
+        display: 'grid',
+        placeItems: 'center',
+        gap: 6,
+        padding: '14px 10px',
+        color: colour,
+        border: `2px solid ${colour}`,
+        borderRadius: 3,
+        fontFamily: "'Inter', sans-serif",
+        fontSize: 11,
+        fontWeight: 600,
+        letterSpacing: '0.24em',
+        textTransform: 'uppercase',
+      }}
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M5 12.5 L9.5 17 L19 7"
+          stroke={colour}
+          strokeWidth="2"
           strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.62, ease: 'easeInOut' }}
+          strokeLinejoin="round"
         />
-        {/* the brush stroke, tapering via width + dash draw */}
-        <motion.path
-          d={d}
-          stroke={stroke}
-          strokeWidth={7}
-          strokeLinecap="round"
-          initial={{ pathLength: 0, opacity: 0.4 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 0.62, ease: 'easeInOut' }}
-        />
-      </motion.svg>
-    </div>
+      </svg>
+      {label}
+    </motion.div>
   );
 }

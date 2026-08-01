@@ -8,10 +8,10 @@ export interface NavRoute {
 }
 
 export const NAV_ROUTES: NavRoute[] = [
-  { path: '/', label: 'Overview', plain: 'At a glance', icon: 'hall' },
-  { path: '/ledger', label: 'Ledger', plain: 'All entries', icon: 'ledger' },
-  { path: '/allocation', label: 'Budgets', plain: 'Monthly limits', icon: 'allocation' },
-  { path: '/reports', label: 'Insights', plain: 'Trends & charts', icon: 'reports' },
-  { path: '/accounts', label: 'Categories', plain: 'Organise', icon: 'accounts' },
-  { path: '/archives', label: 'Settings', plain: 'Preferences', icon: 'archives' },
+  { path: '/', label: 'Overview', plain: 'Today’s page', icon: 'hall' },
+  { path: '/ledger', label: 'Ledger', plain: 'Every entry', icon: 'ledger' },
+  { path: '/allocation', label: 'Budgets', plain: 'Sums set aside', icon: 'allocation' },
+  { path: '/reports', label: 'Insights', plain: 'The year in figures', icon: 'reports' },
+  { path: '/accounts', label: 'Categories', plain: 'Sections of the book', icon: 'accounts' },
+  { path: '/archives', label: 'Settings', plain: 'The archive drawer', icon: 'archives' },
 ];

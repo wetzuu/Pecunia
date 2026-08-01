@@ -88,10 +88,10 @@ export function TransactionEditor() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const amount = parseFloat(form.amount);
-    if (!form.title.trim()) return setError('Please give the entry a title.');
+    if (!form.title.trim()) return setError('An entry needs a name.');
     if (!Number.isFinite(amount) || amount <= 0)
-      return setError('Enter an amount greater than zero.');
-    if (!form.categoryId) return setError('Choose a category for the entry.');
+      return setError('Write a sum greater than nothing.');
+    if (!form.categoryId) return setError('File it under a section.');
 
     const payload = {
       type: form.type,
@@ -107,7 +107,7 @@ export function TransactionEditor() {
 
     if (editing) {
       updateTransaction(editing.id, payload);
-      notify('Changes saved.', 'gold');
+      notify('The entry has been amended.', 'gold');
       close();
     } else {
       // ensō brush flourish before closing
@@ -115,7 +115,7 @@ export function TransactionEditor() {
       addTransaction(payload);
       window.setTimeout(() => {
         notify(
-          form.type === 'income' ? 'Income noted.' : 'Entry added to the ledger.',
+          form.type === 'income' ? 'Received, and noted.' : 'Entered in the ledger.',
           form.type === 'income' ? 'income' : 'gold',
         );
         close();
@@ -130,7 +130,7 @@ export function TransactionEditor() {
       </Button>
       <Button variant="primary" type="submit" form="txn-form" disabled={sealing}>
         <Icon name="check" size={16} />
-        {editing ? 'Save changes' : 'Save entry'}
+        {editing ? 'Save it' : 'Enter it'}
       </Button>
     </>
   );
@@ -139,11 +139,11 @@ export function TransactionEditor() {
     <Modal
       open={open}
       onClose={close}
-      title={editing ? 'Edit entry' : 'New entry'}
+      title={editing ? 'Revise this entry' : 'A new entry'}
       subtitle={
         editing
-          ? 'Revise the details of this entry.'
-          : 'Note a transaction in your ledger.'
+          ? 'Amend what was written here.'
+          : 'Set it down while it is fresh.'
       }
       footer={footer}
     >
@@ -206,7 +206,7 @@ export function TransactionEditor() {
 
         <div className="form-grid">
           <Select
-            label="Category"
+            label="Section"
             value={form.categoryId}
             onChange={(e) => set('categoryId', e.target.value)}
           >
@@ -217,7 +217,7 @@ export function TransactionEditor() {
             ))}
           </Select>
           <Select
-            label="Payment Method"
+            label="Method"
             value={form.paymentMethod}
             onChange={(e) => set('paymentMethod', e.target.value)}
           >
@@ -249,8 +249,8 @@ export function TransactionEditor() {
         </div>
 
         <Select
-          label="Recurring"
-          hint="For entries that repeat, like bills or subscriptions."
+          label="Repeats"
+          hint="For the sums that come round again — rent, dues, subscriptions."
           value={form.recurring}
           onChange={(e) => set('recurring', e.target.value as FormState['recurring'])}
         >
@@ -262,7 +262,7 @@ export function TransactionEditor() {
 
         <TextArea
           label="Notes"
-          placeholder="A note to your future self…"
+          placeholder="Anything worth remembering about it…"
           value={form.notes}
           onChange={(e) => set('notes', e.target.value)}
         />

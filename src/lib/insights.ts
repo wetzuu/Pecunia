@@ -313,9 +313,9 @@ function buildNarratives(input: NarrativeInput): Narrative[] {
     out.push({
       id: 'top-cat',
       tone: 'gold',
-      text: `Most of your spending went to ${topCategory.name} this month, ${Math.round(
+      text: `Most of what you spent this month went to ${topCategory.name} — ${Math.round(
         topCategory.share,
-      )}% of the total.`,
+      )}% of the whole.`,
     });
   }
 
@@ -326,7 +326,7 @@ function buildNarratives(input: NarrativeInput): Narrative[] {
       tone: less ? 'emerald' : 'crimson',
       text: `You spent ${Math.abs(Math.round(monthChangePct))}% ${
         less ? 'less' : 'more'
-      } than last month.`,
+      } than you did last month.`,
     });
   }
 
@@ -366,12 +366,12 @@ function buildNarratives(input: NarrativeInput): Narrative[] {
       tone: savingsRate >= 20 ? 'emerald' : 'neutral',
       text:
         savingsRate >= 20
-          ? `A calm month. You kept ${Math.round(
+          ? `A steady month. You kept ${Math.round(
               savingsRate,
-            )}% of your income.`
-          : `You saved ${Math.round(
+            )}% of what came in.`
+          : `You kept ${Math.round(
               savingsRate,
-            )}% of your income this month.`,
+            )}% of what came in this month.`,
     });
   }
 
@@ -379,7 +379,7 @@ function buildNarratives(input: NarrativeInput): Narrative[] {
     out.push({
       id: 'empty',
       tone: 'neutral',
-      text: 'The ledger is quiet. Add an entry whenever you’re ready.',
+      text: 'The book is quiet. Write something down whenever you are ready.',
     });
   }
 

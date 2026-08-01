@@ -48,10 +48,12 @@ export function Modal({
         >
           <motion.div
             className={wide ? 'modal modal--wide' : 'modal'}
-            initial={{ opacity: 0, y: 18, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            /* the sheet unfolds towards the reader */
+            initial={{ opacity: 0, y: -10, rotateX: -6 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+            exit={{ opacity: 0, y: -8, rotateX: -4 }}
+            transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
+            style={{ transformPerspective: 1400, transformOrigin: 'top center' }}
             onMouseDown={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"

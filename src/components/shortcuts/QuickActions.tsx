@@ -30,7 +30,7 @@ export function QuickActions({ onManage }: QuickActionsProps) {
               sc.type === 'income' ? 'income' : 'gold',
             );
           }}
-          aria-label={`Record ${sc.label}, ${formatCurrency(sc.amount, symbol)}`}
+          aria-label={`Enter ${sc.label}, ${formatCurrency(sc.amount, symbol)}`}
         >
           <span className="shortcut__crest">
             <CrestIcon crest={sc.crest} size={18} />
@@ -48,8 +48,8 @@ export function QuickActions({ onManage }: QuickActionsProps) {
           <Icon name="plus" size={18} />
         </span>
         <span className="shortcut__body">
-          <span className="shortcut__label">Manage Shortcuts</span>
-          <span className="shortcut__amount">Create · reorder · edit</span>
+          <span className="shortcut__label">Manage these</span>
+          <span className="shortcut__amount">Draw up, reorder, revise</span>
         </span>
       </button>
     </div>

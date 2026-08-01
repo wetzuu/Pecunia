@@ -74,55 +74,53 @@ export function Allocation() {
 
   return (
     <div className="page">
-      <div className="stat-grid">
+      <div className="notes-row">
         <StatCard
-          label="Total Budgeted"
+          label="Allotted"
           value={formatCurrency(totalLimit, symbol)}
-          crest="chest"
-          tone="gold"
-          footNote="Monthly limits"
+          footNote="monthly limits"
         />
         <StatCard
-          label="Spent This Month"
+          label="Drawn down"
           value={formatCurrency(totalSpent, symbol)}
-          crest="scroll"
-          footNote={`${Math.round(totalLimit > 0 ? (totalSpent / totalLimit) * 100 : 0)}% of budget`}
+          footNote={`${Math.round(
+            totalLimit > 0 ? (totalSpent / totalLimit) * 100 : 0,
+          )}% of allotment`}
         />
         <StatCard
           label="Remaining"
           value={formatCurrency(Math.max(0, totalLimit - totalSpent), symbol)}
-          crest="coins"
           tone={totalSpent > totalLimit ? 'crimson' : 'emerald'}
         />
         <StatCard
-          label="Over Budget"
+          label="Over limit"
           value={String(overCount)}
-          crest="anvil"
           tone={overCount > 0 ? 'crimson' : 'default'}
+          footNote={overCount === 1 ? 'section' : 'sections'}
         />
       </div>
 
       <Card>
         <div className="card__header">
           <div>
-            <h2 className="card__title">Budgets</h2>
+            <h2 className="card__title">Allotments</h2>
             <p className="section-head__sub">
-              A gentle monthly limit for each category, nothing more.
+              A page set aside for each section of the book.
             </p>
           </div>
           <Button variant="primary" onClick={openNew}>
-            <Icon name="plus" size={16} /> Set a budget
+            <Icon name="plus" size={15} /> Allot a sum
           </Button>
         </div>
 
         {rows.length === 0 ? (
           <EmptyState
-            title="No budgets set."
-            text="Set a monthly limit for a category to keep spending gently in view."
+            title="No sums have been allotted."
+            text="Set aside a monthly figure for a section, and its page will keep count for you."
             art="chest"
             action={
               <Button variant="primary" onClick={openNew}>
-                <Icon name="plus" size={16} /> Set your first budget
+                <Icon name="plus" size={15} /> Allot the first sum
               </Button>
             }
           />
@@ -131,54 +129,76 @@ export function Allocation() {
             {rows.map((r) => {
               const state = r.pct > 100 ? 'over' : r.pct > 80 ? 'warn' : 'ok';
               return (
-                <div className="budget card--stone" key={r.id}>
+                <div className="budget" key={r.id}>
                   <div className="budget__head">
                     <div className="budget__ident">
                       <span className="budget__crest">
-                        <CrestIcon crest={r.cat!.crest} size={20} />
+                        <CrestIcon crest={r.cat!.crest} size={19} />
                       </span>
                       <div>
                         <div className="budget__name">{r.cat!.name}</div>
                         <div className="budget__sub">
                           {r.pct > 100
                             ? `Over by ${formatCurrency(r.spent - r.limit, symbol)}`
-                            : `${formatCurrency(r.limit - r.spent, symbol)} remaining`}
+                            : `${formatCurrency(r.limit - r.spent, symbol)} still to draw`}
                         </div>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                       <div className="budget__figures">
-                        <div className="budget__spent">{formatCurrency(r.spent, symbol)}</div>
-                        <div className="budget__limit">of {formatCurrency(r.limit, symbol)}</div>
+                        <div className="budget__spent">
+                          {formatCurrency(r.spent, symbol)}
+                        </div>
+                        <div className="budget__limit">
+                          of {formatCurrency(r.limit, symbol)}
+                        </div>
                       </div>
-                      <div style={{ display: 'flex', gap: 2 }}>
+                      <div style={{ display: 'flex', gap: 1 }}>
                         <button
                           className="btn btn--ghost btn--icon btn--sm"
                           onClick={() => openEdit(r.categoryId, r.limit)}
-                          aria-label={`Edit ${r.cat!.name} budget`}
+                          aria-label={`Edit ${r.cat!.name} allotment`}
                         >
-                          <Icon name="edit" size={15} />
+                          <Icon name="edit" size={14} />
                         </button>
                         <button
                           className="btn btn--ghost btn--icon btn--sm"
                           onClick={() => removeBudget(r.categoryId)}
-                          aria-label={`Remove ${r.cat!.name} budget`}
+                          aria-label={`Remove ${r.cat!.name} allotment`}
                         >
-                          <Icon name="trash" size={15} />
+                          <Icon name="trash" size={14} />
                         </button>
                       </div>
                     </div>
                   </div>
-                  <div className="bar">
+
+                  {/* an inked ruler, ticked in tenths */}
+                  <div
+                    className="ruler"
+                    role="progressbar"
+                    aria-valuenow={Math.round(r.pct)}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`${r.cat!.name} allotment drawn down`}
+                  >
                     <div
-                      className="bar__fill"
+                      className="ruler__fill"
                       data-state={state}
                       style={{ width: `${clamp(r.pct, 0, 100)}%` }}
                     />
                   </div>
+
                   <div className="budget__foot">
-                    <span>{Math.round(r.pct)}% spent</span>
-                    <span>{state === 'over' ? 'Over budget' : state === 'warn' ? 'Nearing limit' : 'Comfortable'}</span>
+                    <span className="budget__pct">
+                      {Math.round(r.pct)}% drawn
+                    </span>
+                    <span className="budget__state" data-state={state}>
+                      {state === 'over'
+                        ? 'Over allotment'
+                        : state === 'warn'
+                          ? 'Nearing limit'
+                          : 'Within means'}
+                    </span>
                   </div>
                 </div>
               );
@@ -190,19 +210,21 @@ export function Allocation() {
       <Modal
         open={editorOpen}
         onClose={() => setEditorOpen(false)}
-        title={editingExisting ? 'Edit budget' : 'Set a budget'}
-        subtitle="A gentle monthly limit for this category."
+        title={editingExisting ? 'Revise the allotment' : 'Allot a sum'}
+        subtitle="A monthly figure set aside for this section."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setEditorOpen(false)}>Discard</Button>
+            <Button variant="ghost" onClick={() => setEditorOpen(false)}>
+              Discard
+            </Button>
             <Button variant="primary" onClick={save} disabled={!draftLimit}>
-              <Icon name="check" size={16} /> Save budget
+              <Icon name="check" size={15} /> Enter it
             </Button>
           </>
         }
       >
-        <div style={{ display: 'grid', gap: 14 }}>
-          <Select label="Category" value={draftCat} onChange={(e) => setDraftCat(e.target.value)}>
+        <div style={{ display: 'grid', gap: 20 }}>
+          <Select label="Section" value={draftCat} onChange={(e) => setDraftCat(e.target.value)}>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}

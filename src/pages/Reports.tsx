@@ -33,8 +33,8 @@ export function Reports() {
       <div className="page">
         <Card>
           <EmptyState
-            title="No records to chart yet."
-            text="Add a few entries and your trends will slowly take shape here."
+            title="The report has no figures yet."
+            text="Record a few entries and the year will begin to take shape on this page."
             art="chart"
           />
         </Card>
@@ -46,19 +46,19 @@ export function Reports() {
     <div className="page">
       <div className="report-strip">
         <div className="report-strip__cell">
-          <div className="report-strip__label">Spent This Month</div>
+          <div className="report-strip__label">Paid out, month</div>
           <div className="report-strip__value">{formatCurrency(ins.spentMonth, symbol)}</div>
         </div>
         <div className="report-strip__cell">
-          <div className="report-strip__label">Spent This Year</div>
+          <div className="report-strip__label">Paid out, year</div>
           <div className="report-strip__value">{formatCurrency(ins.spentYear, symbol)}</div>
         </div>
         <div className="report-strip__cell">
-          <div className="report-strip__label">Avg. Daily Spend</div>
+          <div className="report-strip__label">Daily average</div>
           <div className="report-strip__value">{formatCurrency(ins.avgDaily, symbol)}</div>
         </div>
         <div className="report-strip__cell">
-          <div className="report-strip__label">Savings Rate</div>
+          <div className="report-strip__label">Kept back</div>
           <div className="report-strip__value" style={{ color: 'var(--emerald)' }}>
             {Math.round(ins.savingsRate)}%
           </div>
@@ -69,8 +69,8 @@ export function Reports() {
         <Card>
           <div className="card__header">
             <div>
-              <h2 className="card__title">Monthly Spending Trend</h2>
-              <p className="section-head__sub">Spending across the past twelve months.</p>
+              <h2 className="card__title">Twelve months of outgoings</h2>
+              <p className="section-head__sub">What has left the account, month by month.</p>
             </div>
           </div>
           <div className="chart-card__body">
@@ -82,7 +82,7 @@ export function Reports() {
       <div className="chart-grid">
         <Card>
           <div className="card__header">
-            <h2 className="card__title">Category Breakdown</h2>
+            <h2 className="card__title">Proportions of the month</h2>
           </div>
           {ins.categoryTotals.length > 0 ? (
             <div className="donut-wrap">
@@ -96,13 +96,13 @@ export function Reports() {
               <CategoryLegend data={ins.categoryTotals} />
             </div>
           ) : (
-            <EmptyState title="No spending this month." art="chart" />
+            <EmptyState title="Nothing paid out this month." art="chart" />
           )}
         </Card>
 
         <Card>
           <div className="card__header">
-            <h2 className="card__title">Income vs Expenses</h2>
+            <h2 className="card__title">Received against paid out</h2>
           </div>
           <div className="chart-card__body">
             <IncomeExpenseChart data={yearTrend} />
@@ -111,7 +111,7 @@ export function Reports() {
 
         <Card>
           <div className="card__header">
-            <h2 className="card__title">Daily Spending</h2>
+            <h2 className="card__title">Day by day</h2>
             <span className="section-head__sub">This month</span>
           </div>
           <div className="chart-card__body">
@@ -121,8 +121,8 @@ export function Reports() {
 
         <Card>
           <div className="card__header">
-            <h2 className="card__title">Weekly Comparison</h2>
-            <span className="section-head__sub">This week vs last</span>
+            <h2 className="card__title">This week, and the week before</h2>
+            <span className="section-head__sub">Compared</span>
           </div>
           <div className="chart-card__body">
             <WeekdayComparisonChart data={weekday} />
@@ -134,8 +134,8 @@ export function Reports() {
         <Card>
           <div className="card__header">
             <div>
-              <h2 className="card__title">Yearly Overview</h2>
-              <p className="section-head__sub">Net saved each month, income less expenses.</p>
+              <h2 className="card__title">What was kept</h2>
+              <p className="section-head__sub">Received less paid out, month by month.</p>
             </div>
           </div>
           <div className="chart-card__body">
@@ -146,25 +146,23 @@ export function Reports() {
 
       <Card>
         <div className="card__header">
-          <h2 className="card__title">Top Categories</h2>
+          <h2 className="card__title">Heaviest sections</h2>
           <span className="section-head__sub">This month</span>
         </div>
         {ins.categoryTotals.length > 0 ? (
-          <div className="budget-list">
+          <div className="rank-list">
             {ins.categoryTotals.slice(0, 6).map((c) => (
-              <div key={c.categoryId} style={{ display: 'grid', gap: 8 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
-                  <span style={{ color: 'var(--ink-soft)' }}>{c.name}</span>
-                  <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+              <div className="rank" key={c.categoryId}>
+                <div className="rank__head">
+                  <span className="rank__name">{c.name}</span>
+                  <span className="rank__val">
                     {formatCurrency(c.total, symbol)}{' '}
-                    <span className="muted" style={{ fontWeight: 400 }}>
-                      · {Math.round(c.share)}%
-                    </span>
+                    <span>· {Math.round(c.share)}%</span>
                   </span>
                 </div>
-                <div className="bar">
+                <div className="rank__bar">
                   <div
-                    className="bar__fill"
+                    className="rank__fill"
                     style={{ width: `${c.share}%`, background: c.color }}
                   />
                 </div>
@@ -172,7 +170,7 @@ export function Reports() {
             ))}
           </div>
         ) : (
-          <EmptyState title="No categories to rank yet." art="chart" />
+          <EmptyState title="No sections to rank yet." art="chart" />
         )}
       </Card>
     </div>

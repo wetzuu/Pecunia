@@ -96,23 +96,24 @@ export function Ledger() {
       <Card>
         <div className="txn-toolbar" style={{ marginBottom: showFilters ? 18 : 0 }}>
           <div className="txn-toolbar__search">
-            <Icon name="search" size={17} className="icon" />
+            <Icon name="search" size={15} className="icon" />
             <input
               className="input"
-              placeholder="Search entries by title or note…"
+              placeholder="Look up an entry by name or note…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search transactions"
+              aria-label="Search the ledger"
             />
           </div>
           <Select
-            aria-label="Sort order"
+            aria-label="Order of entries"
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
             className="select"
+            style={{ width: 'auto', minWidth: 150 }}
           >
-            <option value="date-desc">Newest first</option>
-            <option value="date-asc">Oldest first</option>
+            <option value="date-desc">Most recent first</option>
+            <option value="date-asc">Earliest first</option>
             <option value="amount-desc">Largest sum</option>
             <option value="amount-asc">Smallest sum</option>
           </Select>
@@ -120,43 +121,45 @@ export function Ledger() {
             variant={showFilters || activeFilters ? 'default' : 'ghost'}
             onClick={() => setShowFilters((v) => !v)}
           >
-            <Icon name="filter" size={16} /> Filters
-            {activeFilters > 0 && <span className="pill pill--gold">{activeFilters}</span>}
+            <Icon name="filter" size={14} /> Refine
+            {activeFilters > 0 && (
+              <span className="pill pill--gold">{activeFilters}</span>
+            )}
           </Button>
           <Button variant="primary" onClick={() => openNew('expense')}>
-            <Icon name="plus" size={16} /> Add entry
+            <Icon name="plus" size={15} /> Record
           </Button>
         </div>
 
         {showFilters && (
           <>
-            <hr className="rule" style={{ marginBottom: 16 }} />
+            <hr className="rule--pen" style={{ margin: '18px 0 20px' }} />
             <div className="form-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-              <Select label="Type" value={type} onChange={(e) => setType(e.target.value as typeof type)}>
+              <Select label="Kind" value={type} onChange={(e) => setType(e.target.value as typeof type)}>
                 <option value="all">All entries</option>
                 <option value="expense">Expenses</option>
                 <option value="income">Income</option>
               </Select>
-              <Select label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="all">All accounts</option>
+              <Select label="Section" value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="all">All sections</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </Select>
-              <Select label="Payment Method" value={method} onChange={(e) => setMethod(e.target.value)}>
+              <Select label="Method" value={method} onChange={(e) => setMethod(e.target.value)}>
                 <option value="all">All methods</option>
                 {methods.map((m) => (
                   <option key={m} value={m}>{m}</option>
                 ))}
               </Select>
-              <Select label="Month" value={month} onChange={(e) => setMonth(e.target.value)}>
-                <option value="all">All time</option>
+              <Select label="Period" value={month} onChange={(e) => setMonth(e.target.value)}>
+                <option value="all">The whole book</option>
                 {months.map((m) => (
                   <option key={m} value={m}>{monthLabel(m)}</option>
                 ))}
               </Select>
               <TextInput
-                label="Min amount"
+                label="Not below"
                 prefix={symbol}
                 inputMode="decimal"
                 placeholder="0"
@@ -164,18 +167,18 @@ export function Ledger() {
                 onChange={(e) => setMinAmount(e.target.value.replace(/[^0-9.]/g, ''))}
               />
               <TextInput
-                label="Max amount"
+                label="Not above"
                 prefix={symbol}
                 inputMode="decimal"
-                placeholder="∞"
+                placeholder="—"
                 value={maxAmount}
                 onChange={(e) => setMaxAmount(e.target.value.replace(/[^0-9.]/g, ''))}
               />
             </div>
             {activeFilters > 0 && (
-              <div style={{ marginTop: 14 }}>
+              <div style={{ marginTop: 18 }}>
                 <Button variant="ghost" size="sm" onClick={clearFilters}>
-                  <Icon name="close" size={14} /> Clear filters
+                  <Icon name="close" size={13} /> Set aside all refinements
                 </Button>
               </div>
             )}
@@ -185,24 +188,24 @@ export function Ledger() {
 
       <div className="report-strip">
         <div className="report-strip__cell">
-          <div className="report-strip__label">Entries Shown</div>
+          <div className="report-strip__label">Entries shown</div>
           <div className="report-strip__value">{filtered.length}</div>
         </div>
         <div className="report-strip__cell">
-          <div className="report-strip__label">Spent</div>
-          <div className="report-strip__value" style={{ color: 'var(--crimson)' }}>
+          <div className="report-strip__label">Paid out</div>
+          <div className="report-strip__value" style={{ color: 'var(--burgundy)' }}>
             {formatCurrency(totalOut, symbol)}
           </div>
         </div>
         <div className="report-strip__cell">
           <div className="report-strip__label">Received</div>
-          <div className="report-strip__value" style={{ color: 'var(--emerald)' }}>
+          <div className="report-strip__value" style={{ color: 'var(--forest)' }}>
             {formatCurrency(totalIn, symbol)}
           </div>
         </div>
         <div className="report-strip__cell">
-          <div className="report-strip__label">Net</div>
-          <div className="report-strip__value" style={{ color: 'var(--brass)' }}>
+          <div className="report-strip__label">Balance</div>
+          <div className="report-strip__value">
             {formatCurrency(totalIn - totalOut, symbol, { sign: true })}
           </div>
         </div>
@@ -212,15 +215,16 @@ export function Ledger() {
         <TransactionList
           transactions={filtered}
           grouped={grouped}
+          showColumns
           emptyTitle={
             transactions.length === 0
-              ? 'Nothing here yet.'
-              : 'No entries match your search.'
+              ? 'The book has not been opened.'
+              : 'No entries answer to that.'
           }
           emptyText={
             transactions.length === 0
-              ? 'Your ledger is empty for now, and that’s alright. Add your first entry when you like.'
-              : 'Ease your filters to see more entries.'
+              ? 'Every page is still blank. Record your first entry whenever you are ready.'
+              : 'Loosen the refinements above to bring more of the record into view.'
           }
         />
       </Card>

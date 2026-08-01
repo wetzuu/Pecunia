@@ -19,104 +19,124 @@ import { ChartTooltip } from './ChartTooltip';
 import { formatCompact } from '@/lib/format';
 import type { CategoryTotal, DayTotal, MonthTotal } from '@/lib/insights';
 
-const AXIS = { stroke: 'rgba(51,48,43,0.12)', fontSize: 11 };
-const TICK = { fill: '#857c6d', fontSize: 11 };
-const GRID = 'rgba(51,48,43,0.07)';
-const PAPER = '#faf6ed';
+/* Figures printed inside an annual report: hairline rules, horizontal
+   guides only, and one ink per series. Nothing glows or gradients. */
+const RULE = 'rgba(35,32,28,0.26)';
+const GRID = 'rgba(35,32,28,0.07)';
+const TICK = { fill: '#7d7566', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' };
+const PAPER = '#fdfbf6';
+
+const INK_SEPIA = '#6b4f3a';
+const INK_FOREST = '#2f5241';
+const INK_BURGUNDY = '#7d3b3b';
+const INK_NAVY = '#33465b';
 
 function useSymbol() {
   return useStore((s) => s.settings.currencySymbol);
 }
 
-/** Monthly spending trend — a filled area of expenses over 12 months. */
+/** Twelve months of outgoings, drawn as a single ruled line. */
 export function SpendingTrendChart({ data }: { data: MonthTotal[] }) {
   const symbol = useSymbol();
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+      <AreaChart data={data} margin={{ top: 10, right: 6, left: -10, bottom: 0 }}>
         <defs>
           <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#a6674a" stopOpacity={0.3} />
-            <stop offset="100%" stopColor="#a6674a" stopOpacity={0.02} />
+            <stop offset="0%" stopColor={INK_SEPIA} stopOpacity={0.14} />
+            <stop offset="100%" stopColor={INK_SEPIA} stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="label" axisLine={AXIS} tickLine={false} tick={TICK} />
+        <XAxis
+          dataKey="label"
+          axisLine={{ stroke: RULE }}
+          tickLine={false}
+          tick={TICK}
+          dy={4}
+        />
         <YAxis
           axisLine={false}
           tickLine={false}
           tick={TICK}
-          width={44}
+          width={46}
           tickFormatter={(v) => formatCompact(Number(v))}
         />
         <Tooltip content={<ChartTooltip symbol={symbol} />} />
         <Area
-          type="monotone"
+          type="linear"
           dataKey="expense"
-          name="Spent"
-          stroke="#a6674a"
-          strokeWidth={1.75}
+          name="Paid out"
+          stroke={INK_SEPIA}
+          strokeWidth={1.4}
           fill="url(#trendFill)"
           dot={false}
-          activeDot={{ r: 4, fill: '#a6674a', stroke: PAPER, strokeWidth: 2 }}
+          activeDot={{ r: 3, fill: INK_SEPIA, stroke: PAPER, strokeWidth: 1.5 }}
         />
       </AreaChart>
     </ResponsiveContainer>
   );
 }
 
-/** Income vs Expense grouped bars over months. */
+/** Received against paid out, set as paired columns. */
 export function IncomeExpenseChart({ data }: { data: MonthTotal[] }) {
   const symbol = useSymbol();
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }} barGap={3}>
+      <BarChart data={data} margin={{ top: 10, right: 6, left: -10, bottom: 0 }} barGap={2}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="label" axisLine={AXIS} tickLine={false} tick={TICK} />
+        <XAxis dataKey="label" axisLine={{ stroke: RULE }} tickLine={false} tick={TICK} dy={4} />
         <YAxis
           axisLine={false}
           tickLine={false}
           tick={TICK}
-          width={44}
+          width={46}
           tickFormatter={(v) => formatCompact(Number(v))}
         />
-        <Tooltip cursor={{ fill: 'rgba(201,162,39,0.05)' }} content={<ChartTooltip symbol={symbol} />} />
-        <Bar dataKey="income" name="Received" fill="#6f7a5a" radius={[2, 2, 0, 0]} maxBarSize={22} />
-        <Bar dataKey="expense" name="Spent" fill="#a6674a" radius={[2, 2, 0, 0]} maxBarSize={22} />
+        <Tooltip
+          cursor={{ fill: 'rgba(35,32,28,0.04)' }}
+          content={<ChartTooltip symbol={symbol} />}
+        />
+        <Bar dataKey="income" name="Received" fill={INK_FOREST} maxBarSize={14} />
+        <Bar dataKey="expense" name="Paid out" fill={INK_BURGUNDY} maxBarSize={14} />
       </BarChart>
     </ResponsiveContainer>
   );
 }
 
-/** Daily spending across the month — vertical bars. */
+/** Each day of the month as a narrow ruled column. */
 export function DailySpendingChart({ data }: { data: DayTotal[] }) {
   const symbol = useSymbol();
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+      <BarChart data={data} margin={{ top: 10, right: 6, left: -10, bottom: 0 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis
           dataKey="label"
-          axisLine={AXIS}
+          axisLine={{ stroke: RULE }}
           tickLine={false}
           tick={TICK}
-          interval={2}
+          interval={3}
+          dy={4}
         />
         <YAxis
           axisLine={false}
           tickLine={false}
           tick={TICK}
-          width={44}
+          width={46}
           tickFormatter={(v) => formatCompact(Number(v))}
         />
-        <Tooltip cursor={{ fill: 'rgba(201,162,39,0.05)' }} content={<ChartTooltip symbol={symbol} />} />
-        <Bar dataKey="total" name="Spent" fill="#b8925a" radius={[2, 2, 0, 0]} maxBarSize={16} />
+        <Tooltip
+          cursor={{ fill: 'rgba(35,32,28,0.04)' }}
+          content={<ChartTooltip symbol={symbol} />}
+        />
+        <Bar dataKey="total" name="Paid out" fill={INK_SEPIA} maxBarSize={9} />
       </BarChart>
     </ResponsiveContainer>
   );
 }
 
-/** Weekly comparison — this week vs last, per weekday. */
+/** This week set against the last, weekday by weekday. */
 export function WeekdayComparisonChart({
   data,
 }: {
@@ -125,55 +145,58 @@ export function WeekdayComparisonChart({
   const symbol = useSymbol();
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }} barGap={2}>
+      <BarChart data={data} margin={{ top: 10, right: 6, left: -10, bottom: 0 }} barGap={2}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="label" axisLine={AXIS} tickLine={false} tick={TICK} />
+        <XAxis dataKey="label" axisLine={{ stroke: RULE }} tickLine={false} tick={TICK} dy={4} />
         <YAxis
           axisLine={false}
           tickLine={false}
           tick={TICK}
-          width={44}
+          width={46}
           tickFormatter={(v) => formatCompact(Number(v))}
         />
-        <Tooltip cursor={{ fill: 'rgba(201,162,39,0.05)' }} content={<ChartTooltip symbol={symbol} />} />
-        <Bar dataKey="previous" name="Last week" fill="#5f7080" radius={[2, 2, 0, 0]} maxBarSize={18} />
-        <Bar dataKey="current" name="This week" fill="#a6674a" radius={[2, 2, 0, 0]} maxBarSize={18} />
+        <Tooltip
+          cursor={{ fill: 'rgba(35,32,28,0.04)' }}
+          content={<ChartTooltip symbol={symbol} />}
+        />
+        <Bar dataKey="previous" name="Week before" fill={INK_NAVY} maxBarSize={14} />
+        <Bar dataKey="current" name="This week" fill={INK_SEPIA} maxBarSize={14} />
       </BarChart>
     </ResponsiveContainer>
   );
 }
 
-/** Yearly overview — net line across months. */
+/** What was kept each month, drawn as a plain ruled line. */
 export function YearlyNetChart({ data }: { data: MonthTotal[] }) {
   const symbol = useSymbol();
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <LineChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+      <LineChart data={data} margin={{ top: 10, right: 6, left: -10, bottom: 0 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="label" axisLine={AXIS} tickLine={false} tick={TICK} />
+        <XAxis dataKey="label" axisLine={{ stroke: RULE }} tickLine={false} tick={TICK} dy={4} />
         <YAxis
           axisLine={false}
           tickLine={false}
           tick={TICK}
-          width={48}
+          width={50}
           tickFormatter={(v) => formatCompact(Number(v))}
         />
         <Tooltip content={<ChartTooltip symbol={symbol} />} />
         <Line
-          type="monotone"
+          type="linear"
           dataKey="net"
-          name="Net saved"
-          stroke="#6f7a5a"
-          strokeWidth={1.75}
-          dot={{ r: 3, fill: '#6f7a5a', stroke: PAPER, strokeWidth: 2 }}
-          activeDot={{ r: 5 }}
+          name="Kept"
+          stroke={INK_FOREST}
+          strokeWidth={1.4}
+          dot={{ r: 2.5, fill: INK_FOREST, stroke: PAPER, strokeWidth: 1.5 }}
+          activeDot={{ r: 4 }}
         />
       </LineChart>
     </ResponsiveContainer>
   );
 }
 
-/** Category breakdown donut with a hollow center. */
+/** Proportions of the month, as a plain printed ring. */
 export function CategoryDonut({
   data,
   centerLabel,
@@ -192,11 +215,11 @@ export function CategoryDonut({
             data={data}
             dataKey="total"
             nameKey="name"
-            innerRadius="62%"
-            outerRadius="92%"
-            paddingAngle={2}
+            innerRadius="66%"
+            outerRadius="94%"
+            paddingAngle={1}
             stroke={PAPER}
-            strokeWidth={2}
+            strokeWidth={1.5}
           >
             {data.map((d) => (
               <Cell key={d.categoryId} fill={d.color} />

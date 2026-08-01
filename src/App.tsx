@@ -14,9 +14,20 @@ import './styles/ui.css';
 import './styles/layout.css';
 import './styles/pages.css';
 
+/** Folio numbers, so each section reads as a leaf of one volume. */
+const FOLIO: Record<string, string> = {
+  '/': 'i',
+  '/ledger': 'ii',
+  '/allocation': 'iii',
+  '/reports': 'iv',
+  '/accounts': 'v',
+  '/archives': 'vi',
+};
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const folio = FOLIO[pathname] ?? 'i';
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -47,6 +58,9 @@ export default function App() {
             <Route path="*" element={<TreasuryHall />} />
           </Routes>
         </main>
+        <footer className="page-foot">
+          <span className="page-foot__num">{folio}</span>
+        </footer>
       </div>
 
       <TransactionEditor />

@@ -1,6 +1,7 @@
 import { CrestIcon } from '@/components/ui/CrestIcon';
 import { Icon } from '@/components/ui/Icon';
 import { formatCurrency, formatTime } from '@/lib/format';
+import { cx } from '@/lib/utils';
 import type { Category, Transaction } from '@/types';
 
 interface TransactionRowProps {
@@ -12,6 +13,11 @@ interface TransactionRowProps {
   compact?: boolean;
 }
 
+/**
+ * One line in the book: time, entry, account, method, amount.
+ * Columns are fixed so figures stack in a true right-aligned column,
+ * exactly as they would be ruled in a paper ledger.
+ */
 export function TransactionRow({
   txn,
   category,
@@ -21,9 +27,10 @@ export function TransactionRow({
   compact,
 }: TransactionRowProps) {
   const isIncome = txn.type === 'income';
+
   return (
     <div
-      className="txn-row"
+      className={cx('txn-row', compact && 'txn-row--compact')}
       onClick={() => onEdit(txn)}
       role="button"
       tabIndex={0}
@@ -33,62 +40,55 @@ export function TransactionRow({
           onEdit(txn);
         }
       }}
+      aria-label={`${txn.title}, ${formatCurrency(txn.amount, symbol)}. Edit entry.`}
     >
-      <span className="txn-row__crest" data-income={isIncome}>
-        <CrestIcon crest={category?.crest ?? 'shield'} size={20} />
+      <span className="txn-row__date">{formatTime(txn.time)}</span>
+
+      <span className="txn-row__main">
+        <span className="txn-row__crest" data-income={isIncome}>
+          <CrestIcon crest={category?.crest ?? 'shield'} size={15} />
+        </span>
+        <span className="txn-row__title">{txn.title}</span>
+        {txn.recurring && (
+          <span className="recurring-badge" title={`Repeats ${txn.recurring}`}>
+            <Icon name="repeat" size={12} />
+          </span>
+        )}
       </span>
 
-      <div className="txn-row__main">
-        <div className="txn-row__title">
-          {txn.title}
-          {txn.recurring && (
-            <span className="recurring-badge" title={`Recurs ${txn.recurring}`}>
-              <Icon name="repeat" size={14} />
-            </span>
-          )}
-        </div>
-        <div className="txn-row__sub">
-          <span>{category?.name ?? 'Unknown'}</span>
-          <span className="txn-row__dot" />
-          <span>{txn.paymentMethod}</span>
-          {!compact && (
-            <>
-              <span className="txn-row__dot" />
-              <span>{formatTime(txn.time)}</span>
-            </>
-          )}
-        </div>
-      </div>
+      <span className="txn-row__cat">{category?.name ?? 'Unfiled'}</span>
+      <span className="txn-row__method">{txn.paymentMethod}</span>
 
-      <div className="txn-row__right">
-        <span className="txn-row__amount" data-income={isIncome}>
-          {formatCurrency(isIncome ? txn.amount : -txn.amount, symbol, { sign: true })}
+      <span className="txn-row__amount" data-income={isIncome}>
+        {formatCurrency(isIncome ? txn.amount : -txn.amount, symbol, {
+          sign: true,
+        })}
+      </span>
+
+      {!compact && (
+        <span className="txn-row__actions">
+          <button
+            className="btn btn--ghost btn--icon btn--sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit(txn);
+            }}
+            aria-label={`Edit ${txn.title}`}
+          >
+            <Icon name="edit" size={14} />
+          </button>
+          <button
+            className="btn btn--ghost btn--icon btn--sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(txn);
+            }}
+            aria-label={`Remove ${txn.title}`}
+          >
+            <Icon name="trash" size={14} />
+          </button>
         </span>
-        {!compact && (
-          <div className="txn-row__actions">
-            <button
-              className="btn btn--ghost btn--icon btn--sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                onEdit(txn);
-              }}
-              aria-label={`Edit ${txn.title}`}
-            >
-              <Icon name="edit" size={15} />
-            </button>
-            <button
-              className="btn btn--ghost btn--icon btn--sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(txn);
-              }}
-              aria-label={`Delete ${txn.title}`}
-            >
-              <Icon name="trash" size={15} />
-            </button>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 }

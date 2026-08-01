@@ -49,10 +49,10 @@ export function Archives() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `serva-ledger-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `pecunia-ledger-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    notify('Your data has been exported.', 'gold');
+    notify('A copy has been set down.', 'gold');
   }
 
   function locateExport() {
@@ -72,7 +72,7 @@ export function Archives() {
           paymentMethods: data.paymentMethods ?? undefined,
           settings: data.settings ?? undefined,
         });
-        notify('Your data has been restored.', 'gold');
+        notify('The copy has been read back in.', 'gold');
       } catch {
         notify('That file could not be read.', 'danger');
       }
@@ -86,16 +86,16 @@ export function Archives() {
         {/* Profile */}
         <Card>
           <div className="card__header">
-            <h2 className="card__title">Profile</h2>
+            <h2 className="card__title">The keeper</h2>
           </div>
           <div style={{ display: 'grid', gap: 14 }}>
             <TextInput
-              label="Your name"
+              label="Kept by"
               value={settings.stewardName}
               onChange={(e) => updateSettings({ stewardName: e.target.value })}
             />
             <TextInput
-              label="Ledger name"
+              label="This volume"
               value={settings.tagName}
               onChange={(e) => updateSettings({ tagName: e.target.value })}
             />
@@ -105,11 +105,11 @@ export function Archives() {
         {/* Currency + targets */}
         <Card>
           <div className="card__header">
-            <h2 className="card__title">Currency</h2>
+            <h2 className="card__title">Coin</h2>
           </div>
           <div style={{ display: 'grid', gap: 16 }}>
             <div className="field">
-              <span className="field__label">Currency</span>
+              <span className="field__label">Coin</span>
               <div className="method-list">
                 {CURRENCIES.map((c) => (
                   <button
@@ -127,7 +127,7 @@ export function Archives() {
             </div>
             <div className="form-grid">
               <TextInput
-                label="Monthly Income Target"
+                label="Expected each month"
                 prefix={settings.currencySymbol}
                 inputMode="decimal"
                 value={String(settings.monthlyIncomeTarget)}
@@ -138,7 +138,7 @@ export function Archives() {
                 }
               />
               <TextInput
-                label="Savings Rate Target"
+                label="Intended to keep"
                 prefix="%"
                 inputMode="decimal"
                 value={String(settings.savingsRateTarget)}
@@ -157,8 +157,8 @@ export function Archives() {
       <Card>
         <div className="card__header">
           <div>
-            <h2 className="card__title">Payment methods</h2>
-            <p className="section-head__sub">The ways you pay.</p>
+            <h2 className="card__title">Means of payment</h2>
+            <p className="section-head__sub">The purses and cards these entries are drawn from.</p>
           </div>
         </div>
         <div className="method-list" style={{ marginBottom: 16 }}>
@@ -178,7 +178,7 @@ export function Archives() {
         <div style={{ display: 'flex', gap: 10, maxWidth: 420 }}>
           <input
             className="input"
-            placeholder="Add a payment method…"
+            placeholder="Add another…"
             value={newMethod}
             onChange={(e) => setNewMethod(e.target.value)}
             onKeyDown={(e) => {
@@ -207,15 +207,15 @@ export function Archives() {
       <Card className="danger-zone">
         <div className="card__header">
           <div>
-            <h2 className="card__title">Your data</h2>
-            <p className="section-head__sub">Export, import, or clear everything.</p>
+            <h2 className="card__title">The drawer</h2>
+            <p className="section-head__sub">Copies kept, copies restored, and the book emptied.</p>
           </div>
         </div>
 
         <div className="danger-row">
           <div className="danger-row__text">
-            <h4>Export your data</h4>
-            <p>Download everything as a JSON file to keep or restore later.</p>
+            <h4>Take a copy</h4>
+            <p>Set the whole volume down as a file, to keep or to restore later.</p>
           </div>
           <Button onClick={exportData}>
             <Icon name="download" size={16} /> Export
@@ -234,8 +234,8 @@ export function Archives() {
 
         <div className="danger-row">
           <div className="danger-row__text">
-            <h4>Import data</h4>
-            <p>Load a previously exported file. This replaces your current data.</p>
+            <h4>Restore a copy</h4>
+            <p>Read a saved file back in. It replaces what is written here now.</p>
           </div>
           <Button onClick={() => fileRef.current?.click()}>
             <Icon name="upload" size={16} /> Import
@@ -255,8 +255,8 @@ export function Archives() {
 
         <div className="danger-row">
           <div className="danger-row__text">
-            <h4>Clear all entries</h4>
-            <p>Remove every transaction while keeping categories, shortcuts, and settings.</p>
+            <h4>Empty the pages</h4>
+            <p>Strike out every entry, leaving the index, standing entries, and preferences intact.</p>
           </div>
           <Button variant="danger" onClick={() => setConfirmClear(true)}>
             <Icon name="trash" size={16} /> Clear entries
@@ -265,8 +265,8 @@ export function Archives() {
 
         <div className="danger-row">
           <div className="danger-row__text">
-            <h4>Reset everything</h4>
-            <p>Clear all entries and restore categories, shortcuts, and settings to their defaults.</p>
+            <h4>Begin a new volume</h4>
+            <p>Set every page and preference back to how the book began.</p>
           </div>
           <Button variant="danger" onClick={() => setConfirmReset(true)}>
             <Icon name="repeat" size={16} /> Reset all
@@ -274,33 +274,33 @@ export function Archives() {
         </div>
       </Card>
 
-      <p style={{ textAlign: 'center', color: 'var(--ink-ghost)', fontSize: 12.5 }}>
-        Pecunia · Clarity over clutter. Your data stays privately in this browser.
+      <p className="colophon">
+        Pecunia — kept privately in this browser, and nowhere else.
       </p>
 
       <ConfirmDialog
         open={confirmClear}
-        title="Clear all entries?"
-        message="Every transaction will be removed. Your categories, shortcuts, and settings remain. This cannot be undone."
-        confirmLabel="Clear all"
+        title="Empty every page?"
+        message="Every entry will be struck out. The index, standing entries, and preferences remain. This cannot be undone."
+        confirmLabel="Empty it"
         cancelLabel="Keep them"
         danger
         onConfirm={() => {
           clearTransactions();
-          notify('All entries cleared.', 'danger');
+          notify('Every page emptied.', 'danger');
         }}
         onClose={() => setConfirmClear(false)}
       />
       <ConfirmDialog
         open={confirmReset}
-        title="Reset everything?"
-        message="Every entry and budget will be cleared, and categories, shortcuts, and settings will return to their defaults. This cannot be undone."
-        confirmLabel="Reset everything"
+        title="Begin a new volume?"
+        message="Every entry and allotment will be cleared, and the index, standing entries, and preferences will return to how they began. This cannot be undone."
+        confirmLabel="Begin anew"
         cancelLabel="Cancel"
         danger
         onConfirm={() => {
           resetAll();
-          notify('Pecunia has been reset.', 'gold');
+          notify('A new volume has been opened.', 'gold');
         }}
         onClose={() => setConfirmReset(false)}
       />

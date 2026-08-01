@@ -13,8 +13,10 @@ import type { Transaction } from '@/types';
 interface TransactionListProps {
   transactions: Transaction[];
   compact?: boolean;
-  /** Group rows under sticky day headers. */
+  /** Group rows beneath their date, as a day's entries in a book. */
   grouped?: boolean;
+  /** Print the ruled column headings above the first entry. */
+  showColumns?: boolean;
   emptyTitle?: string;
   emptyText?: string;
 }
@@ -23,8 +25,9 @@ export function TransactionList({
   transactions,
   compact,
   grouped = true,
-  emptyTitle = 'Nothing here yet.',
-  emptyText = 'Your ledger is empty for now, and that’s alright. Add your first entry when you like.',
+  showColumns,
+  emptyTitle = 'The page is still blank.',
+  emptyText = 'Nothing has been written here. Begin whenever you are ready.',
 }: TransactionListProps) {
   const symbol = useStore((s) => s.settings.currencySymbol);
   const deleteTransaction = useStore((s) => s.deleteTransaction);
@@ -63,6 +66,16 @@ export function TransactionList({
 
   return (
     <>
+      {showColumns && (
+        <div className="ledger__head" aria-hidden="true">
+          <span className="ledger__col">Time</span>
+          <span className="ledger__col">Entry</span>
+          <span className="ledger__col">Account</span>
+          <span className="ledger__col">Method</span>
+          <span className="ledger__col ledger__col--right">Amount</span>
+          <span />
+        </div>
+      )}
       {groups
         ? groups.map(([date, list]) => {
             const net = sumBy(list, (t) => (t.type === 'income' ? t.amount : -t.amount));
@@ -82,22 +95,22 @@ export function TransactionList({
 
       <ConfirmDialog
         open={pendingDelete !== null}
-        title="Remove this entry?"
+        title="Strike out this entry?"
         message={
           pendingDelete
             ? `“${pendingDelete.title}” for ${formatCurrency(
                 pendingDelete.amount,
                 symbol,
-              )} will be removed. This cannot be undone.`
+              )} will be struck from the book. This cannot be undone.`
             : ''
         }
-        confirmLabel="Remove"
-        cancelLabel="Keep it"
+        confirmLabel="Strike it out"
+        cancelLabel="Leave it"
         danger
         onConfirm={() => {
           if (pendingDelete) {
             deleteTransaction(pendingDelete.id);
-            notify('Entry removed.', 'danger');
+            notify('The entry has been struck out.', 'danger');
           }
         }}
         onClose={() => setPendingDelete(null)}

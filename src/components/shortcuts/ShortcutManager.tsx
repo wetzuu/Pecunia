@@ -76,15 +76,15 @@ export function ShortcutManager({ open, onClose }: ShortcutManagerProps) {
     <Modal
       open={open}
       onClose={onClose}
-      title="Manage shortcuts"
-      subtitle="Reusable one-tap entries for what you buy often."
+      title="Standing entries"
+      subtitle="Sums you set down again and again, kept ready to hand."
       wide
     >
       {/* Existing shortcuts, reorderable */}
       <div style={{ marginBottom: 22 }}>
         {shortcuts.length === 0 && (
           <p className="muted" style={{ fontSize: 13.5, marginBottom: 8 }}>
-            No shortcuts yet. Add your first below.
+            None kept yet. Draw up the first below.
           </p>
         )}
         {shortcuts.map((sc, i) => (
@@ -158,13 +158,13 @@ export function ShortcutManager({ open, onClose }: ShortcutManagerProps) {
 
       {/* Draft editor */}
       <h3 style={{ fontSize: 16, marginBottom: 14 }}>
-        {editingId ? 'Edit shortcut' : 'New shortcut'}
+        {editingId ? 'Revise this entry' : 'Draw up an entry'}
       </h3>
       <div style={{ display: 'grid', gap: 14 }}>
         <div className="form-grid">
           <TextInput
-            label="Label"
-            placeholder="e.g. Jeepney Ride"
+            label="Name"
+            placeholder="e.g. Jeepney fare"
             value={draft.label}
             onChange={(e) => setDraft({ ...draft, label: e.target.value })}
           />
@@ -234,7 +234,7 @@ export function ShortcutManager({ open, onClose }: ShortcutManagerProps) {
             disabled={!draft.label.trim() || !draft.amount}
           >
             <Icon name={editingId ? 'check' : 'plus'} size={16} />
-            {editingId ? 'Save shortcut' : 'Add shortcut'}
+            {editingId ? 'Save it' : 'Keep it'}
           </Button>
         </div>
       </div>

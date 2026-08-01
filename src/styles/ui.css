@@ -1,172 +1,202 @@
 /* ============================================================
-   Reusable UI primitives — buttons, cards, fields, modal, etc.
+   Printed components — buttons, sheets, fields, stamps, folds
    ============================================================ */
 
-/* ---------------- Button ---------------- */
+/* ------------------------------------------------------------
+   Buttons — set in type, not painted. Quiet by default; the
+   primary action is letterpressed in ink.
+   ------------------------------------------------------------ */
 .btn {
-  --btn-bg: var(--bg-leather);
-  --btn-fg: var(--ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
-  font-family: var(--font-sans);
-  font-size: 13.5px;
+  padding: 9px 16px;
+  font-family: var(--font-body);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--btn-fg);
-  background: var(--btn-bg);
-  border: 1px solid var(--line-mid);
-  border-radius: var(--r-md);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-sm);
   cursor: pointer;
-  transition: transform 0.12s var(--ease), background 0.18s var(--ease),
-    border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
-  box-shadow: var(--shadow-sm);
   white-space: nowrap;
   user-select: none;
+  transition: background 0.18s var(--ease-ink),
+    border-color 0.18s var(--ease-ink), color 0.18s var(--ease-ink);
 }
 .btn:hover:not(:disabled) {
-  background: var(--bg-leather-hi);
-  border-color: var(--line-strong);
-  transform: translateY(-1px);
+  background: rgba(35, 32, 28, 0.05);
+  border-color: var(--ink-faint);
 }
 .btn:active:not(:disabled) {
-  transform: translateY(0);
+  background: rgba(35, 32, 28, 0.09);
 }
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
+/* Letterpress: ink pressed into the page */
 .btn--primary {
-  --btn-fg: #fbf7ef;
-  background: var(--brass);
-  border-color: rgba(51, 48, 43, 0.16);
+  color: var(--paper-page);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 .btn--primary:hover:not(:disabled) {
-  background: #9a5c40;
-  border-color: rgba(51, 48, 43, 0.24);
+  background: #100e0c;
+  border-color: #100e0c;
 }
 
 .btn--danger {
-  --btn-fg: #fbf1ec;
-  background: var(--crimson);
-  border-color: rgba(51, 48, 43, 0.16);
+  color: var(--paper-page);
+  background: var(--burgundy);
+  border-color: var(--burgundy);
 }
 .btn--danger:hover:not(:disabled) {
-  background: #8a5040;
+  background: var(--burgundy-deep);
+  border-color: var(--burgundy-deep);
 }
 
 .btn--ghost {
-  background: transparent;
   border-color: transparent;
-  box-shadow: none;
   color: var(--ink-soft);
 }
 .btn--ghost:hover:not(:disabled) {
-  background: rgba(51, 48, 43, 0.05);
-  border-color: var(--line-soft);
+  background: rgba(35, 32, 28, 0.05);
+  border-color: transparent;
+  color: var(--ink);
 }
 
 .btn--sm {
-  padding: 7px 12px;
-  font-size: 12.5px;
+  padding: 6px 11px;
+  font-size: 10.5px;
 }
 .btn--icon {
-  padding: 8px;
-  border-radius: var(--r-md);
+  padding: 7px;
+  border-color: transparent;
+}
+.btn--icon:hover:not(:disabled) {
+  border-color: var(--rule);
 }
 .btn--block {
   width: 100%;
 }
 
-/* ---------------- Card ---------------- */
+/* ------------------------------------------------------------
+   Sheets — a leaf of paper. Cards are pages, not floating tiles.
+   ------------------------------------------------------------ */
 .card {
   position: relative;
-  background: var(--bg-leather);
-  border: 1px solid var(--line-soft);
-  /* gently uneven corners — a hand-made imperfection */
-  border-radius: 14px 12px 15px 13px;
-  box-shadow: var(--shadow-md), var(--shadow-inset);
-  overflow: hidden;
+  background: var(--paper-page);
+  background-image: var(--grain);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-sheet);
 }
+/* Recessed leaf: a slip tucked inside the page */
 .card--stone {
-  background: var(--bg-stone);
-  box-shadow: inset 0 1px 2px rgba(51, 48, 43, 0.04);
+  background: var(--paper-aged);
+  box-shadow: none;
+  border-color: var(--rule-hair);
 }
 .card--pad {
-  padding: 22px 24px;
+  padding: 26px 28px;
 }
 .card--interactive {
-  transition: transform 0.16s var(--ease), border-color 0.18s var(--ease),
-    box-shadow 0.18s var(--ease);
+  transition: border-color 0.18s var(--ease-ink),
+    box-shadow 0.22s var(--ease-page), transform 0.22s var(--ease-page);
 }
 .card--interactive:hover {
-  border-color: var(--line-mid);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg), var(--shadow-inset);
+  border-color: var(--rule-strong);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-1px);
 }
-/* Brass corner accents */
-.card__corner {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: var(--line-mid);
-  border-style: solid;
-  border-width: 0;
-  pointer-events: none;
-}
-.card__corner--tl { top: 8px; left: 8px; border-top-width: 1px; border-left-width: 1px; }
-.card__corner--tr { top: 8px; right: 8px; border-top-width: 1px; border-right-width: 1px; }
-.card__corner--bl { bottom: 8px; left: 8px; border-bottom-width: 1px; border-left-width: 1px; }
-.card__corner--br { bottom: 8px; right: 8px; border-bottom-width: 1px; border-right-width: 1px; }
 
+/* The bound edge: a stitched spine down the left of a page */
+.card--bound {
+  padding-left: 30px;
+}
+.card--bound::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 16px;
+  bottom: 16px;
+  width: 1px;
+  background: var(--margin-red);
+  opacity: 0.5;
+}
+
+/* Page heading: title over a ruled line, like a section opening */
 .card__header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 16px;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
 }
 .card__title {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
   color: var(--ink);
+  letter-spacing: -0.005em;
 }
 
-/* ---------------- Fields ---------------- */
+/* Corner registration marks, as on printed forms */
+.card__corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 0 solid var(--rule-strong);
+  pointer-events: none;
+}
+.card__corner--tl { top: 7px; left: 7px; border-top-width: 1px; border-left-width: 1px; }
+.card__corner--tr { top: 7px; right: 7px; border-top-width: 1px; border-right-width: 1px; }
+.card__corner--bl { bottom: 7px; left: 7px; border-bottom-width: 1px; border-left-width: 1px; }
+.card__corner--br { bottom: 7px; right: 7px; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* ------------------------------------------------------------
+   Fields — writing on a ruled line, not filling a box
+   ------------------------------------------------------------ */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 .field__label {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-faint);
 }
 .field__hint {
-  font-size: 12px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 12.5px;
   color: var(--ink-ghost);
 }
+
 .input,
 .textarea,
 .select {
   width: 100%;
-  padding: 11px 13px;
-  font-family: var(--font-sans);
+  padding: 9px 2px;
+  font-family: var(--font-body);
   font-size: 14px;
   color: var(--ink);
-  background: #fdfbf6;
-  border: 1px solid var(--line-mid);
-  border-radius: var(--r-md);
-  transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease),
-    background 0.16s var(--ease);
-  box-shadow: inset 0 1px 2px rgba(51, 48, 43, 0.05);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--rule-strong);
+  border-radius: 0;
+  transition: border-color 0.18s var(--ease-ink),
+    background 0.18s var(--ease-ink);
 }
 .input::placeholder,
 .textarea::placeholder {
@@ -176,78 +206,148 @@
 .textarea:focus,
 .select:focus {
   outline: none;
-  border-color: var(--brass);
-  box-shadow: inset 0 1px 2px rgba(51, 48, 43, 0.05), 0 0 0 3px rgba(166, 103, 74, 0.14);
-  background: #fffdf9;
+  border-bottom-color: var(--ink);
+  background: rgba(107, 79, 58, 0.04);
 }
+.input:hover:not(:focus),
+.textarea:hover:not(:focus),
+.select:hover:not(:focus) {
+  border-bottom-color: var(--ink-faint);
+}
+
+/* Figures typed into a field stay monospaced */
+.input[inputmode='decimal'],
+.input[type='date'],
+.input[type='time'] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 .textarea {
   resize: vertical;
-  min-height: 84px;
+  min-height: 76px;
+  /* feint ruling, as on notebook paper */
+  background-image: repeating-linear-gradient(
+    var(--paper-page) 0px,
+    var(--paper-page) 27px,
+    var(--rule-hair) 28px
+  );
+  padding: 4px 2px;
+  line-height: 28px;
 }
+.textarea:focus {
+  background-image: repeating-linear-gradient(
+    var(--paper-page) 0px,
+    var(--paper-page) 27px,
+    var(--rule) 28px
+  );
+}
+
+/* Dropdown: choosing an index card from a drawer */
 .select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23857c6d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 36px;
   cursor: pointer;
+  padding-right: 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%237d7566' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 2px center;
 }
-.input--prefix {
-  padding-left: 30px;
+.select:focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%237d7566' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }
+.select option {
+  background: var(--paper-page);
+  color: var(--ink);
+}
+
 .field__wrap {
   position: relative;
 }
 .field__prefix {
   position: absolute;
-  left: 12px;
+  left: 0;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--brass);
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-faint);
   pointer-events: none;
 }
+.input--prefix {
+  padding-left: 17px;
+}
 
-/* ---------------- Pills / badges ---------------- */
+/* ------------------------------------------------------------
+   Stamps & tabs — pressed marks, not pills
+   ------------------------------------------------------------ */
 .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-xs);
+  white-space: nowrap;
+}
+.pill--gold { color: var(--sepia); border-color: rgba(107, 79, 58, 0.4); }
+.pill--emerald { color: var(--forest); border-color: rgba(47, 82, 65, 0.4); }
+.pill--crimson { color: var(--burgundy); border-color: rgba(125, 59, 59, 0.4); }
+
+/* An inked rubber stamp, pressed slightly off-square */
+.stamp {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  border-radius: 999px;
-  border: 1px solid var(--line-soft);
-  background: rgba(166, 103, 74, 0.07);
-  color: var(--ink-soft);
-  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sepia);
+  border: 1.5px solid currentColor;
+  border-radius: var(--r-xs);
+  opacity: 0.82;
+  transform: rotate(-1.2deg);
 }
-.pill--gold { color: var(--gold-deep); border-color: var(--line-mid); }
-.pill--emerald { color: var(--emerald); border-color: rgba(111, 122, 90, 0.3); background: rgba(111, 122, 90, 0.10); }
-.pill--crimson { color: var(--crimson); border-color: rgba(154, 91, 70, 0.3); background: rgba(154, 91, 70, 0.09); }
+.stamp--forest { color: var(--forest); }
+.stamp--burgundy { color: var(--burgundy); }
+.stamp--amber { color: var(--amber); }
 
+/* Selectable index tab */
 .tag-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 11px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--line-soft);
-  background: var(--bg-stone);
-  font-size: 13px;
+  padding: 6px 12px;
+  font-size: 12.5px;
   color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-xs);
   cursor: pointer;
-  transition: all 0.15s var(--ease);
+  transition: all 0.16s var(--ease-ink);
 }
-.tag-chip:hover { border-color: var(--line-mid); color: var(--ink); }
+.tag-chip:hover {
+  border-color: var(--ink-faint);
+  color: var(--ink);
+}
 .tag-chip[data-active='true'] {
-  border-color: var(--brass);
-  background: rgba(166, 103, 74, 0.10);
-  color: var(--brass);
+  color: var(--paper-page);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
-/* ---------------- Modal ---------------- */
+/* ------------------------------------------------------------
+   Modal — a document unfolded on the desk
+   ------------------------------------------------------------ */
 .modal__scrim {
   position: fixed;
   inset: 0;
@@ -255,8 +355,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(51, 48, 43, 0.34);
-  backdrop-filter: blur(3px);
+  background: rgba(35, 32, 28, 0.34);
 }
 .modal {
   position: relative;
@@ -264,156 +363,256 @@
   max-width: 560px;
   max-height: calc(100vh - 48px);
   overflow-y: auto;
-  background: var(--bg-leather);
-  border: 1px solid var(--line-mid);
-  border-radius: 20px 17px 21px 18px;
-  box-shadow: var(--shadow-lg);
+  background: var(--paper-page);
+  background-image: var(--grain);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-folded);
 }
-.modal--wide { max-width: 720px; }
+/* The crease where the sheet was folded */
+.modal::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 74px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(35, 32, 28, 0.08) 20%,
+    rgba(35, 32, 28, 0.08) 80%,
+    transparent
+  );
+  pointer-events: none;
+}
+.modal--wide {
+  max-width: 720px;
+}
 .modal__head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 22px 26px 16px;
-  border-bottom: 1px solid var(--line-soft);
+  padding: 24px 28px 16px;
 }
 .modal__title {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 500;
+  color: var(--ink);
 }
 .modal__sub {
-  margin-top: 3px;
-  font-size: 13px;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 14px;
   color: var(--ink-faint);
 }
-.modal__body { padding: 22px 26px; }
+.modal__body {
+  padding: 20px 28px 8px;
+}
 .modal__foot {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  padding: 16px 26px 22px;
+  padding: 18px 28px 24px;
+  margin-top: 8px;
+  border-top: 1px solid var(--rule-hair);
 }
 
-/* ---------------- Empty state ---------------- */
+/* ------------------------------------------------------------
+   Empty states — a blank leaf, ruled and waiting
+   ------------------------------------------------------------ */
 .empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 54px 24px;
+  padding: 56px 24px;
   gap: 14px;
+  /* faint ruling suggests a page ready to be written on */
+  background-image: repeating-linear-gradient(
+    transparent 0px,
+    transparent 31px,
+    var(--rule-hair) 32px
+  );
 }
 .empty__art {
-  color: var(--brass-soft);
-  opacity: 0.7;
+  color: var(--ink-ghost);
+  opacity: 0.62;
 }
 .empty__title {
-  font-family: var(--font-serif);
-  font-size: 22px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
   color: var(--ink-soft);
 }
 .empty__text {
-  max-width: 360px;
+  max-width: 380px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 14.5px;
   color: var(--ink-faint);
-  font-size: 14px;
 }
 
-/* ---------------- Toast ---------------- */
+/* ------------------------------------------------------------
+   Toast — a slip of paper laid on the desk
+   ------------------------------------------------------------ */
 .toast-wrap {
   position: fixed;
-  bottom: 26px;
+  bottom: 28px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 80;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 .toast {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 18px;
-  background: var(--bg-walnut);
-  border: 1px solid var(--line-mid);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-lg);
+  gap: 11px;
+  padding: 11px 18px;
+  font-size: 13px;
   color: var(--ink);
-  font-size: 13.5px;
-  font-weight: 500;
+  background: var(--paper-page);
+  border: 1px solid var(--rule-strong);
+  border-left: 2px solid var(--sepia);
+  border-radius: var(--r-xs);
+  box-shadow: var(--shadow-lift);
 }
-.toast__seal { color: var(--gold); flex-shrink: 0; }
-.toast--income .toast__seal { color: var(--emerald-bright); }
-.toast--danger .toast__seal { color: var(--crimson-bright); }
+.toast__seal {
+  color: var(--sepia);
+  flex-shrink: 0;
+}
+.toast--income {
+  border-left-color: var(--forest);
+}
+.toast--income .toast__seal {
+  color: var(--forest);
+}
+.toast--danger {
+  border-left-color: var(--burgundy);
+}
+.toast--danger .toast__seal {
+  color: var(--burgundy);
+}
 
-/* ---------------- Form helpers ---------------- */
+/* ------------------------------------------------------------
+   Forms — shared arrangements
+   ------------------------------------------------------------ */
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 18px 22px;
 }
 @media (max-width: 480px) {
-  .form-grid { grid-template-columns: 1fr; }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
+/* Two-state selector, set like a printed form's tick boxes */
 .type-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 5px;
-  background: var(--bg-abyss);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-md);
+  gap: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-sm);
+  overflow: hidden;
 }
 .type-toggle__opt {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px;
-  font-size: 13px;
+  padding: 11px;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--ink-faint);
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--r-sm);
+  border: none;
   cursor: pointer;
-  transition: all 0.16s var(--ease);
+  transition: all 0.16s var(--ease-ink);
 }
-.type-toggle__opt:hover { color: var(--ink); }
+.type-toggle__opt + .type-toggle__opt {
+  border-left: 1px solid var(--rule-strong);
+}
+.type-toggle__opt:hover {
+  background: rgba(35, 32, 28, 0.04);
+  color: var(--ink);
+}
 .type-toggle__opt.is-active[data-kind='expense'] {
-  color: var(--crimson);
-  background: rgba(154, 91, 70, 0.12);
-  border-color: rgba(154, 91, 70, 0.35);
+  color: var(--paper-page);
+  background: var(--burgundy);
 }
 .type-toggle__opt.is-active[data-kind='income'] {
-  color: var(--emerald);
-  background: rgba(111, 122, 90, 0.14);
-  border-color: rgba(111, 122, 90, 0.38);
+  color: var(--paper-page);
+  background: var(--forest);
 }
 
 .form-error {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 13px;
+  padding: 9px 12px;
   font-size: 13px;
-  color: var(--crimson);
-  background: rgba(154, 91, 70, 0.10);
-  border: 1px solid rgba(154, 91, 70, 0.3);
-  border-radius: var(--r-md);
+  color: var(--burgundy);
+  background: rgba(125, 59, 59, 0.06);
+  border-left: 2px solid var(--burgundy);
+  border-radius: var(--r-xs);
 }
 
-/* ---------------- Wax seal ---------------- */
-.wax {
+/* Pickers used when labelling a section */
+.crest-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 6px;
+}
+.crest-picker__opt {
   display: grid;
   place-items: center;
-  color: #f0d9d3;
+  aspect-ratio: 1;
+  color: var(--ink-faint);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: all 0.14s var(--ease-ink);
 }
-.wax__disc {
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+.crest-picker__opt:hover {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+.crest-picker__opt[data-active='true'] {
+  color: var(--paper-page);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.color-dot {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: transform 0.14s var(--ease-page);
+}
+.color-dot:hover {
+  transform: translateY(-2px);
+}
+.color-dot[data-active='true'] {
+  box-shadow: 0 0 0 1px var(--paper-page), 0 0 0 2px var(--ink);
 }

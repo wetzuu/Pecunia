@@ -17,24 +17,26 @@ export function Sidebar({ open, onNavigate }: SidebarProps) {
     <aside className="sidebar" data-open={open} aria-label="Primary navigation">
       <div className="brand">
         <span className="brand__mark">
-          <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            {/* ensō — the open ink circle */}
+          {/* a fountain-pen nib */}
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
-              d="M33 12 C39 16 41 24 38 31 C35 38 26 41 18 39 C10 37 5 29 6 21 C7 13 15 7 24 7 C27 7 30 8 33 10"
+              d="M12 2.5 L18 13.5 L12 21.5 L6 13.5 Z"
               stroke="currentColor"
-              strokeWidth="3.4"
-              strokeLinecap="round"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
             />
+            <path d="M12 9.5 V21.5" stroke="currentColor" strokeWidth="1.3" />
+            <circle cx="12" cy="12.6" r="1.5" fill="currentColor" />
           </svg>
         </span>
         <div>
           <div className="brand__name">Pecunia</div>
-          <div className="brand__tag">Clarity over clutter</div>
+          <div className="brand__tag">A personal ledger</div>
         </div>
       </div>
 
       <nav className="nav">
-        <div className="nav__section">Menu</div>
+        <div className="nav__section">Contents</div>
         {NAV_ROUTES.map((route) => (
           <NavLink
             key={route.path}

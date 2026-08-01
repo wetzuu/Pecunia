@@ -1,96 +1,86 @@
 /* ============================================================
-   Pecunia · Clarity over clutter
-   Design tokens: a light, wabi-sabi aesthetic.
-   Warm rice-paper, sumi ink, clay, moss, ochre. Matte, hand-made,
-   asymmetric, calm — beauty in imperfection and empty space.
+   Pecunia · A Personal Ledger
+   ------------------------------------------------------------
+   Design tokens: paper and ink.
+
+   Every surface is a paper stock. Every mark is ink at some
+   pressure. Colour is reserved for meaning alone — forest green
+   for money received, burgundy for money spent, antique amber
+   for caution. Nothing here glows, floats, or saturates.
    ============================================================ */
 
 :root {
-  /* --- Surfaces: washi / rice paper, warm and matte --- */
-  --bg-abyss: #e8e0d1;        /* recessed insets, input wells, bar tracks */
-  --bg-charcoal: #f4efe6;     /* app background (rice paper) */
-  --bg-walnut: #f0e9dc;       /* sidebar / modal ground */
-  --bg-leather: #faf6ed;      /* cards — cleaner washi that lifts off the ground */
-  --bg-leather-hi: #f3ecdd;   /* hovered card / surface */
-  --bg-stone: #f1eadc;        /* recessed stone insets */
+  /* --- Paper stocks (light → deep) ------------------------- */
+  --paper-page: #fdfbf6;      /* the writing page: cards, sheets */
+  --paper: #f6f2e8;           /* the desk: app ground */
+  --paper-aged: #f0eadb;      /* parchment: insets, table stripes */
+  --paper-deep: #e7dfcc;      /* worn edge: wells, rule tracks */
+  --paper-cover: #efe8d9;     /* board cover: sidebar, chrome */
 
-  /* --- Borders & hairline ink lines --- */
-  --line-soft: rgba(51, 48, 43, 0.10);
-  --line-mid: rgba(51, 48, 43, 0.18);
-  --line-strong: rgba(51, 48, 43, 0.32);
-  --line-shadow: rgba(51, 48, 43, 0.08);
+  /* --- Ink (pressure: full → dry) -------------------------- */
+  --ink: #23201c;             /* full-pressure charcoal */
+  --ink-soft: #4a453d;        /* body text */
+  --ink-faint: #6c6455;       /* labels, meta — holds AA at small sizes */
+  --ink-ghost: #8a8170;       /* placeholders, leader dots, rules */
 
-  /* --- Sumi-ink text --- */
-  --ink: #33302b;             /* primary sumi ink */
-  --ink-soft: #56514a;        /* secondary */
-  --ink-faint: #857c6d;       /* muted / labels */
-  --ink-ghost: #a89e8c;       /* disabled / hints */
+  /* --- Ruled lines & margins ------------------------------- */
+  --rule-hair: rgba(35, 32, 28, 0.07);   /* feint ruling */
+  --rule: rgba(35, 32, 28, 0.13);        /* standard rule */
+  --rule-strong: rgba(35, 32, 28, 0.26); /* column rule, borders */
+  --margin-red: #b08478;                 /* notebook margin line */
 
-  /* --- Natural pigment accents (matte) --- */
-  --gold: #b8925a;            /* ochre — primary accent (name kept for reuse) */
-  --gold-bright: #c7a56b;
-  --gold-deep: #977336;
-  --brass: #a6674a;           /* clay */
-  --brass-soft: #b98a72;
+  /* --- Meaning (used sparingly, never decoratively) -------- */
+  --forest: #2f5241;          /* income / received */
+  --forest-deep: #24402f;
+  --burgundy: #7d3b3b;        /* expense / spent */
+  --burgundy-deep: #5f2c2c;
+  --amber: #96682c;           /* caution / nearing limit */
+  --amber-deep: #7a5322;
+  --navy: #33465b;            /* neutral reference */
+  --sepia: #6b4f3a;           /* brown ink: accents, stamps */
+  --sepia-soft: #8a6a50;
 
-  /* --- Semantic (all muted, earthen) --- */
-  --emerald: #6f7a5a;         /* moss — success / income */
-  --emerald-bright: #79855f;
-  --crimson: #9a5b46;         /* burnt clay — danger */
-  --crimson-bright: #a8624a;
-  --sapphire: #5f7080;        /* indigo stone — neutral info */
-  --amethyst: #7a6270;        /* muted aubergine */
+  /* --- Chart pigments: printed report inks ----------------- */
+  --c-1: #6b4f3a;
+  --c-2: #2f5241;
+  --c-3: #7d3b3b;
+  --c-4: #33465b;
+  --c-5: #96682c;
+  --c-6: #5c5548;
+  --c-7: #7a6a86;
+  --c-8: #46685f;
 
-  /* --- Chart series (aged natural pigments) --- */
-  --c-1: #a6674a;             /* clay */
-  --c-2: #6f7a5a;             /* moss */
-  --c-3: #b8925a;             /* ochre */
-  --c-4: #5f7080;             /* indigo stone */
-  --c-5: #8a7b60;             /* khaki stone */
-  --c-6: #7a6270;             /* aubergine */
-  --c-7: #97824d;             /* olive gold */
-  --c-8: #b0765a;             /* sienna */
+  /* --- Typography ------------------------------------------ */
+  /* Literary serif for headings; clean sans for reading;
+     monospace for every figure so columns align like a ledger. */
+  --font-display: 'Spectral', 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 
-  /* --- Typography --- */
-  --font-serif: 'Zen Old Mincho', 'Cormorant Garamond', 'Iowan Old Style',
-    'Palatino Linotype', Georgia, serif;
-  --font-sans: 'Zen Kaku Gothic New', 'Inter', -apple-system,
-    BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* --- Radii: paper is cut, not moulded -------------------- */
+  --r-xs: 2px;
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 6px;
 
-  /* --- Radii — soft, slightly organic --- */
-  --r-sm: 5px;
-  --r-md: 9px;
-  --r-lg: 14px;
-  --r-xl: 20px;
+  /* --- Depth: sheets resting on a desk, never floating ----- */
+  --shadow-sheet: 0 1px 1px rgba(35, 32, 28, 0.04),
+    0 10px 26px -20px rgba(35, 32, 28, 0.28);
+  --shadow-lift: 0 1px 2px rgba(35, 32, 28, 0.06),
+    0 18px 40px -26px rgba(35, 32, 28, 0.34);
+  --shadow-folded: 0 24px 60px -28px rgba(35, 32, 28, 0.42);
 
-  /* --- Shadows: very soft, warm, matte — barely there --- */
-  --shadow-sm: 0 1px 2px rgba(51, 48, 43, 0.05);
-  --shadow-md: 0 3px 14px rgba(51, 48, 43, 0.07);
-  --shadow-lg: 0 16px 46px rgba(51, 48, 43, 0.12);
-  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  --glow-gold: 0 0 0 1px rgba(184, 146, 90, 0.35);
+  /* --- Motion: physical, unhurried ------------------------- */
+  --ease-page: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-ink: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* --- Motion --- */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  /* --- Layout ---------------------------------------------- */
+  --sidebar-w: 264px;
+  --topbar-h: 84px;
+  --content-max: 1180px;
 
-  /* --- Layout --- */
-  --sidebar-w: 268px;
-  --topbar-h: 76px;
-  --content-max: 1300px;
-}
-
-/* Rice-paper grain, reused across surfaces */
-.tex-parchment {
-  background-image:
-    radial-gradient(
-      120% 120% at 0% 0%,
-      rgba(166, 103, 74, 0.04) 0%,
-      transparent 45%
-    ),
-    radial-gradient(
-      120% 120% at 100% 100%,
-      rgba(111, 122, 90, 0.04) 0%,
-      transparent 45%
-    );
+  /* --- Paper grain: a single reusable fibre texture -------- */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
 }

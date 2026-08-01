@@ -1,17 +1,18 @@
 import type { Category, PaymentMethod, Settings, Shortcut } from '@/types';
 
+/* Printed inks — the pigments a report would actually be run in. */
 export const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'food', name: 'Food', crest: 'goblet', color: '#a6674a', system: true },
-  { id: 'transport', name: 'Transportation', crest: 'wheel', color: '#5f7080', system: true },
-  { id: 'shopping', name: 'Shopping', crest: 'satchel', color: '#b8925a', system: true },
-  { id: 'bills', name: 'Bills', crest: 'scroll', color: '#9a5b46', system: true },
-  { id: 'subs', name: 'Subscriptions', crest: 'hourglass', color: '#7a6270', system: true },
-  { id: 'entertainment', name: 'Entertainment', crest: 'lute', color: '#b0765a', system: true },
-  { id: 'health', name: 'Health', crest: 'mortar', color: '#6f7a5a', system: true },
-  { id: 'education', name: 'Education', crest: 'quill', color: '#97824d', system: true },
-  { id: 'travel', name: 'Travel', crest: 'ship', color: '#5f8079', system: true },
-  { id: 'savings', name: 'Savings', crest: 'chest', color: '#79855f', system: true },
-  { id: 'others', name: 'Others', crest: 'shield', color: '#8a7b60', system: true },
+  { id: 'food', name: 'Food', crest: 'goblet', color: '#6b4f3a', system: true },
+  { id: 'transport', name: 'Transportation', crest: 'wheel', color: '#33465b', system: true },
+  { id: 'shopping', name: 'Shopping', crest: 'satchel', color: '#96682c', system: true },
+  { id: 'bills', name: 'Bills', crest: 'scroll', color: '#7d3b3b', system: true },
+  { id: 'subs', name: 'Subscriptions', crest: 'hourglass', color: '#7a6a86', system: true },
+  { id: 'entertainment', name: 'Entertainment', crest: 'lute', color: '#8a5a3c', system: true },
+  { id: 'health', name: 'Health', crest: 'mortar', color: '#2f5241', system: true },
+  { id: 'education', name: 'Education', crest: 'quill', color: '#5c5548', system: true },
+  { id: 'travel', name: 'Travel', crest: 'ship', color: '#46685f', system: true },
+  { id: 'savings', name: 'Savings', crest: 'chest', color: '#4a6b4a', system: true },
+  { id: 'others', name: 'Others', crest: 'shield', color: '#7d7566', system: true },
 ];
 
 export const DEFAULT_PAYMENT_METHODS: PaymentMethod[] = [

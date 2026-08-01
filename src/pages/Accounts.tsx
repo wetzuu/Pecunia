@@ -11,9 +11,10 @@ import { formatCurrency } from '@/lib/format';
 import type { Category, CrestId } from '@/types';
 import { cx } from '@/lib/utils';
 
+/* The inks available at the desk. */
 const PALETTE = [
-  '#a6674a', '#9a5b46', '#6f7a5a', '#5f7080', '#b8925a',
-  '#7a6270', '#b0765a', '#97824d', '#5f8079', '#79855f', '#8a7b60',
+  '#6b4f3a', '#7d3b3b', '#2f5241', '#33465b', '#96682c',
+  '#7a6a86', '#8a5a3c', '#5c5548', '#46685f', '#4a6b4a', '#7d7566',
 ];
 
 export function Accounts() {
@@ -64,17 +65,17 @@ export function Accounts() {
     if (!name.trim()) return;
     if (editing) {
       updateCategory(editing.id, { name: name.trim(), crest, color });
-      notify('Category updated.', 'gold');
+      notify('Section relabelled.', 'gold');
     } else {
       addCategory({ name: name.trim(), crest, color });
-      notify('Category added.', 'gold');
+      notify('Section added to the index.', 'gold');
     }
     setEditorOpen(false);
   }
   function confirmDelete() {
     if (!deleteTarget || !reassignTo) return;
     deleteCategory(deleteTarget.id, reassignTo);
-    notify(`“${deleteTarget.name}” removed; entries moved.`, 'danger');
+    notify(`“${deleteTarget.name}” struck from the index; entries refiled.`, 'danger');
     setDeleteTarget(null);
   }
 
@@ -83,13 +84,13 @@ export function Accounts() {
       <Card>
         <div className="card__header">
           <div>
-            <h2 className="card__title">Categories</h2>
+            <h2 className="card__title">Index</h2>
             <p className="section-head__sub">
-              How your entries are sorted. Each carries its own simple mark.
+              The sections of the book, each with its own tab and mark.
             </p>
           </div>
           <Button variant="primary" onClick={openNew}>
-            <Icon name="plus" size={16} /> New category
+            <Icon name="plus" size={15} /> New section
           </Button>
         </div>
 
@@ -97,17 +98,22 @@ export function Accounts() {
           {categories.map((c) => {
             const s = stats.get(c.id) ?? { total: 0, count: 0 };
             return (
-              <div className="account card--stone" key={c.id}>
+              <div
+                className="account"
+                key={c.id}
+                style={{ ['--tab-color' as string]: c.color }}
+              >
                 <span className="account__crest" style={{ color: c.color }}>
-                  <CrestIcon crest={c.crest} size={26} />
+                  <CrestIcon crest={c.crest} size={22} />
                 </span>
                 <div className="account__body">
                   <div className="account__name">{c.name}</div>
                   <div className="account__meta">
-                    {c.system ? 'Default' : 'Custom'}
+                    {c.system ? 'Standing' : 'Added'}
                   </div>
                   <div className="account__spend">
-                    {formatCurrency(s.total, symbol)} · {s.count} entries
+                    {formatCurrency(s.total, symbol)} · {s.count}{' '}
+                    {s.count === 1 ? 'entry' : 'entries'}
                   </div>
                 </div>
                 <div className="account__actions">
@@ -140,13 +146,13 @@ export function Accounts() {
       <Modal
         open={editorOpen}
         onClose={() => setEditorOpen(false)}
-        title={editing ? 'Edit category' : 'New category'}
-        subtitle="Give it a name and a simple mark."
+        title={editing ? 'Relabel this section' : 'A new section'}
+        subtitle="Name it, and choose the mark it will carry."
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditorOpen(false)}>Discard</Button>
             <Button variant="primary" onClick={save} disabled={!name.trim()}>
-              <Icon name="check" size={16} /> {editing ? 'Save category' : 'Add category'}
+              <Icon name="check" size={16} /> {editing ? 'Save the label' : 'Add to the index'}
             </Button>
           </>
         }
@@ -162,7 +168,7 @@ export function Accounts() {
             <div style={{ flex: 1 }}>
               <TextInput
                 label="Name"
-                placeholder="e.g. Groceries"
+                placeholder="e.g. Provisions"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoFocus
@@ -211,27 +217,27 @@ export function Accounts() {
       <Modal
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
-        title="Remove this category?"
-        subtitle="Its entries will be moved to another category first."
+        title="Strike this section from the index?"
+        subtitle="Its entries must be refiled under another section first."
         footer={
           <>
             <Button variant="ghost" onClick={() => setDeleteTarget(null)}>Keep it</Button>
             <Button variant="danger" onClick={confirmDelete} disabled={!reassignTo}>
-              <Icon name="trash" size={16} /> Remove category
+              <Icon name="trash" size={16} /> Strike it out
             </Button>
           </>
         }
       >
         <div style={{ display: 'grid', gap: 14 }}>
           <p style={{ color: 'var(--ink-soft)', fontSize: 14.5, lineHeight: 1.6 }}>
-            All entries under{' '}
+            Every entry filed under{' '}
             <strong className={cx('serif')} style={{ color: 'var(--ink)' }}>
               {deleteTarget?.name}
             </strong>{' '}
-            will be moved to the category you choose below.
+            will be refiled under the section you choose below.
           </p>
           <Select
-            label="Move entries to"
+            label="Refile entries under"
             value={reassignTo}
             onChange={(e) => setReassignTo(e.target.value)}
           >

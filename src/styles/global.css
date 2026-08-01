@@ -1,5 +1,5 @@
 /* ============================================================
-   Global base + shared primitives
+   Global base — the desk, the paper, the hand
    ============================================================ */
 
 *,
@@ -19,32 +19,31 @@ body,
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 15px;
-  line-height: 1.55;
-  color: var(--ink);
-  background-color: var(--bg-charcoal);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  background-color: var(--paper);
+  /* A desk lit from the upper left, with paper fibre throughout. */
   background-image:
     radial-gradient(
-      120% 80% at 8% -6%,
-      rgba(166, 103, 74, 0.05) 0%,
-      transparent 42%
-    ),
-    radial-gradient(
-      120% 90% at 100% 4%,
-      rgba(111, 122, 90, 0.045) 0%,
+      120% 80% at 6% -8%,
+      rgba(255, 253, 246, 0.9) 0%,
       transparent 46%
     ),
-    /* faint paper fibre grain */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #f6f1e8 0%, var(--bg-charcoal) 60%, #efe8db 100%);
+    radial-gradient(
+      100% 70% at 100% 100%,
+      rgba(107, 79, 58, 0.05) 0%,
+      transparent 50%
+    ),
+    var(--grain);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: rgba(166, 103, 74, 0.20);
+  background: rgba(107, 79, 58, 0.16);
   color: var(--ink);
 }
 
@@ -65,21 +64,21 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: 0.005em;
-  line-height: 1.2;
+  line-height: 1.22;
+  letter-spacing: -0.004em;
   color: var(--ink);
 }
 
-/* Scrollbars */
+/* ---------- Scrollbars: a thin brass edge ---------- */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--ink-ghost) transparent;
 }
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
@@ -87,64 +86,124 @@ h4 {
 *::-webkit-scrollbar-thumb {
   background: var(--ink-ghost);
   border-radius: 20px;
-  border: 3px solid var(--bg-charcoal);
+  border: 4px solid var(--paper);
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--brass-soft);
+  background: var(--sepia-soft);
 }
 
-/* ---------- Utility / shared classes ---------- */
+/* ============================================================
+   Shared marks — the vocabulary used across every page
+   ============================================================ */
 
-.eyebrow {
-  font-family: var(--font-sans);
-  font-size: 11px;
+/* Small-caps archival label: "LEDGER", "SECTION IV" */
+.label {
+  font-family: var(--font-body);
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--ink-faint);
+}
+
+/* Every financial figure. Tabular so columns align exactly. */
+.figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.02em;
+}
+
+/* Marginalia — a remark pencilled beside the entry */
+.annotation {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink-faint);
 }
 
 .muted {
   color: var(--ink-faint);
 }
 
-.serif {
-  font-family: var(--font-serif);
-}
+/* ---------- Rules & dividers ---------- */
 
-.tabular {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum';
-}
-
-/* Focus ring — gold, accessible */
-:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-  border-radius: var(--r-sm);
-}
-
-/* Thin engraved divider */
+/* A plain ruled line */
 .rule {
+  height: 1px;
+  border: none;
+  background: var(--rule);
+}
+
+/* A fountain-pen stroke: heavier in the middle, dry at the ends */
+.rule--pen {
   height: 1px;
   border: none;
   background: linear-gradient(
     90deg,
     transparent,
-    var(--line-mid),
+    var(--rule-strong) 12%,
+    var(--rule-strong) 88%,
     transparent
   );
 }
 
-/* Page enter animation */
-@keyframes inkFade {
+/* A centred section ornament between passages */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-ghost);
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+.divider__mark {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.3em;
+}
+
+/* ---------- Focus: an ink underline, never a glow ---------- */
+:focus-visible {
+  outline: 2px solid var(--sepia);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+/* ---------- Motion: ink appearing, pages settling ---------- */
+@keyframes inkIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes pageTurn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotateX(1.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
+}
+
+@keyframes ruleDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
@@ -158,7 +217,7 @@ h4 {
   }
 }
 
-/* Visually hidden but accessible */
+/* Accessible-only text */
 .sr-only {
   position: absolute;
   width: 1px;
