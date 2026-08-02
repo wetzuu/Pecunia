@@ -275,7 +275,7 @@ export function Archives() {
       </Card>
 
       <p className="colophon">
-        Pecunia — kept privately in this browser, and nowhere else.
+        — kept privately in this browser, and nowhere else —
       </p>
 
       <ConfirmDialog

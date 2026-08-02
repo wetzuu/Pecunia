@@ -76,10 +76,36 @@
   --ease-page: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-ink: cubic-bezier(0.4, 0, 0.2, 1);
 
+  /* --- The desk ---------------------------------------------
+     Warm oak, lit from above-left. The book rests on it. */
+  --desk: #6e4f34;
+  --desk-hi: #8a6640;
+  --desk-lo: #4c3620;
+
+  /* --- The boards: full-grain leather ---------------------- */
+  --leather: #4b2e21;
+  --leather-hi: #63402e;
+  --leather-lo: #331e15;
+  --leather-edge: #1f120c;
+  --leather-stitch: #c8a578;
+
+  /* --- Page edges: the visible stack of leaves ------------- */
+  --edge-1: #f3ecdb;
+  --edge-2: #e6dcc5;
+  --edge-3: #d8ccb1;
+  --edge-4: #c7b99c;
+
+  /* --- Book geometry --------------------------------------- */
+  --board: 15px;              /* leather visible around the leaves */
+  --leaf-left-w: 290px;       /* the contents leaf */
+  --gutter: 30px;             /* width of the spine well */
+
   /* --- Layout ---------------------------------------------- */
-  --sidebar-w: 264px;
-  --topbar-h: 84px;
-  --content-max: 1180px;
+  --sidebar-w: 290px;
+  --topbar-h: 82px;
+
+  /* --- Leather grain --------------------------------------- */
+  --leather-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23l)' opacity='0.42'/%3E%3C/svg%3E");
 
   /* --- Paper grain: a single reusable fibre texture -------- */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");

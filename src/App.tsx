@@ -45,6 +45,16 @@ export default function App() {
       />
       <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
 
+      {/* the sewn fold where the two leaves meet */}
+      <div className="book__spine" aria-hidden="true" />
+
+      {/* a few ribbon bookmarks, tucked in over the years */}
+      <div className="book__bookmarks" aria-hidden="true">
+        <span className="bookmark bookmark--burgundy" />
+        <span className="bookmark bookmark--forest" />
+        <span className="bookmark bookmark--amber" />
+      </div>
+
       <div className="main">
         <Topbar onToggleMenu={() => setMenuOpen((v) => !v)} />
         <main className="content">

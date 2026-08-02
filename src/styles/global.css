@@ -18,28 +18,56 @@ body,
   height: 100%;
 }
 
+/* The desk: dark walnut, grain running lengthwise, lit from upper left.
+   Everything else in the application sits on top of this surface. */
 body {
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.6;
   color: var(--ink-soft);
-  background-color: var(--paper);
-  /* A desk lit from the upper left, with paper fibre throughout. */
+  background-color: var(--desk);
   background-image:
+    /* pooled lamplight */
     radial-gradient(
-      120% 80% at 6% -8%,
-      rgba(255, 253, 246, 0.9) 0%,
-      transparent 46%
+      95% 70% at 32% -12%,
+      rgba(196, 150, 104, 0.24) 0%,
+      transparent 62%
     ),
+    /* corner falloff */
     radial-gradient(
-      100% 70% at 100% 100%,
-      rgba(107, 79, 58, 0.05) 0%,
-      transparent 50%
+      130% 120% at 50% 45%,
+      transparent 42%,
+      rgba(12, 8, 5, 0.62) 100%
     ),
-    var(--grain);
+    /* timber grain */
+    repeating-linear-gradient(
+      92deg,
+      rgba(0, 0, 0, 0.16) 0px,
+      rgba(0, 0, 0, 0.16) 1px,
+      transparent 1px,
+      transparent 6px,
+      rgba(255, 226, 189, 0.03) 6px,
+      rgba(255, 226, 189, 0.03) 7px,
+      transparent 7px,
+      transparent 15px
+    ),
+    linear-gradient(176deg, var(--desk-hi) 0%, var(--desk) 46%, var(--desk-lo) 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+#root {
+  display: grid;
+  place-items: center;
+  padding: 22px;
+}
+
+@media (max-width: 960px) {
+  #root {
+    padding: 0;
+    place-items: stretch;
+  }
 }
 
 ::selection {

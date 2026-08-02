@@ -44,10 +44,18 @@
   color: var(--paper-page);
   background: var(--ink);
   border-color: var(--ink);
+  transition: background 0.16s var(--ease-ink), border-color 0.16s var(--ease-ink),
+    transform 0.16s var(--ease-page), box-shadow 0.16s var(--ease-page);
 }
 .btn--primary:hover:not(:disabled) {
   background: #100e0c;
   border-color: #100e0c;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -4px rgba(35, 32, 28, 0.4);
+}
+.btn--primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
 }
 
 .btn--danger {
@@ -88,31 +96,40 @@
 /* ------------------------------------------------------------
    Sheets — a leaf of paper. Cards are pages, not floating tiles.
    ------------------------------------------------------------ */
+/* A section written directly onto the leaf. Nothing floats above the
+   paper — sections are separated by ruled headings and white space. */
 .card {
   position: relative;
-  background: var(--paper-page);
-  background-image: var(--grain);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-sm);
-  box-shadow: var(--shadow-sheet);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
-/* Recessed leaf: a slip tucked inside the page */
+/* A slip tipped into the page with paste — very slightly aged stock,
+   set down at the faint, unconscious angle of a hand-pasted note. */
 .card--stone {
   background: var(--paper-aged);
-  box-shadow: none;
-  border-color: var(--rule-hair);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--r-xs);
+  padding: 20px 22px;
+  transform: rotate(-0.35deg);
+  box-shadow: 0 1px 2px rgba(35, 32, 28, 0.05);
 }
 .card--pad {
-  padding: 26px 28px;
+  padding: 0;
+}
+.card--stone.card--pad {
+  padding: 20px 22px;
 }
 .card--interactive {
-  transition: border-color 0.18s var(--ease-ink),
-    box-shadow 0.22s var(--ease-page), transform 0.22s var(--ease-page);
+  transition: border-color 0.18s var(--ease-ink);
 }
 .card--interactive:hover {
   border-color: var(--rule-strong);
-  box-shadow: var(--shadow-lift);
-  transform: translateY(-1px);
+}
+/* Registration marks belong only on tipped-in slips */
+.card__corner {
+  display: none;
 }
 
 /* The bound edge: a stitched spine down the left of a page */
@@ -333,11 +350,13 @@
   border: 1px solid var(--rule);
   border-radius: var(--r-xs);
   cursor: pointer;
-  transition: all 0.16s var(--ease-ink);
+  transition: border-color 0.15s var(--ease-ink), color 0.15s var(--ease-ink),
+    background 0.15s var(--ease-ink), transform 0.15s var(--ease-page);
 }
 .tag-chip:hover {
-  border-color: var(--ink-faint);
-  color: var(--ink);
+  border-color: var(--sepia);
+  color: var(--sepia);
+  transform: translateY(-1px);
 }
 .tag-chip[data-active='true'] {
   color: var(--paper-page);

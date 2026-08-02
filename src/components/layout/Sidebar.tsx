@@ -31,7 +31,7 @@ export function Sidebar({ open, onNavigate }: SidebarProps) {
         </span>
         <div>
           <div className="brand__name">Pecunia</div>
-          <div className="brand__tag">A personal ledger</div>
+          <div className="brand__tag">hell ye ledger</div>
         </div>
       </div>
 

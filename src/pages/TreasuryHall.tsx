@@ -78,7 +78,7 @@ export function TreasuryHall() {
   return (
     <div className="page">
       {/* ---- The opening entry ---- */}
-      <Card pad={false} corners>
+      <Card pad={false}>
         <div className="opening">
           <div>
             <span className="opening__label">Balance carried forward</span>
