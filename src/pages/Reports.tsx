@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Spread } from '@/components/book/Spread';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import {
@@ -30,19 +31,33 @@ export function Reports() {
 
   if (!hasData) {
     return (
-      <div className="page">
-        <Card>
-          <EmptyState
-            title="The report has no figures yet."
-            text="Record a few entries and the year will begin to take shape on this page."
-            art="chart"
-          />
-        </Card>
-      </div>
+      <Spread
+        note="figures for the year"
+        left={
+          <div className="page">
+            <p className="opening__note">
+              Once a few entries are noted, the year will begin to take
+              shape on these pages.
+            </p>
+          </div>
+        }
+        right={
+          <div className="page">
+            <Card>
+              <EmptyState
+                title="The report has no figures yet."
+                text="Record a few entries and the charts will follow."
+                art="chart"
+              />
+            </Card>
+          </div>
+        }
+      />
     );
   }
 
-  return (
+  /* ---------------- verso: the year, in trend ---------------- */
+  const left = (
     <div className="page">
       <div className="report-strip">
         <div className="report-strip__cell">
@@ -53,6 +68,8 @@ export function Reports() {
           <div className="report-strip__label">Paid out, year</div>
           <div className="report-strip__value">{formatCurrency(ins.spentYear, symbol)}</div>
         </div>
+      </div>
+      <div className="report-strip" style={{ borderTop: 'none' }}>
         <div className="report-strip__cell">
           <div className="report-strip__label">Daily average</div>
           <div className="report-strip__value">{formatCurrency(ins.avgDaily, symbol)}</div>
@@ -65,84 +82,83 @@ export function Reports() {
         </div>
       </div>
 
-      <div className="chart-grid chart-grid--wide">
-        <Card>
-          <div className="card__header">
-            <div>
-              <h2 className="card__title">Twelve months of outgoings</h2>
-              <p className="section-head__sub">What has left the account, month by month.</p>
+      <Card>
+        <div className="card__header">
+          <div>
+            <h2 className="card__title">Twelve months of outgoings</h2>
+            <p className="section-head__sub">What has left the account, month by month.</p>
+          </div>
+        </div>
+        <div className="chart-card__body">
+          <SpendingTrendChart data={yearTrend} />
+        </div>
+      </Card>
+
+      <Card>
+        <div className="card__header">
+          <h2 className="card__title">Received against paid out</h2>
+        </div>
+        <div className="chart-card__body">
+          <IncomeExpenseChart data={yearTrend} />
+        </div>
+      </Card>
+
+      <Card>
+        <div className="card__header">
+          <div>
+            <h2 className="card__title">What was kept</h2>
+            <p className="section-head__sub">Received less paid out, month by month.</p>
+          </div>
+        </div>
+        <div className="chart-card__body">
+          <YearlyNetChart data={yearTrend} />
+        </div>
+      </Card>
+    </div>
+  );
+
+  /* ---------------- recto: this month, in detail ---------------- */
+  const right = (
+    <div className="page">
+      <Card>
+        <div className="card__header">
+          <h2 className="card__title">Proportions of the month</h2>
+        </div>
+        {ins.categoryTotals.length > 0 ? (
+          <div className="donut-wrap donut-wrap--narrow">
+            <div style={{ position: 'relative', height: 190 }}>
+              <CategoryDonut
+                data={ins.categoryTotals}
+                centerLabel="This month"
+                centerValue={formatCurrency(ins.spentMonth, symbol, { compact: true })}
+              />
             </div>
+            <CategoryLegend data={ins.categoryTotals} />
           </div>
-          <div className="chart-card__body">
-            <SpendingTrendChart data={yearTrend} />
-          </div>
-        </Card>
-      </div>
+        ) : (
+          <EmptyState title="Nothing paid out this month." art="chart" />
+        )}
+      </Card>
 
-      <div className="chart-grid">
-        <Card>
-          <div className="card__header">
-            <h2 className="card__title">Proportions of the month</h2>
-          </div>
-          {ins.categoryTotals.length > 0 ? (
-            <div className="donut-wrap">
-              <div style={{ position: 'relative', height: 230 }}>
-                <CategoryDonut
-                  data={ins.categoryTotals}
-                  centerLabel="This month"
-                  centerValue={formatCurrency(ins.spentMonth, symbol, { compact: true })}
-                />
-              </div>
-              <CategoryLegend data={ins.categoryTotals} />
-            </div>
-          ) : (
-            <EmptyState title="Nothing paid out this month." art="chart" />
-          )}
-        </Card>
+      <Card>
+        <div className="card__header">
+          <h2 className="card__title">Day by day</h2>
+          <span className="section-head__sub">This month</span>
+        </div>
+        <div className="chart-card__body">
+          <DailySpendingChart data={ins.dailyTotals} />
+        </div>
+      </Card>
 
-        <Card>
-          <div className="card__header">
-            <h2 className="card__title">Received against paid out</h2>
-          </div>
-          <div className="chart-card__body">
-            <IncomeExpenseChart data={yearTrend} />
-          </div>
-        </Card>
-
-        <Card>
-          <div className="card__header">
-            <h2 className="card__title">Day by day</h2>
-            <span className="section-head__sub">This month</span>
-          </div>
-          <div className="chart-card__body">
-            <DailySpendingChart data={ins.dailyTotals} />
-          </div>
-        </Card>
-
-        <Card>
-          <div className="card__header">
-            <h2 className="card__title">This week, and the week before</h2>
-            <span className="section-head__sub">Compared</span>
-          </div>
-          <div className="chart-card__body">
-            <WeekdayComparisonChart data={weekday} />
-          </div>
-        </Card>
-      </div>
-
-      <div className="chart-grid chart-grid--wide">
-        <Card>
-          <div className="card__header">
-            <div>
-              <h2 className="card__title">What was kept</h2>
-              <p className="section-head__sub">Received less paid out, month by month.</p>
-            </div>
-          </div>
-          <div className="chart-card__body">
-            <YearlyNetChart data={yearTrend} />
-          </div>
-        </Card>
-      </div>
+      <Card>
+        <div className="card__header">
+          <h2 className="card__title">This week, and the week before</h2>
+          <span className="section-head__sub">Compared</span>
+        </div>
+        <div className="chart-card__body">
+          <WeekdayComparisonChart data={weekday} />
+        </div>
+      </Card>
 
       <Card>
         <div className="card__header">
@@ -175,4 +191,6 @@ export function Reports() {
       </Card>
     </div>
   );
+
+  return <Spread note="figures for the year" left={left} right={right} />;
 }

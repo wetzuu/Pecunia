@@ -95,6 +95,14 @@
 .opening__value--forest { color: var(--forest); }
 .opening__value--burgundy { color: var(--burgundy); }
 
+/* A smaller opening figure, for pages that aren't the day's balance */
+.opening--compact {
+  padding-bottom: 22px;
+}
+.opening__figure--sm {
+  font-size: 32px;
+}
+
 /* Margin notes: the running statistics, kept small and marginal */
 .notes-row {
   display: grid;
@@ -366,6 +374,17 @@
   border-top: 1px solid var(--rule-strong);
   border-bottom: 1px solid var(--rule-strong);
 }
+/* Used only where the strip crosses the fold (the ledger spread):
+   two independent groups either side of the gutter, so no cell is
+   ever printed over the spine. */
+.report-strip--wide {
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--gutter);
+}
+.report-strip__group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
 .report-strip__cell {
   padding: 15px 20px;
   border-left: 1px solid var(--rule-hair);
@@ -390,12 +409,38 @@
   color: var(--ink);
 }
 
-/* Ruled column headers, as printed at the top of a ledger page */
-.ledger__head {
+/* ------------------------------------------------------------
+   The ledger row: split exactly where a real cash-book is ruled.
+   Particulars (time, entry, section) sit left of the fold; figures
+   (method, amount) sit right of it. The column-gap between the two
+   groups IS the gutter — nothing is ever drawn across the spine.
+   ------------------------------------------------------------ */
+.ledger__head,
+.txn-row {
   display: grid;
-  grid-template-columns: 76px 1fr 120px 118px 116px 58px;
-  gap: 14px;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--gutter);
   align-items: center;
+}
+.ledger__group,
+.txn-row__particulars,
+.txn-row__figures {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+.ledger__group--particulars,
+.txn-row__particulars {
+  grid-template-columns: 50px 1fr 92px;
+  gap: 12px;
+}
+.ledger__group--figures,
+.txn-row__figures {
+  grid-template-columns: 1fr 84px 50px;
+  gap: 12px;
+}
+
+.ledger__head {
   padding: 0 10px 8px;
   border-bottom: 1.5px solid var(--rule-strong);
 }
@@ -434,10 +479,6 @@
 
 /* One line in the book */
 .txn-row {
-  display: grid;
-  grid-template-columns: 76px 1fr 120px 118px 116px 58px;
-  gap: 14px;
-  align-items: center;
   padding: 11px 10px;
   border-bottom: 1px solid var(--rule-hair);
   cursor: pointer;
@@ -518,18 +559,24 @@
   flex-shrink: 0;
 }
 
-/* Compact rendering (recent entries on the journal page) */
+/* Compact rendering (recent entries within a single leaf — no
+   gutter to respect, so the two groups collapse into one line) */
 .txn-row--compact {
-  grid-template-columns: 1fr 130px;
-  padding: 10px 0;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  padding: 9px 0;
+}
+.txn-row--compact .txn-row__particulars {
+  grid-template-columns: 1fr;
 }
 .txn-row--compact .txn-row__date,
+.txn-row--compact .txn-row__cat,
 .txn-row--compact .txn-row__method,
 .txn-row--compact .txn-row__actions {
   display: none;
 }
-.txn-row--compact .txn-row__cat {
-  display: none;
+.txn-row--compact .txn-row__figures {
+  grid-template-columns: auto;
 }
 .txn-row--compact:hover {
   background: transparent;
@@ -540,19 +587,20 @@
   .ledger__head {
     display: none;
   }
+  /* no gutter on a single leaf: title+section stack at left,
+     the amount sits centered beside them at right */
   .txn-row {
     grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'main amount'
-      'meta amount';
-    row-gap: 3px;
+    column-gap: 12px;
   }
-  .txn-row__main { grid-area: main; }
-  .txn-row__amount { grid-area: amount; align-self: center; }
+  .txn-row__particulars {
+    grid-template-columns: 1fr;
+  }
   .txn-row__date { display: none; }
-  .txn-row__cat {
-    grid-area: meta;
-    font-size: 11.5px;
+  .txn-row__cat { font-size: 11.5px; }
+  .txn-row__figures {
+    grid-template-columns: 1fr;
+    align-self: center;
   }
   .txn-row__method,
   .txn-row__actions {
@@ -778,6 +826,12 @@
   grid-template-columns: 200px 1fr;
   gap: 26px;
   align-items: center;
+}
+/* Sized for a single leaf, which is narrower than the old full-width
+   dashboard card ever was. */
+.donut-wrap--narrow {
+  grid-template-columns: 150px 1fr;
+  gap: 18px;
 }
 @media (max-width: 620px) {
   .donut-wrap {

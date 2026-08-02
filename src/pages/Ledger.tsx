@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { parseISO } from 'date-fns';
+import { Spread } from '@/components/book/Spread';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -91,7 +92,9 @@ export function Ledger() {
   const monthLabel = (m: string) =>
     new Date(m + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
-  return (
+  /* Both leaves are given over to one continuous account, ruled
+     straight across the fold as a real ledger spread is. */
+  const spread = (
     <div className="page">
       <Card>
         <div className="txn-toolbar" style={{ marginBottom: showFilters ? 18 : 0 }}>
@@ -186,27 +189,31 @@ export function Ledger() {
         )}
       </Card>
 
-      <div className="report-strip">
-        <div className="report-strip__cell">
-          <div className="report-strip__label">Entries shown</div>
-          <div className="report-strip__value">{filtered.length}</div>
-        </div>
-        <div className="report-strip__cell">
-          <div className="report-strip__label">Paid out</div>
-          <div className="report-strip__value" style={{ color: 'var(--burgundy)' }}>
-            {formatCurrency(totalOut, symbol)}
+      <div className="report-strip report-strip--wide">
+        <div className="report-strip__group">
+          <div className="report-strip__cell">
+            <div className="report-strip__label">Entries shown</div>
+            <div className="report-strip__value">{filtered.length}</div>
+          </div>
+          <div className="report-strip__cell">
+            <div className="report-strip__label">Paid out</div>
+            <div className="report-strip__value" style={{ color: 'var(--burgundy)' }}>
+              {formatCurrency(totalOut, symbol)}
+            </div>
           </div>
         </div>
-        <div className="report-strip__cell">
-          <div className="report-strip__label">Received</div>
-          <div className="report-strip__value" style={{ color: 'var(--forest)' }}>
-            {formatCurrency(totalIn, symbol)}
+        <div className="report-strip__group">
+          <div className="report-strip__cell">
+            <div className="report-strip__label">Received</div>
+            <div className="report-strip__value" style={{ color: 'var(--forest)' }}>
+              {formatCurrency(totalIn, symbol)}
+            </div>
           </div>
-        </div>
-        <div className="report-strip__cell">
-          <div className="report-strip__label">Balance</div>
-          <div className="report-strip__value">
-            {formatCurrency(totalIn - totalOut, symbol, { sign: true })}
+          <div className="report-strip__cell">
+            <div className="report-strip__label">Balance</div>
+            <div className="report-strip__value">
+              {formatCurrency(totalIn - totalOut, symbol, { sign: true })}
+            </div>
           </div>
         </div>
       </div>
@@ -230,4 +237,6 @@ export function Ledger() {
       </Card>
     </div>
   );
+
+  return <Spread note="the whole account" wide={spread} />;
 }

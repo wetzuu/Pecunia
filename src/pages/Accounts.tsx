@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
+import { Spread } from '@/components/book/Spread';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { CrestIcon, ALL_CRESTS } from '@/components/ui/CrestIcon';
 import { Modal } from '@/components/ui/Modal';
 import { TextInput, Select } from '@/components/ui/Field';
+import { StatCard } from '@/components/dashboard/StatCard';
 import { useStore } from '@/store/useStore';
 import { useToast } from '@/store/useToast';
 import { formatCurrency } from '@/lib/format';
@@ -79,19 +81,46 @@ export function Accounts() {
     setDeleteTarget(null);
   }
 
-  return (
+  const totalSpent = [...stats.values()].reduce((sum, s) => sum + s.total, 0);
+  const customCount = categories.filter((c) => !c.system).length;
+
+  /* ---------------- verso: the preface ---------------- */
+  const left = (
     <div className="page">
-      <Card>
-        <div className="card__header">
+      <Card pad={false}>
+        <div className="opening opening--compact">
           <div>
-            <h2 className="card__title">Index</h2>
-            <p className="section-head__sub">
+            <span className="opening__label">The index</span>
+            <span className="opening__figure opening__figure--sm">
+              {categories.length}
+            </span>
+            <p className="opening__note">
               The sections of the book, each with its own tab and mark.
             </p>
           </div>
-          <Button variant="primary" onClick={openNew}>
-            <Icon name="plus" size={15} /> New section
-          </Button>
+        </div>
+        <div className="notes-row">
+          <StatCard label="Standing" value={String(categories.length - customCount)} />
+          <StatCard label="Added by hand" value={String(customCount)} />
+          <StatCard
+            label="Filed this month"
+            value={formatCurrency(totalSpent, symbol)}
+          />
+        </div>
+      </Card>
+
+      <Button variant="primary" block onClick={openNew}>
+        <Icon name="plus" size={15} /> New section
+      </Button>
+    </div>
+  );
+
+  /* ---------------- recto: the sections themselves ---------------- */
+  const right = (
+    <div className="page">
+      <Card>
+        <div className="card__header">
+          <h2 className="card__title">Sections</h2>
         </div>
 
         <div className="account-grid">
@@ -141,6 +170,12 @@ export function Accounts() {
           })}
         </div>
       </Card>
+    </div>
+  );
+
+  return (
+    <>
+      <Spread note="the index" left={left} right={right} />
 
       {/* Editor */}
       <Modal
@@ -249,6 +284,6 @@ export function Accounts() {
           </Select>
         </div>
       </Modal>
-    </div>
+    </>
   );
 }

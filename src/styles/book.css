@@ -1,0 +1,797 @@
+/* ============================================================
+   THE VOLUME
+   ------------------------------------------------------------
+   One leather-bound ledger on a desk. Closed it shows its front
+   board; opened, the leaves become the whole application. There
+   is no chrome outside the book.
+   ============================================================ */
+
+.desk {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  perspective: 2600px;
+  perspective-origin: 50% 44%;
+}
+
+/* The volume is centred, with the fore-edge kept clear of the screen
+   edge so the ribbons have somewhere to hang. */
+.journal {
+  position: relative;
+  width: min(1440px, calc(100vw - 320px));
+  height: min(880px, calc(100vh - 56px));
+  transform-style: preserve-3d;
+}
+
+/* ------------------------------------------------------------
+   The boards — full leather, seen around the leaves
+   ------------------------------------------------------------ */
+.journal__board {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px 14px 14px 10px;
+  background-color: var(--leather);
+  background-image:
+    var(--leather-grain),
+    radial-gradient(70% 100% at 20% 0%, rgba(255, 208, 160, 0.15) 0%, transparent 62%),
+    linear-gradient(
+      90deg,
+      var(--leather-lo) 0%,
+      var(--leather) 10%,
+      var(--leather-hi) 47%,
+      var(--leather-hi) 53%,
+      var(--leather) 90%,
+      var(--leather-lo) 100%
+    );
+  background-blend-mode: soft-light, screen, normal;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 214, 170, 0.12),
+    inset 0 1px 0 rgba(255, 214, 170, 0.15),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.45),
+    /* the closed block seen edge-on */
+    0 4px 0 -1px var(--leather-lo),
+    0 8px 0 -2px var(--edge-3),
+    0 12px 0 -3px var(--leather-lo),
+    0 16px 0 -4px var(--edge-4),
+    0 20px 0 -5px var(--leather-edge),
+    0 34px 54px -20px rgba(0, 0, 0, 0.66),
+    0 70px 120px -44px rgba(0, 0, 0, 0.8);
+}
+/* blind-tooled rule inside the board edge */
+.journal__board::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(255, 220, 180, 0.13);
+  border-radius: 7px;
+}
+
+/* ------------------------------------------------------------
+   The block of leaves
+   ------------------------------------------------------------ */
+.journal__block {
+  position: absolute;
+  inset: var(--board);
+  display: flex;
+  border-radius: 3px;
+  overflow: hidden;
+  transform: translateZ(1px);
+}
+.journal[data-phase='closed'] .journal__block {
+  opacity: 0;
+  pointer-events: none;
+}
+.journal[data-phase='opening'] .journal__block {
+  animation: leavesSettle 0.8s 0.35s var(--ease-page) backwards;
+}
+@keyframes leavesSettle {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ------------------------------------------------------------
+   The two leaves
+   ------------------------------------------------------------ */
+.spread {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.leaf {
+  position: relative;
+  flex: 1 1 50%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--paper-page);
+  background-image: var(--grain);
+  backface-visibility: hidden;
+}
+
+/* the paper curving down into the sewn fold, and the stack of
+   leaves showing at each fore-edge */
+.leaf--verso {
+  border-radius: 2px 0 0 2px;
+  box-shadow:
+    inset -26px 0 30px -22px rgba(58, 40, 26, 0.6),
+    -1px 0 0 var(--edge-1),
+    -2px 0 0 var(--edge-2),
+    -3px 0 0 var(--edge-3),
+    -4px 0 0 var(--edge-2),
+    -5px 0 0 var(--edge-4);
+}
+.leaf--recto {
+  border-radius: 0 2px 2px 0;
+  box-shadow:
+    inset 26px 0 30px -22px rgba(58, 40, 26, 0.6),
+    1px 0 0 var(--edge-1),
+    2px 0 0 var(--edge-2),
+    3px 0 0 var(--edge-3),
+    4px 0 0 var(--edge-2),
+    5px 0 0 var(--edge-4);
+}
+
+/* ambient shading: brightest at the fore-edge, falling into the gutter */
+.leaf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.leaf--verso::before {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 252, 244, 0.55) 0%,
+    transparent 26%,
+    transparent 64%,
+    rgba(96, 68, 44, 0.1) 92%,
+    rgba(96, 68, 44, 0.18) 100%
+  );
+}
+.leaf--recto::before {
+  background: linear-gradient(
+    270deg,
+    rgba(255, 252, 244, 0.55) 0%,
+    transparent 26%,
+    transparent 64%,
+    rgba(96, 68, 44, 0.1) 92%,
+    rgba(96, 68, 44, 0.18) 100%
+  );
+}
+
+/* the shade a page casts while it is still coming down */
+.leaf__turn-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(46, 30, 18, 0.5) 0%,
+    rgba(46, 30, 18, 0.16) 34%,
+    transparent 72%
+  );
+}
+
+.leaf__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--leaf-pad-top) var(--leaf-pad-side) 12px;
+  min-height: 0;
+}
+.leaf--verso .leaf__inner { padding-right: 46px; }
+.leaf--recto .leaf__inner { padding-left: 46px; }
+
+.leaf__body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 16px;
+  min-height: 0;
+}
+
+/* ---- running head ----
+   A fixed height, so anything that must measure past it (the wide
+   ledger overlay) can derive its offset rather than guess it. */
+.runhead {
+  flex-shrink: 0;
+  height: var(--runhead-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+  box-sizing: content-box;
+}
+.runhead__chapter {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.runhead__note {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+.runhead--recto {
+  justify-content: space-between;
+}
+.runhead__date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---- folio ---- */
+.folio {
+  position: absolute;
+  bottom: 14px;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+}
+.folio--verso { left: 40px; }
+.folio--recto { right: 40px; }
+
+/* ---- one ruling carried across the fold ----
+   Its top offset is derived from the same padding and running-head
+   height every leaf uses, so the two can never drift apart. */
+.spread__wide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(
+    var(--leaf-pad-top) + var(--runhead-h) + 10px + 1px + 20px
+  ); /* padding-top + head content + head's own padding/border/margin */
+  bottom: 34px;
+  z-index: 2;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 var(--leaf-pad-side);
+}
+
+/* ------------------------------------------------------------
+   The sewn fold
+   ------------------------------------------------------------ */
+.journal__spine {
+  position: absolute;
+  top: var(--board);
+  bottom: var(--board);
+  left: 50%;
+  width: var(--gutter);
+  transform: translateX(-50%) translateZ(2px);
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(60, 40, 26, 0) 0%,
+    rgba(60, 40, 26, 0.12) 24%,
+    rgba(38, 24, 15, 0.36) 44%,
+    rgba(26, 16, 10, 0.5) 50%,
+    rgba(38, 24, 15, 0.36) 56%,
+    rgba(60, 40, 26, 0.12) 76%,
+    rgba(60, 40, 26, 0) 100%
+  );
+}
+.journal[data-phase='closed'] .journal__spine { opacity: 0; }
+
+/* linen thread through the fold */
+.journal__spine::before {
+  content: '';
+  position: absolute;
+  top: 4%;
+  bottom: 4%;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  background-image: repeating-linear-gradient(
+    180deg,
+    var(--leather-stitch) 0 11px,
+    transparent 11px 26px
+  );
+  opacity: 0.5;
+  border-radius: 2px;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5));
+}
+/* headband at the head of the spine */
+.journal__spine::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 15px;
+  height: 8px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--leather-stitch) 0 2px,
+    var(--burgundy) 2px 4px
+  );
+  opacity: 0.6;
+  border-radius: 2px;
+}
+
+/* ============================================================
+   THE TURNING PAGE
+   ------------------------------------------------------------
+   Rendered as a sibling of .journal__block, at the same inset, so
+   it sits exactly where a leaf sits without being clipped by the
+   block's own overflow. One flap does the real turn: it lifts off
+   the paper, arcs around the spine on its hinge, and comes down
+   face-first on the facing page. A second, much smaller flap on
+   the other half nudges in sympathy, so both pages read as having
+   turned together.
+   ============================================================ */
+.page-flap {
+  position: absolute;
+  top: var(--board);
+  bottom: var(--board);
+  width: calc(50% - var(--board));
+  z-index: 9;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  background-color: var(--paper-page);
+  background-image: var(--grain);
+  box-shadow: 0 8px 30px -6px rgba(20, 13, 8, 0.5);
+}
+.page-flap--verso {
+  left: var(--board);
+  border-radius: 2px 0 0 2px;
+}
+.page-flap--recto {
+  right: var(--board);
+  border-radius: 0 2px 2px 0;
+}
+
+.page-flap__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.page-flap__face--front {
+  background-image: var(--grain);
+}
+.page-flap__face--back {
+  transform: rotateY(180deg);
+  background-color: var(--paper-aged);
+  background-image: var(--grain);
+  box-shadow: inset 0 0 40px rgba(58, 40, 26, 0.14);
+}
+
+/* the outgoing chapter, printed where the running head always sits */
+.page-flap__print {
+  margin-top: calc(var(--leaf-pad-top) + 2px);
+  display: flex;
+  align-items: center;
+  width: calc(100% - var(--leaf-pad-side) * 2);
+}
+.page-flap__chapter {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* the shadow the lifting page casts onto the paper beneath it */
+.page-flap__shadow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 46px;
+  background: linear-gradient(
+    90deg,
+    rgba(30, 20, 12, 0.5),
+    transparent
+  );
+  pointer-events: none;
+}
+.page-flap--recto .page-flap__shadow {
+  background: linear-gradient(270deg, rgba(30, 20, 12, 0.5), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-flap {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .page-flap {
+    display: none;
+  }
+}
+
+/* ============================================================
+   THE FRONT BOARD
+   ============================================================ */
+.cover {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  z-index: 20;
+}
+
+.cover__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 4px 14px 14px 4px;
+  overflow: hidden;
+}
+
+/* ---- the leather face ---- */
+.cover__face--front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+
+  background-color: var(--leather);
+  background-image:
+    var(--leather-grain),
+    radial-gradient(60% 80% at 26% 12%, rgba(255, 206, 158, 0.2) 0%, transparent 60%),
+    linear-gradient(
+      100deg,
+      var(--leather-lo) 0%,
+      var(--leather) 22%,
+      var(--leather-hi) 58%,
+      var(--leather) 84%,
+      var(--leather-lo) 100%
+    );
+  background-blend-mode: soft-light, screen, normal;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 214, 170, 0.14),
+    inset 0 2px 0 rgba(255, 220, 180, 0.18),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.5),
+    /* the block of leaves beneath the board */
+    3px 4px 0 -1px var(--edge-1),
+    5px 7px 0 -2px var(--edge-2),
+    7px 10px 0 -3px var(--edge-3),
+    9px 13px 0 -4px var(--edge-4),
+    11px 16px 0 -5px var(--leather-edge),
+    28px 44px 60px -26px rgba(0, 0, 0, 0.72);
+  transition: box-shadow 0.3s var(--ease-page);
+}
+.cover__face--front:hover:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 224, 186, 0.2),
+    inset 0 2px 0 rgba(255, 226, 190, 0.24),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.5),
+    3px 4px 0 -1px var(--edge-1),
+    5px 7px 0 -2px var(--edge-2),
+    7px 10px 0 -3px var(--edge-3),
+    9px 13px 0 -4px var(--edge-4),
+    11px 16px 0 -5px var(--leather-edge),
+    30px 50px 70px -26px rgba(0, 0, 0, 0.76);
+}
+
+/* blind-tooled double rule framing the board */
+.cover__frame {
+  position: absolute;
+  inset: 26px;
+  border: 1px solid rgba(255, 216, 172, 0.16);
+  border-radius: 3px;
+  pointer-events: none;
+}
+.cover__frame::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(255, 216, 172, 0.09);
+  border-radius: 2px;
+}
+
+/* the branding, blocked into the hide */
+.cover__plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+}
+.cover__mark {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  color: #d9b483;
+  border: 1px solid rgba(217, 180, 131, 0.42);
+  border-radius: 3px;
+  /* pressed into the leather: light above, shadow below */
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(0 -1px 0 rgba(255, 220, 180, 0.16));
+}
+.cover__name {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #dcb886;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.6),
+    0 -1px 0 rgba(255, 226, 190, 0.14);
+}
+.cover__tag {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+  color: rgba(217, 180, 131, 0.72);
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    0 -1px 0 rgba(255, 226, 190, 0.1);
+}
+
+.cover__hint {
+  position: absolute;
+  bottom: 54px;
+  left: 0;
+  right: 0;
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(217, 180, 131, 0.5);
+  animation: hintBreathe 3.4s ease-in-out infinite;
+}
+@keyframes hintBreathe {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+/* the sewn edge running down the hinge */
+.cover__stitch {
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  left: 15px;
+  width: 2px;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(217, 180, 131, 0.5) 0 9px,
+    transparent 9px 20px
+  );
+  border-radius: 2px;
+}
+
+/* ---- the endpaper on the reverse of the board ---- */
+.cover__face--back {
+  transform: rotateY(180deg);
+  background-color: var(--paper-aged);
+  background-image:
+    var(--grain),
+    repeating-linear-gradient(
+      44deg,
+      rgba(107, 79, 58, 0.05) 0 9px,
+      transparent 9px 18px
+    ),
+    repeating-linear-gradient(
+      -44deg,
+      rgba(125, 59, 59, 0.04) 0 9px,
+      transparent 9px 18px
+    );
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.cover__endpaper {
+  position: absolute;
+  inset: 20px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+/* ============================================================
+   RIBBON BOOKMARKS — the only navigation
+   ============================================================ */
+.ribbons {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  transform: translateX(100%) translateZ(3px);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-left: 2px;
+}
+
+.ribbon {
+  position: relative;
+  display: block;
+  min-width: 118px;
+  padding: 8px 15px 9px 13px;
+  color: rgba(255, 246, 232, 0.9);
+  background: linear-gradient(
+    100deg,
+    var(--silk-dark) 0%,
+    var(--silk) 34%,
+    var(--silk) 72%,
+    var(--silk-dark) 100%
+  );
+  border-radius: 0 2px 2px 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    2px 3px 7px rgba(20, 13, 8, 0.45);
+  transform-origin: left center;
+  transform: translateX(-9px) rotate(0deg);
+  transition:
+    transform 0.26s cubic-bezier(0.34, 1.4, 0.5, 1),
+    box-shadow 0.22s var(--ease-page),
+    filter 0.22s var(--ease-ink);
+  filter: saturate(0.86) brightness(0.94);
+}
+
+/* the notched tail, as ribbon is cut */
+.ribbon__tail {
+  position: absolute;
+  top: 0;
+  right: -11px;
+  width: 12px;
+  height: 100%;
+  background: linear-gradient(100deg, var(--silk) 0%, var(--silk-dark) 100%);
+  clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.ribbon__body {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.ribbon__label {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+.ribbon__plain {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+/* a ribbon lifts and sways a little when touched */
+.ribbon:hover {
+  transform: translateX(1px) rotate(-1.1deg);
+  filter: saturate(1) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    4px 6px 12px rgba(20, 13, 8, 0.5);
+}
+
+/* the marked page: drawn out and left showing */
+.ribbon[aria-current='page'] {
+  transform: translateX(9px) rotate(0.4deg);
+  filter: saturate(1.06) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.26),
+    5px 7px 14px rgba(20, 13, 8, 0.52);
+}
+.ribbon[aria-current='page']:hover {
+  transform: translateX(12px) rotate(-0.5deg);
+}
+.ribbon:focus-visible {
+  outline: 2px solid #f4e6cf;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Narrow screens — the volume lies flat as a single leaf
+   ============================================================ */
+@media (max-width: 1180px) {
+  .journal {
+    width: calc(100vw - 250px);
+  }
+  .ribbon {
+    min-width: 100px;
+    padding: 7px 11px 8px 10px;
+  }
+  .ribbon__label { font-size: 12.5px; }
+  .ribbon__plain { font-size: 8px; }
+}
+
+@media (max-width: 860px) {
+  .desk {
+    perspective: none;
+    place-items: stretch;
+  }
+  .journal {
+    width: 100%;
+    height: 100vh;
+    transform: none !important;
+  }
+  .journal__board { display: none; }
+  .journal__block { inset: 0; border-radius: 0; }
+  .journal__spine { display: none; }
+
+  /* one leaf at a time: the verso tucks behind the recto */
+  .leaf--verso { display: none; }
+  .leaf--recto {
+    flex: 1 1 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .leaf--recto::before { display: none; }
+  .leaf__inner { padding: 22px 20px 10px !important; }
+  .spread__wide { top: 78px; padding: 0 20px; }
+  .folio--recto { right: 20px; }
+
+  /* ribbons run along the foot, reachable with a thumb */
+  .ribbons {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    transform: none;
+    flex-direction: row;
+    gap: 0;
+    padding: 0;
+    background: var(--paper-aged);
+    border-top: 1px solid var(--rule-strong);
+    overflow-x: auto;
+  }
+  .ribbon {
+    flex: 1 0 auto;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 0;
+    transform: none !important;
+    box-shadow: none;
+  }
+  .ribbon__tail { display: none; }
+  .ribbon__plain { display: none; }
+  .ribbon__label { font-size: 12px; }
+  .leaf__body { padding-bottom: 60px; }
+
+  .cover {
+    left: 0;
+    width: 100%;
+  }
+  .cover__face { border-radius: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover__hint { animation: none; }
+}

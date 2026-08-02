@@ -68,12 +68,16 @@ export function TransactionList({
     <>
       {showColumns && (
         <div className="ledger__head" aria-hidden="true">
-          <span className="ledger__col">Time</span>
-          <span className="ledger__col">Entry</span>
-          <span className="ledger__col">Account</span>
-          <span className="ledger__col">Method</span>
-          <span className="ledger__col ledger__col--right">Amount</span>
-          <span />
+          <span className="ledger__group ledger__group--particulars">
+            <span className="ledger__col">Time</span>
+            <span className="ledger__col">Entry</span>
+            <span className="ledger__col">Section</span>
+          </span>
+          <span className="ledger__group ledger__group--figures">
+            <span className="ledger__col">Method</span>
+            <span className="ledger__col ledger__col--right">Amount</span>
+            <span />
+          </span>
         </div>
       )}
       {groups

@@ -14,9 +14,11 @@ interface TransactionRowProps {
 }
 
 /**
- * One line in the book: time, entry, account, method, amount.
- * Columns are fixed so figures stack in a true right-aligned column,
- * exactly as they would be ruled in a paper ledger.
+ * One line in the book — split exactly as a real cash-book is ruled:
+ * the particulars (time, entry, section) on the left of the fold,
+ * the figures (method, amount) on the right. The gap between the two
+ * groups is the gutter itself, so nothing is ever printed over the
+ * spine.
  */
 export function TransactionRow({
   txn,
@@ -42,53 +44,58 @@ export function TransactionRow({
       }}
       aria-label={`${txn.title}, ${formatCurrency(txn.amount, symbol)}. Edit entry.`}
     >
-      <span className="txn-row__date">{formatTime(txn.time)}</span>
+      <span className="txn-row__particulars">
+        <span className="txn-row__date">{formatTime(txn.time)}</span>
 
-      <span className="txn-row__main">
-        <span className="txn-row__crest" data-income={isIncome}>
-          <CrestIcon crest={category?.crest ?? 'shield'} size={15} />
+        <span className="txn-row__main">
+          <span className="txn-row__crest" data-income={isIncome}>
+            <CrestIcon crest={category?.crest ?? 'shield'} size={15} />
+          </span>
+          <span className="txn-row__title">{txn.title}</span>
+          {txn.recurring && (
+            <span className="recurring-badge" title={`Repeats ${txn.recurring}`}>
+              <Icon name="repeat" size={12} />
+            </span>
+          )}
         </span>
-        <span className="txn-row__title">{txn.title}</span>
-        {txn.recurring && (
-          <span className="recurring-badge" title={`Repeats ${txn.recurring}`}>
-            <Icon name="repeat" size={12} />
+
+        <span className="txn-row__cat">{category?.name ?? 'Unfiled'}</span>
+      </span>
+
+      <span className="txn-row__figures">
+        <span className="txn-row__method">{txn.paymentMethod}</span>
+
+        <span className="txn-row__amount" data-income={isIncome}>
+          {formatCurrency(isIncome ? txn.amount : -txn.amount, symbol, {
+            sign: true,
+          })}
+        </span>
+
+        {!compact && (
+          <span className="txn-row__actions">
+            <button
+              className="btn btn--ghost btn--icon btn--sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit(txn);
+              }}
+              aria-label={`Edit ${txn.title}`}
+            >
+              <Icon name="edit" size={14} />
+            </button>
+            <button
+              className="btn btn--ghost btn--icon btn--sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(txn);
+              }}
+              aria-label={`Remove ${txn.title}`}
+            >
+              <Icon name="trash" size={14} />
+            </button>
           </span>
         )}
       </span>
-
-      <span className="txn-row__cat">{category?.name ?? 'Unfiled'}</span>
-      <span className="txn-row__method">{txn.paymentMethod}</span>
-
-      <span className="txn-row__amount" data-income={isIncome}>
-        {formatCurrency(isIncome ? txn.amount : -txn.amount, symbol, {
-          sign: true,
-        })}
-      </span>
-
-      {!compact && (
-        <span className="txn-row__actions">
-          <button
-            className="btn btn--ghost btn--icon btn--sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              onEdit(txn);
-            }}
-            aria-label={`Edit ${txn.title}`}
-          >
-            <Icon name="edit" size={14} />
-          </button>
-          <button
-            className="btn btn--ghost btn--icon btn--sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(txn);
-            }}
-            aria-label={`Remove ${txn.title}`}
-          >
-            <Icon name="trash" size={14} />
-          </button>
-        </span>
-      )}
     </div>
   );
 }

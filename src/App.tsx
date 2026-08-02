@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
-import { Sidebar } from './components/layout/Sidebar';
-import { Topbar } from './components/layout/Topbar';
+import { motion } from 'framer-motion';
+import { Cover } from './components/book/Cover';
+import { Ribbons } from './components/book/Ribbons';
+import { PageFlap, FLIP_DURATION } from './components/book/PageFlap';
 import { TransactionEditor } from './components/transactions/TransactionEditor';
 import { Toaster } from './components/ui/Toaster';
 import { TreasuryHall } from './pages/TreasuryHall';
@@ -10,54 +12,68 @@ import { Allocation } from './pages/Allocation';
 import { Reports } from './pages/Reports';
 import { Accounts } from './pages/Accounts';
 import { Archives } from './pages/Archives';
+import { useBook } from './store/useBook';
+import { NAV_ROUTES } from './data/nav';
 import './styles/ui.css';
-import './styles/layout.css';
+import './styles/book.css';
 import './styles/pages.css';
 
-/** Folio numbers, so each section reads as a leaf of one volume. */
-const FOLIO: Record<string, string> = {
-  '/': 'i',
-  '/ledger': 'ii',
-  '/allocation': 'iii',
-  '/reports': 'iv',
-  '/accounts': 'v',
-  '/archives': 'vi',
-};
+interface Turn {
+  key: number;
+  dir: 1 | -1;
+  outgoing: (typeof NAV_ROUTES)[number];
+}
 
 export default function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const folio = FOLIO[pathname] ?? 'i';
+  const phase = useBook((s) => s.phase);
+  const openBook = useBook((s) => s.open);
+  const closed = phase === 'closed';
 
-  // Close mobile drawer on route change
+  const prevPath = useRef(pathname);
+  const turnSeq = useRef(0);
+  const [turn, setTurn] = useState<Turn | null>(null);
+
+  // The volume can also be opened from the keyboard.
   useEffect(() => {
-    setMenuOpen(false);
+    if (!closed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') openBook();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [closed, openBook]);
+
+  // Every chapter change turns a real page rather than fading one in.
+  useEffect(() => {
+    if (pathname === prevPath.current) return;
+    const fromIdx = NAV_ROUTES.findIndex((r) => r.path === prevPath.current);
+    const toIdx = NAV_ROUTES.findIndex((r) => r.path === pathname);
+    const outgoing = NAV_ROUTES[fromIdx] ?? NAV_ROUTES[0];
+    turnSeq.current += 1;
+    setTurn({ key: turnSeq.current, dir: toIdx >= fromIdx ? 1 : -1, outgoing });
+    prevPath.current = pathname;
     window.scrollTo({ top: 0 });
+    const t = window.setTimeout(() => setTurn(null), FLIP_DURATION * 1000 + 60);
+    return () => window.clearTimeout(t);
   }, [pathname]);
 
   return (
-    <div className="shell">
-      <div
-        className="scrim-mobile"
-        data-open={menuOpen}
-        onClick={() => setMenuOpen(false)}
-        aria-hidden="true"
-      />
-      <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
+    <div className="desk">
+      <motion.div
+        className="journal"
+        data-phase={phase}
+        initial={false}
+        /* closed, the volume sits on its right half; opening carries it
+           back to centre as the board swings away */
+        animate={{ x: closed ? '-25%' : '0%' }}
+        transition={{ duration: 1.15, ease: [0.42, 0, 0.2, 1] }}
+      >
+        {/* the boards, seen around the leaves */}
+        <div className="journal__board" aria-hidden="true" />
 
-      {/* the sewn fold where the two leaves meet */}
-      <div className="book__spine" aria-hidden="true" />
-
-      {/* a few ribbon bookmarks, tucked in over the years */}
-      <div className="book__bookmarks" aria-hidden="true">
-        <span className="bookmark bookmark--burgundy" />
-        <span className="bookmark bookmark--forest" />
-        <span className="bookmark bookmark--amber" />
-      </div>
-
-      <div className="main">
-        <Topbar onToggleMenu={() => setMenuOpen((v) => !v)} />
-        <main className="content">
+        {/* the block of leaves */}
+        <div className="journal__block" aria-hidden={closed}>
           <Routes>
             <Route path="/" element={<TreasuryHall />} />
             <Route path="/ledger" element={<Ledger />} />
@@ -67,11 +83,22 @@ export default function App() {
             <Route path="/archives" element={<Archives />} />
             <Route path="*" element={<TreasuryHall />} />
           </Routes>
-        </main>
-        <footer className="page-foot">
-          <span className="page-foot__num">{folio}</span>
-        </footer>
-      </div>
+        </div>
+
+        {/* the sewn fold */}
+        <div className="journal__spine" aria-hidden="true" />
+
+        {/* the page mid-turn, when a chapter has just changed */}
+        {turn && (
+          <PageFlap key={turn.key} dir={turn.dir} outgoing={turn.outgoing} />
+        )}
+
+        {/* chapter ribbons, sewn into the head */}
+        {phase === 'open' && <Ribbons />}
+
+        {/* the front board */}
+        <Cover />
+      </motion.div>
 
       <TransactionEditor />
       <Toaster />

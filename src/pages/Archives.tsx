@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Spread } from '@/components/book/Spread';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -80,79 +81,81 @@ export function Archives() {
     reader.readAsText(file);
   }
 
-  return (
+  /* ---------------- verso: the keeper's own details ---------------- */
+  const left = (
     <div className="page">
-      <div className="settings-grid">
-        {/* Profile */}
-        <Card>
-          <div className="card__header">
-            <h2 className="card__title">The keeper</h2>
-          </div>
-          <div style={{ display: 'grid', gap: 14 }}>
-            <TextInput
-              label="Kept by"
-              value={settings.stewardName}
-              onChange={(e) => updateSettings({ stewardName: e.target.value })}
-            />
-            <TextInput
-              label="This volume"
-              value={settings.tagName}
-              onChange={(e) => updateSettings({ tagName: e.target.value })}
-            />
-          </div>
-        </Card>
+      <Card>
+        <div className="card__header">
+          <h2 className="card__title">The keeper</h2>
+        </div>
+        <div style={{ display: 'grid', gap: 14 }}>
+          <TextInput
+            label="Kept by"
+            value={settings.stewardName}
+            onChange={(e) => updateSettings({ stewardName: e.target.value })}
+          />
+          <TextInput
+            label="This volume"
+            value={settings.tagName}
+            onChange={(e) => updateSettings({ tagName: e.target.value })}
+          />
+        </div>
+      </Card>
 
-        {/* Currency + targets */}
-        <Card>
-          <div className="card__header">
-            <h2 className="card__title">Coin</h2>
-          </div>
-          <div style={{ display: 'grid', gap: 16 }}>
-            <div className="field">
-              <span className="field__label">Coin</span>
-              <div className="method-list">
-                {CURRENCIES.map((c) => (
-                  <button
-                    key={c.code}
-                    className="tag-chip"
-                    data-active={settings.currencyCode === c.code}
-                    onClick={() =>
-                      updateSettings({ currencySymbol: c.symbol, currencyCode: c.code })
-                    }
-                  >
-                    <span style={{ fontSize: 15 }}>{c.symbol}</span> {c.code}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="form-grid">
-              <TextInput
-                label="Expected each month"
-                prefix={settings.currencySymbol}
-                inputMode="decimal"
-                value={String(settings.monthlyIncomeTarget)}
-                onChange={(e) =>
-                  updateSettings({
-                    monthlyIncomeTarget: parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0,
-                  })
-                }
-              />
-              <TextInput
-                label="Intended to keep"
-                prefix="%"
-                inputMode="decimal"
-                value={String(settings.savingsRateTarget)}
-                onChange={(e) =>
-                  updateSettings({
-                    savingsRateTarget: parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0,
-                  })
-                }
-              />
+      <Card>
+        <div className="card__header">
+          <h2 className="card__title">Coin</h2>
+        </div>
+        <div style={{ display: 'grid', gap: 16 }}>
+          <div className="field">
+            <span className="field__label">Coin</span>
+            <div className="method-list">
+              {CURRENCIES.map((c) => (
+                <button
+                  key={c.code}
+                  className="tag-chip"
+                  data-active={settings.currencyCode === c.code}
+                  onClick={() =>
+                    updateSettings({ currencySymbol: c.symbol, currencyCode: c.code })
+                  }
+                >
+                  <span style={{ fontSize: 15 }}>{c.symbol}</span> {c.code}
+                </button>
+              ))}
             </div>
           </div>
-        </Card>
-      </div>
+          <div className="form-grid">
+            <TextInput
+              label="Expected each month"
+              prefix={settings.currencySymbol}
+              inputMode="decimal"
+              value={String(settings.monthlyIncomeTarget)}
+              onChange={(e) =>
+                updateSettings({
+                  monthlyIncomeTarget: parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0,
+                })
+              }
+            />
+            <TextInput
+              label="Intended to keep"
+              prefix="%"
+              inputMode="decimal"
+              value={String(settings.savingsRateTarget)}
+              onChange={(e) =>
+                updateSettings({
+                  savingsRateTarget: parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0,
+                })
+              }
+            />
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
 
+  /* ---------------- recto: the back of the book ---------------- */
+  const right = (
+    <div className="page">
       {/* Payment methods */}
       <Card>
         <div className="card__header">
@@ -306,4 +309,6 @@ export function Archives() {
       />
     </div>
   );
+
+  return <Spread note="the back of the book" left={left} right={right} />;
 }

@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Icon } from './Icon';
 
@@ -34,7 +35,9 @@ export function Modal({
     };
   }, [open, onClose]);
 
-  return (
+  /* Rendered onto the body: the volume itself is transformed, and a
+     sheet laid on the desk must not be caught inside that frame. */
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -77,6 +80,7 @@ export function Modal({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

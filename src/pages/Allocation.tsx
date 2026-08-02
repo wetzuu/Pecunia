@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Spread } from '@/components/book/Spread';
 import { endOfMonth, isWithinInterval, parseISO, startOfMonth } from 'date-fns';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -72,45 +73,55 @@ export function Allocation() {
 
   const editingExisting = budgets.some((b) => b.categoryId === draftCat);
 
-  return (
+  /* ---------------- verso: what has been set aside ---------------- */
+  const left = (
     <div className="page">
-      <div className="notes-row">
-        <StatCard
-          label="Allotted"
-          value={formatCurrency(totalLimit, symbol)}
-          footNote="monthly limits"
-        />
-        <StatCard
-          label="Drawn down"
-          value={formatCurrency(totalSpent, symbol)}
-          footNote={`${Math.round(
-            totalLimit > 0 ? (totalSpent / totalLimit) * 100 : 0,
-          )}% of allotment`}
-        />
-        <StatCard
-          label="Remaining"
-          value={formatCurrency(Math.max(0, totalLimit - totalSpent), symbol)}
-          tone={totalSpent > totalLimit ? 'crimson' : 'emerald'}
-        />
-        <StatCard
-          label="Over limit"
-          value={String(overCount)}
-          tone={overCount > 0 ? 'crimson' : 'default'}
-          footNote={overCount === 1 ? 'section' : 'sections'}
-        />
-      </div>
-
-      <Card>
-        <div className="card__header">
+      <Card pad={false}>
+        <div className="opening opening--compact">
           <div>
-            <h2 className="card__title">Allotments</h2>
-            <p className="section-head__sub">
+            <span className="opening__label">Allotted this month</span>
+            <span className="opening__figure opening__figure--sm">
+              {formatCurrency(totalLimit, symbol)}
+            </span>
+            <p className="opening__note">
               A page set aside for each section of the book.
             </p>
           </div>
-          <Button variant="primary" onClick={openNew}>
-            <Icon name="plus" size={15} /> Allot a sum
-          </Button>
+        </div>
+        <div className="notes-row">
+          <StatCard
+            label="Drawn down"
+            value={formatCurrency(totalSpent, symbol)}
+            footNote={`${Math.round(
+              totalLimit > 0 ? (totalSpent / totalLimit) * 100 : 0,
+            )}% of allotment`}
+          />
+          <StatCard
+            label="Remaining"
+            value={formatCurrency(Math.max(0, totalLimit - totalSpent), symbol)}
+            tone={totalSpent > totalLimit ? 'crimson' : 'emerald'}
+          />
+          <StatCard
+            label="Over limit"
+            value={String(overCount)}
+            tone={overCount > 0 ? 'crimson' : 'default'}
+            footNote={overCount === 1 ? 'section' : 'sections'}
+          />
+        </div>
+      </Card>
+
+      <Button variant="primary" block onClick={openNew}>
+        <Icon name="plus" size={15} /> Allot a sum
+      </Button>
+    </div>
+  );
+
+  /* ---------------- recto: the allotments themselves ---------------- */
+  const right = (
+    <div className="page">
+      <Card>
+        <div className="card__header">
+          <h2 className="card__title">Allotments</h2>
         </div>
 
         {rows.length === 0 ? (
@@ -206,6 +217,12 @@ export function Allocation() {
           </div>
         )}
       </Card>
+    </div>
+  );
+
+  return (
+    <>
+      <Spread note="the allotments" left={left} right={right} />
 
       <Modal
         open={editorOpen}
@@ -240,6 +257,6 @@ export function Allocation() {
           />
         </div>
       </Modal>
-    </div>
+    </>
   );
 }

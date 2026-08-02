@@ -99,6 +99,9 @@
   --board: 15px;              /* leather visible around the leaves */
   --leaf-left-w: 290px;       /* the contents leaf */
   --gutter: 30px;             /* width of the spine well */
+  --leaf-pad-top: 30px;       /* leaf__inner padding-top */
+  --leaf-pad-side: 40px;      /* leaf__inner fore-edge padding */
+  --runhead-h: 22px;          /* fixed running-head content height */
 
   /* --- Layout ---------------------------------------------- */
   --sidebar-w: 290px;

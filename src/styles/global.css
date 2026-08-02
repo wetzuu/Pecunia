@@ -57,17 +57,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-#root {
-  display: grid;
-  place-items: center;
-  padding: 22px;
+/* The desk fills the window exactly; the volume never scrolls away.
+   Scrolling belongs to the leaves, not to the page. */
+html,
+body {
+  overflow: hidden;
 }
-
-@media (max-width: 960px) {
-  #root {
-    padding: 0;
-    place-items: stretch;
-  }
+#root {
+  height: 100%;
+  overflow: hidden;
 }
 
 ::selection {
