@@ -239,19 +239,6 @@
   color: var(--ink-faint);
 }
 
-/* Two-column arrangement for the journal page */
-.journal-cols {
-  display: grid;
-  grid-template-columns: 1.55fr 1fr;
-  gap: 30px;
-  align-items: start;
-}
-@media (max-width: 1080px) {
-  .journal-cols {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* ============================================================
    STANDING ENTRIES — quick-add slips (library checkout cards)
    ============================================================ */
@@ -381,6 +368,13 @@
   grid-template-columns: 1fr 1fr;
   column-gap: var(--gutter);
 }
+/* Anything spanning the fold keeps the same clearance from it that
+   the leaves' own inner padding keeps — one token, so the ledger's
+   columns start exactly where every other page's writing starts. */
+.spread__wide .ledger__head,
+.spread__wide .txn-row {
+  column-gap: var(--gutter);
+}
 .report-strip__group {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -419,7 +413,9 @@
 .txn-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: var(--gutter);
+  /* a plain column rule when the two halves share a leaf; the fold's
+     own clearance is applied above, where they straddle it */
+  column-gap: 30px;
   align-items: center;
 }
 .ledger__group,
@@ -515,12 +511,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.txn-row__note {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 12px;
-  color: var(--ink-ghost);
 }
 .txn-row__cat,
 .txn-row__method {
@@ -721,19 +711,6 @@
 /* ============================================================
    INSIGHTS — the printed annual report
    ============================================================ */
-.chart-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 30px;
-}
-.chart-grid--wide {
-  grid-template-columns: 1fr;
-}
-@media (max-width: 900px) {
-  .chart-grid {
-    grid-template-columns: 1fr;
-  }
-}
 .chart-card__body {
   width: 100%;
   height: 260px;
@@ -993,16 +970,6 @@
 /* ============================================================
    ARCHIVE — the storage drawer
    ============================================================ */
-.settings-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 30px;
-}
-@media (max-width: 900px) {
-  .settings-grid {
-    grid-template-columns: 1fr;
-  }
-}
 .method-list {
   display: flex;
   flex-wrap: wrap;

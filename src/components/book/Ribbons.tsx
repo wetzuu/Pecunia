@@ -9,7 +9,7 @@ import { NAV_ROUTES } from '@/data/nav';
 export function Ribbons() {
   return (
     <nav className="ribbons" aria-label="Chapters">
-      {NAV_ROUTES.map((route) => (
+      {NAV_ROUTES.map((route, i) => (
         <NavLink
           key={route.path}
           to={route.path}
@@ -19,6 +19,7 @@ export function Ribbons() {
             {
               '--silk': route.ribbon,
               '--silk-dark': route.ribbonDark,
+              '--i': i,
             } as React.CSSProperties
           }
         >

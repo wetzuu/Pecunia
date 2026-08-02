@@ -68,8 +68,16 @@ export function Spread({ left, right, wide, note }: SpreadProps) {
         <span className="folio folio--recto">{chapter.folio + 1}</span>
       </section>
 
-      {/* ---------- one ruling, carried across the fold ---------- */}
-      {wide && <div className="spread__wide">{wide}</div>}
+      {/* ---------- one ruling, carried across the fold ----------
+           The two sheets' inner edges are laid back over the middle
+           afterwards, so the ruling stops at the fold rather than
+           running over the stitching. */}
+      {wide && (
+        <>
+          <div className="spread__wide">{wide}</div>
+          <div className="spread__fold" aria-hidden="true" />
+        </>
+      )}
     </div>
   );
 }

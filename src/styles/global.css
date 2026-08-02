@@ -97,25 +97,36 @@ h4 {
   color: var(--ink);
 }
 
-/* ---------- Scrollbars: a thin brass edge ---------- */
+/* ---------- Scrollbars ----------
+   A mark in the margin, not a fitting bolted to the page. The thumb
+   was drawn at full ink over a band of desk-coloured paper, which on
+   a page reads as a strap laid down the fore-edge. It is dry sepia
+   now, and its inset comes from a transparent border rather than a
+   painted one — so whatever stock it happens to lie on shows through
+   instead of being covered by the wrong shade of paper. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--ink-ghost) transparent;
+  scrollbar-color: rgba(107, 79, 58, 0.3) transparent;
 }
 *::-webkit-scrollbar {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background: var(--ink-ghost);
+  background: rgba(107, 79, 58, 0.28);
+  background-clip: padding-box;
+  border: 3px solid transparent;
   border-radius: 20px;
-  border: 4px solid var(--paper);
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--sepia-soft);
+  background: rgba(107, 79, 58, 0.48);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* ============================================================

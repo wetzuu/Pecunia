@@ -4,7 +4,30 @@
    One leather-bound ledger on a desk. Closed it shows its front
    board; opened, the leaves become the whole application. There
    is no chrome outside the book.
+
+   Everything that moves here moves on transform and opacity
+   alone. No layout is recalculated and no page content is
+   repainted while the book is opening or a leaf is turning.
    ============================================================ */
+
+:root {
+  /* --- the book's own motion ------------------------------- */
+  --turn: 760ms;              /* a leaf coming over */
+  --reveal: 400ms;            /* bare paper dissolving into the page */
+  --swing: 1480ms;            /* the board opening — matches Cover.tsx */
+  --ease-turn: cubic-bezier(0.32, 0.04, 0.14, 1);
+  --ease-settle: cubic-bezier(0.33, 0, 0.2, 1);
+
+  /* --- the shape of an opening -----------------------------
+     A band, not a fixed figure. Pinning the opening to one ratio
+     looks right and reads badly: on a short window the height
+     binds, the width follows it down, and the leaves end up far
+     narrower than the writing on them needs. So the volume takes
+     all the room it is given and is only kept from becoming
+     either a squat slab or a tall missal. */
+  --spread-min: 1.34;
+  --spread-max: 1.72;
+}
 
 .desk {
   width: 100%;
@@ -12,16 +35,25 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  perspective: 2600px;
-  perspective-origin: 50% 44%;
+  /* the ribbons hang past the fore-edge; giving that overhang its
+     own room keeps the *composition* centred, not just the book */
+  padding: 28px 168px 28px 40px;
+  perspective: 3000px;
+  perspective-origin: 50% 46%;
 }
 
-/* The volume is centred, with the fore-edge kept clear of the screen
-   edge so the ribbons have somewhere to hang. */
+/* The volume fills the room it is given, then is trimmed back into
+   proportion: the height is cut if the window is too narrow to carry
+   it, and the width is cut if the window is too short. Whatever is
+   left is a believable opening. */
 .journal {
+  --room-w: min(1460px, calc(100vw - 208px));
+  --room-h: min(904px, calc(100vh - 56px));
+  --leaf-h: min(var(--room-h), calc(var(--room-w) / var(--spread-min)));
+
   position: relative;
-  width: min(1440px, calc(100vw - 320px));
-  height: min(880px, calc(100vh - 56px));
+  height: var(--leaf-h);
+  width: min(var(--room-w), calc(var(--leaf-h) * var(--spread-max)));
   transform-style: preserve-3d;
 }
 
@@ -50,7 +82,7 @@
     inset 0 0 0 1px rgba(255, 214, 170, 0.12),
     inset 0 1px 0 rgba(255, 214, 170, 0.15),
     inset 0 -2px 4px rgba(0, 0, 0, 0.45),
-    /* the closed block seen edge-on */
+    /* the block seen edge-on beneath the boards */
     0 4px 0 -1px var(--leather-lo),
     0 8px 0 -2px var(--edge-3),
     0 12px 0 -3px var(--leather-lo),
@@ -68,71 +100,154 @@
   border-radius: 7px;
 }
 
+/* Shut, the volume is only its right half — everything to the left
+   of the spine is desk until the board has been carried over it.
+   The clip is dropped the instant the board lands, at which point
+   the board is lying over that half anyway and nothing is seen to
+   change. */
+.journal[data-phase='closed'] .journal__board,
+.journal[data-phase='opening'] .journal__board {
+  /* only the left is taken away — the negatives let the volume keep
+     casting its shadow onto the desk on every other side */
+  clip-path: inset(-500px -500px -500px 50%);
+}
+.journal[data-phase='closed'] .journal__block,
+.journal[data-phase='opening'] .journal__block {
+  clip-path: inset(0 0 0 50%);
+}
+
 /* ------------------------------------------------------------
    The block of leaves
    ------------------------------------------------------------ */
 .journal__block {
   position: absolute;
   inset: var(--board);
-  display: flex;
   border-radius: 3px;
   overflow: hidden;
   transform: translateZ(1px);
+  background-color: var(--paper-page);
 }
-.journal[data-phase='closed'] .journal__block {
+
+/* Two layers, one showing. The other holds the chapter being turned
+   to while it renders itself out of sight.
+
+   Each is given its own compositing layer up front. The swap at the
+   end of a turn is then a change the compositor can make on its own,
+   rather than a repaint of a whole page's worth of tables and charts
+   landing on the one frame where the leaf is coming to rest — which
+   is exactly where a dropped frame is most obvious. */
+.journal__layer {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(0);
+}
+.journal__layer[data-active='false'] {
   opacity: 0;
   pointer-events: none;
 }
-.journal[data-phase='opening'] .journal__block {
-  animation: leavesSettle 0.8s 0.35s var(--ease-page) backwards;
+/* out of the tab order as well, once nothing is moving and the
+   repaint that costs cannot be seen */
+.journal:not([data-turning]) .journal__layer[data-active='false'] {
+  visibility: hidden;
 }
-@keyframes leavesSettle {
-  from { opacity: 0; }
-  to { opacity: 1; }
+
+/* Shut, there is nothing to see — the board covers this exactly. */
+.journal[data-phase='closed'] .journal__block {
+  opacity: 0;
+}
+
+/* While the board is coming over, the leaves are already there as
+   bare paper: the ink of the first page is held back until the
+   volume has finished settling, so that nothing is ever seen to
+   arrive on a page that is still moving. */
+.journal[data-phase='opening'] .leaf__inner,
+.journal[data-phase='opening'] .spread__wide,
+.journal[data-phase='opening'] .folio {
+  opacity: 0;
+}
+.journal[data-phase='open'] .leaf__inner,
+.journal[data-phase='open'] .spread__wide,
+.journal[data-phase='open'] .folio {
+  opacity: 1;
+  transition: opacity 420ms var(--ease-settle);
+}
+/* the recto has been in the light a moment longer than the verso */
+.journal[data-phase='open'] .leaf--recto .leaf__inner {
+  transition-delay: 60ms;
+}
+
+/* The page being left goes before the leaf reaches it.
+   ------------------------------------------------------------------
+   Paper alone covering the outgoing page is honest but abrupt: the
+   writing is there at full strength right up to the edge of the
+   travelling crease, so the eye follows the hard line instead of the
+   movement. Letting the ink go first leaves the leaf sweeping over a
+   page that has already gone quiet, and the two readings — the
+   dissolve and the fold — carry each other. Must sit after the phase
+   rules above: same weight, so order decides. */
+.journal__layer[data-leaving='true'] .leaf__inner,
+.journal__layer[data-leaving='true'] .spread__wide,
+.journal__layer[data-leaving='true'] .folio {
+  opacity: 0;
+  transition: opacity 320ms var(--ease-settle);
+}
+
+/* the shade the swinging board throws across the block */
+.journal[data-phase='opening'] .journal__block::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(28, 18, 11, 0.62) 0%,
+    rgba(28, 18, 11, 0.3) 38%,
+    rgba(28, 18, 11, 0.08) 72%,
+    transparent 100%
+  );
+  animation: boardShade var(--swing, 1480ms) var(--ease-settle) forwards;
+}
+@keyframes boardShade {
+  0% { opacity: 1; }
+  62% { opacity: 0.72; }
+  100% { opacity: 0; }
 }
 
 /* ------------------------------------------------------------
    The two leaves
    ------------------------------------------------------------ */
 .spread {
-  position: relative;
-  display: flex;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
 }
 
+/* Placed rather than flowed: the fold falls on an exact half, so
+   the two leaves meet with no seam and no rounding drift. */
 .leaf {
-  position: relative;
-  flex: 1 1 50%;
-  min-width: 0;
+  position: absolute;
+  top: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
   background-color: var(--paper-page);
   background-image: var(--grain);
-  backface-visibility: hidden;
 }
-
-/* the paper curving down into the sewn fold, and the stack of
-   leaves showing at each fore-edge */
+/* Neither leaf shades its own gutter. That was being drawn twice —
+   once by each leaf, once by the fold itself — which is why the two
+   halves never quite agreed across the spine, and why anything laid
+   over them (the ledger, a turning leaf) fell outside it entirely.
+   The fold owns the gutter now, and paints it over whatever is
+   lying in it. */
 .leaf--verso {
+  left: 0;
+  right: 50%;
   border-radius: 2px 0 0 2px;
-  box-shadow:
-    inset -26px 0 30px -22px rgba(58, 40, 26, 0.6),
-    -1px 0 0 var(--edge-1),
-    -2px 0 0 var(--edge-2),
-    -3px 0 0 var(--edge-3),
-    -4px 0 0 var(--edge-2),
-    -5px 0 0 var(--edge-4);
 }
 .leaf--recto {
+  left: 50%;
+  right: 0;
   border-radius: 0 2px 2px 0;
-  box-shadow:
-    inset 26px 0 30px -22px rgba(58, 40, 26, 0.6),
-    1px 0 0 var(--edge-1),
-    2px 0 0 var(--edge-2),
-    3px 0 0 var(--edge-3),
-    4px 0 0 var(--edge-2),
-    5px 0 0 var(--edge-4);
 }
 
 /* ambient shading: brightest at the fore-edge, falling into the gutter */
@@ -164,18 +279,46 @@
   );
 }
 
-/* the shade a page casts while it is still coming down */
-.leaf__turn-shade {
+/* The stack of leaves showing at each fore-edge. Drawn on the volume
+   rather than on a leaf, so it survives the block's own clipping and
+   stays put while anything inside is turning. */
+.journal::before,
+.journal::after {
+  content: '';
   position: absolute;
-  inset: 0;
-  z-index: 4;
+  top: calc(var(--board) + 3px);
+  bottom: calc(var(--board) + 3px);
+  width: 3px;
+  z-index: 10;
   pointer-events: none;
+  transform: translateZ(3px);
+}
+.journal::before {
+  left: calc(var(--board) - 3px);
   background: linear-gradient(
     90deg,
-    rgba(46, 30, 18, 0.5) 0%,
-    rgba(46, 30, 18, 0.16) 34%,
-    transparent 72%
+    var(--edge-4) 0%,
+    var(--edge-2) 34%,
+    var(--edge-3) 62%,
+    var(--edge-1) 100%
   );
+  border-radius: 2px 0 0 2px;
+}
+.journal::after {
+  right: calc(var(--board) - 3px);
+  background: linear-gradient(
+    270deg,
+    var(--edge-4) 0%,
+    var(--edge-2) 34%,
+    var(--edge-3) 62%,
+    var(--edge-1) 100%
+  );
+  border-radius: 0 2px 2px 0;
+}
+.journal[data-phase='closed']::before,
+.journal[data-phase='opening']::before,
+.journal[data-phase='closed']::after {
+  opacity: 0;
 }
 
 .leaf__inner {
@@ -187,13 +330,17 @@
   padding: var(--leaf-pad-top) var(--leaf-pad-side) 12px;
   min-height: 0;
 }
-.leaf--verso .leaf__inner { padding-right: 46px; }
-.leaf--recto .leaf__inner { padding-left: 46px; }
+.leaf--verso .leaf__inner { padding-right: var(--fold-clear); }
+.leaf--recto .leaf__inner { padding-left: var(--fold-clear); }
 
 .leaf__body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  /* reserve the scrollbar's space always, so content never shifts
+     sideways depending on whether the leaf happens to be tall enough
+     to scroll */
+  scrollbar-gutter: stable;
   padding-bottom: 16px;
   min-height: 0;
 }
@@ -266,10 +413,35 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: 0 var(--leaf-pad-side);
+  /* symmetric on both edges — a lopsided scrollbar must never pull
+     the ledger's own centre off the spine's centre */
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Two sheets meet at the fold; nothing is written in the space
+   between them. A single ruling carried across the opening would
+   otherwise run straight over the stitching — so the inner edges of
+   the two leaves are laid back over it, and whatever crossed is
+   simply not on paper any more. */
+.spread__fold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--gutter);
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+  background-color: var(--paper-page);
+  background-image: var(--grain);
 }
 
 /* ------------------------------------------------------------
    The sewn fold
+   ------------------------------------------------------------
+   Drawn above the turning leaf as well as the resting one: the
+   gutter is a property of the binding, and whatever paper happens
+   to be lying in it falls into the same shadow.
    ------------------------------------------------------------ */
 .journal__spine {
   position: absolute;
@@ -277,21 +449,33 @@
   bottom: var(--board);
   left: 50%;
   width: var(--gutter);
-  transform: translateX(-50%) translateZ(2px);
-  z-index: 5;
+  transform: translateX(-50%) translateZ(3px);
+  z-index: 11;
   pointer-events: none;
+  /* the whole well, not just its darkest part: a long soft falloff
+     out to where the writing begins, and a narrow core at the
+     stitching itself */
   background: linear-gradient(
     90deg,
-    rgba(60, 40, 26, 0) 0%,
-    rgba(60, 40, 26, 0.12) 24%,
-    rgba(38, 24, 15, 0.36) 44%,
-    rgba(26, 16, 10, 0.5) 50%,
-    rgba(38, 24, 15, 0.36) 56%,
-    rgba(60, 40, 26, 0.12) 76%,
-    rgba(60, 40, 26, 0) 100%
+    rgba(96, 68, 44, 0) 0%,
+    rgba(96, 68, 44, 0.07) 18%,
+    rgba(74, 51, 32, 0.15) 33%,
+    rgba(50, 33, 20, 0.3) 44%,
+    rgba(30, 19, 11, 0.46) 50%,
+    rgba(50, 33, 20, 0.3) 56%,
+    rgba(74, 51, 32, 0.15) 67%,
+    rgba(96, 68, 44, 0.07) 82%,
+    rgba(96, 68, 44, 0) 100%
   );
 }
 .journal[data-phase='closed'] .journal__spine { opacity: 0; }
+.journal[data-phase='opening'] .journal__spine {
+  animation: spineIn var(--swing, 1480ms) var(--ease-settle) backwards;
+}
+@keyframes spineIn {
+  0%, 46% { opacity: 0; }
+  100% { opacity: 1; }
+}
 
 /* linen thread through the fold */
 .journal__spine::before {
@@ -330,97 +514,220 @@
 }
 
 /* ============================================================
-   THE TURNING PAGE
+   THE TURNING LEAF
    ------------------------------------------------------------
-   Rendered as a sibling of .journal__block, at the same inset, so
-   it sits exactly where a leaf sits without being clipped by the
-   block's own overflow. One flap does the real turn: it lifts off
-   the paper, arcs around the spine on its hinge, and comes down
-   face-first on the facing page. A second, much smaller flap on
-   the other half nudges in sympathy, so both pages read as having
-   turned together.
+   See PageTurn.tsx for the geometry. In short: a crease travels
+   from the fore-edge to the spine, the leaf folds back over
+   itself along it, and what the reader sees on the folded part
+   is the leaf's underside — bare paper. So the outgoing page is
+   never duplicated; it is simply covered, from the fore-edge in.
+
+     F  the crease           100% → 50%
+     Q  the folded fore-edge 100% → 0%
+
+   Both are linear in progress, so one easing keeps the three
+   bands locked together whatever the curve.
    ============================================================ */
-.page-flap {
+.turn {
   position: absolute;
-  top: var(--board);
-  bottom: var(--board);
-  width: calc(50% - var(--board));
-  z-index: 9;
+  inset: var(--board);
+  z-index: 8;
+  border-radius: 3px;
+  overflow: hidden;
   pointer-events: none;
-  transform-style: preserve-3d;
-  background-color: var(--paper-page);
-  background-image: var(--grain);
-  box-shadow: 0 8px 30px -6px rgba(20, 13, 8, 0.5);
+  transform: translateZ(2px);
+  contain: layout paint;
 }
-.page-flap--verso {
-  left: var(--board);
-  border-radius: 2px 0 0 2px;
+/* nothing beneath a turning leaf can be reached */
+.journal[data-turning] .journal__block {
+  pointer-events: none;
 }
-.page-flap--recto {
-  right: var(--board);
-  border-radius: 0 2px 2px 0;
+/* turning back toward the start is the same motion, mirrored */
+.turn[data-dir='-1'] {
+  transform: translateZ(2px) scaleX(-1);
 }
 
-.page-flap__face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-}
-.page-flap__face--front {
-  background-image: var(--grain);
-}
-.page-flap__face--back {
-  transform: rotateY(180deg);
-  background-color: var(--paper-aged);
-  background-image: var(--grain);
-  box-shadow: inset 0 0 40px rgba(58, 40, 26, 0.14);
-}
-
-/* the outgoing chapter, printed where the running head always sits */
-.page-flap__print {
-  margin-top: calc(var(--leaf-pad-top) + 2px);
-  display: flex;
-  align-items: center;
-  width: calc(100% - var(--leaf-pad-side) * 2);
-}
-.page-flap__chapter {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-
-/* the shadow the lifting page casts onto the paper beneath it */
-.page-flap__shadow {
+/* Every part of the turn shares one clock and one curve, and is
+   held flat until the chapter being turned to has rendered. */
+.turn__next,
+.turn__leaf,
+.turn__fore {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 46px;
-  background: linear-gradient(
-    90deg,
-    rgba(30, 20, 12, 0.5),
-    transparent
-  );
-  pointer-events: none;
+  left: 0;
+  animation-duration: var(--turn);
+  animation-timing-function: var(--ease-turn);
+  animation-fill-mode: both;
+  animation-play-state: paused;
+  will-change: transform;
 }
-.page-flap--recto .page-flap__shadow {
-  background: linear-gradient(270deg, rgba(30, 20, 12, 0.5), transparent);
+.turn[data-stage='turn'] .turn__next,
+.turn[data-stage='turn'] .turn__leaf,
+.turn[data-stage='turn'] .turn__fore,
+.turn[data-stage='reveal'] .turn__next,
+.turn[data-stage='reveal'] .turn__leaf,
+.turn[data-stage='reveal'] .turn__fore {
+  animation-play-state: running;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .page-flap {
-    display: none;
-  }
+/* ---- the leaf being turned to: bare paper, uncovered by the crease ---- */
+.turn__next {
+  width: 100%;
+  background-color: var(--paper-page);
+  background-image: var(--grain);
+  animation-name: turnNext;
 }
-@media (max-width: 860px) {
-  .page-flap {
-    display: none;
-  }
+/* the shadow the standing crease throws onto it */
+.turn__next::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 88px;
+  background: linear-gradient(
+    90deg,
+    rgba(46, 30, 18, 0.42) 0%,
+    rgba(46, 30, 18, 0.16) 32%,
+    rgba(46, 30, 18, 0.04) 66%,
+    transparent 100%
+  );
+}
+@keyframes turnNext {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(50%); }
+}
+
+/* ---- the room's light: fixed, whatever paper passes under it ---- */
+.turn__light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* fore-edge highlights only — the gutter belongs to the fold,
+     which is painted over this */
+  background: linear-gradient(
+    90deg,
+    rgba(255, 252, 244, 0.5) 0%,
+    rgba(255, 252, 244, 0) 15%,
+    transparent 85%,
+    rgba(255, 252, 244, 0.5) 100%
+  );
+}
+
+/* ---- the folded leaf, underside up ----
+   Half the block wide, anchored at the left and scaled out from
+   nothing, so its right edge sits exactly on the crease and its
+   left edge exactly on the folded fore-edge. */
+.turn__leaf {
+  width: 50%;
+  transform-origin: left center;
+  animation-name: turnLeaf;
+  border-radius: 3px 1px 1px 3px;
+  background-image:
+    /* the sheen running down a sheet held off the flat */
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 44%,
+      rgba(255, 255, 255, 0.5) 63%,
+      rgba(255, 255, 255, 0) 78%
+    ),
+    /* the fore-edge catches the light; the crease falls away from it */
+    linear-gradient(
+      90deg,
+      #fffdf7 0%,
+      #f8f3e6 14%,
+      #eee6d3 38%,
+      #ddd0b6 62%,
+      #c2b195 82%,
+      #9c8a70 96%,
+      #7d6d57 100%
+    );
+  /* the sheet bows a little across its height, as paper under its
+     own weight does */
+  box-shadow:
+    inset 0 14px 20px -16px rgba(58, 40, 26, 0.7),
+    inset 0 -14px 20px -16px rgba(58, 40, 26, 0.7),
+    inset -1px 0 0 rgba(70, 50, 32, 0.45);
+}
+@keyframes turnLeaf {
+  from { transform: translateX(200%) scaleX(0.001); }
+  to   { transform: translateX(0%) scaleX(1); }
+}
+
+/* the shading is carried on its own layer so it can be let go of a
+   little ahead of the paper, and the page settles rather than fades */
+.turn__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0) 22%,
+    rgba(60, 42, 26, 0.05) 58%,
+    rgba(60, 42, 26, 0.22) 88%,
+    rgba(48, 32, 19, 0.4) 100%
+  );
+}
+
+/* The sheets dragged along when several chapters are passed at once.
+   Toned by their own shading rather than a filter — a filter on a
+   transforming element costs a re-raster every frame. */
+.turn__leaf--ghost .turn__shade {
+  opacity: 0.82;
+}
+.turn__leaf--ghost[data-lead='1'] { animation-duration: calc(var(--turn) * 0.9); }
+.turn__leaf--ghost[data-lead='2'] { animation-duration: calc(var(--turn) * 0.82); }
+/* the sheet nearest the reader is the first to come over */
+.turn__leaf--ghost[data-lead='1'] { z-index: 2; }
+.turn__leaf--ghost[data-lead='2'] { z-index: 3; }
+
+/* ---- the shadow thrown ahead of the fore-edge ----
+   Cast by whichever sheet is leading, so where several are coming
+   over at once it keeps pace with the frontmost rather than with
+   the one at the bottom of the little stack. */
+.turn__fore {
+  width: 100%;
+  animation-name: turnFore;
+}
+.turn[data-sheets='1'] .turn__fore { animation-duration: calc(var(--turn) * 0.9); }
+.turn[data-sheets='2'] .turn__fore { animation-duration: calc(var(--turn) * 0.82); }
+.turn__fore::before {
+  content: '';
+  position: absolute;
+  top: -4%;
+  bottom: -4%;
+  right: 100%;
+  width: 74px;
+  background: linear-gradient(
+    270deg,
+    rgba(34, 22, 13, 0.42) 0%,
+    rgba(34, 22, 13, 0.18) 34%,
+    rgba(34, 22, 13, 0.05) 68%,
+    transparent 100%
+  );
+}
+@keyframes turnFore {
+  0%   { transform: translateX(100%); opacity: 0; }
+  12%  { opacity: 1; }
+  100% { transform: translateX(0%); opacity: 1; }
+}
+
+/* ---- landing ----
+   By now the whole opening is bare paper, and the chapter turned to
+   is already rendered and waiting underneath. The paper simply
+   dissolves and its ink is there: nothing is seen to load, and
+   nothing is seen to arrive. */
+.turn[data-stage='reveal'] {
+  opacity: 0;
+  transition: opacity var(--reveal) var(--ease-settle);
+}
+.turn[data-stage='reveal'] .turn__shade,
+.turn[data-stage='reveal'] .turn__next::before,
+.turn[data-stage='reveal'] .turn__fore {
+  opacity: 0;
+  transition: opacity calc(var(--reveal) * 0.55) var(--ease-settle);
 }
 
 /* ============================================================
@@ -435,6 +742,11 @@
   transform-origin: left center;
   transform-style: preserve-3d;
   z-index: 20;
+  will-change: transform, opacity;
+}
+.journal[data-phase='opening'] .cover,
+.journal[data-phase='open'] .cover {
+  pointer-events: none;
 }
 
 .cover__face {
@@ -590,29 +902,37 @@
   border-radius: 2px;
 }
 
-/* ---- the endpaper on the reverse of the board ---- */
+/* ---- the reverse of the board ----
+   Deliberately built as the same leather margin and the same inset
+   paper the left half of the open volume will show. When the board
+   lands and dissolves, there is nothing left to dissolve *into* —
+   the two images already agree. */
 .cover__face--back {
   transform: rotateY(180deg);
-  background-color: var(--paper-aged);
+  background-color: var(--leather);
   background-image:
-    var(--grain),
-    repeating-linear-gradient(
-      44deg,
-      rgba(107, 79, 58, 0.05) 0 9px,
-      transparent 9px 18px
-    ),
-    repeating-linear-gradient(
-      -44deg,
-      rgba(125, 59, 59, 0.04) 0 9px,
-      transparent 9px 18px
+    var(--leather-grain),
+    linear-gradient(
+      270deg,
+      var(--leather-lo) 0%,
+      var(--leather) 10%,
+      var(--leather-hi) 60%,
+      var(--leather-hi) 94%,
+      var(--leather) 100%
     );
-  box-shadow: inset 0 0 0 1px var(--rule);
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 214, 170, 0.12),
+    inset 0 1px 0 rgba(255, 214, 170, 0.15);
 }
+/* Matches the bare verso it comes to rest on: plain paper, since the
+   gutter is painted by the fold rather than by the sheet. */
 .cover__endpaper {
   position: absolute;
-  inset: 20px;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
+  inset: var(--board);
+  border-radius: 0 2px 2px 0;
+  background-color: var(--paper-page);
+  background-image: var(--grain);
 }
 
 /* ============================================================
@@ -629,7 +949,6 @@
   gap: 9px;
   padding-left: 2px;
 }
-
 .ribbon {
   position: relative;
   display: block;
@@ -655,6 +974,15 @@
     box-shadow 0.22s var(--ease-page),
     filter 0.22s var(--ease-ink);
   filter: saturate(0.86) brightness(0.94);
+  /* drawn out of the head one after another as the volume settles */
+  animation: ribbonOut 440ms var(--ease-settle) backwards;
+  animation-delay: calc(70ms + var(--i, 0) * 44ms);
+}
+@keyframes ribbonOut {
+  from {
+    opacity: 0;
+    transform: translateX(-30px) rotate(-2.4deg);
+  }
 }
 
 /* the notched tail, as ribbon is cut */
@@ -720,8 +1048,12 @@
    Narrow screens — the volume lies flat as a single leaf
    ============================================================ */
 @media (max-width: 1180px) {
+  .desk {
+    padding: 20px 138px 20px 26px;
+  }
   .journal {
-    width: calc(100vw - 250px);
+    --room-w: min(1460px, calc(100vw - 164px));
+    --room-h: min(904px, calc(100vh - 40px));
   }
   .ribbon {
     min-width: 100px;
@@ -733,6 +1065,7 @@
 
 @media (max-width: 860px) {
   .desk {
+    padding: 0;
     perspective: none;
     place-items: stretch;
   }
@@ -741,14 +1074,18 @@
     height: 100vh;
     transform: none !important;
   }
+  .journal::before,
+  .journal::after { display: none; }
   .journal__board { display: none; }
-  .journal__block { inset: 0; border-radius: 0; }
+  .journal__block { inset: 0; border-radius: 0; clip-path: none !important; }
   .journal__spine { display: none; }
+  .turn { display: none; }
 
   /* one leaf at a time: the verso tucks behind the recto */
   .leaf--verso { display: none; }
   .leaf--recto {
-    flex: 1 1 100%;
+    left: 0;
+    right: 0;
     border-radius: 0;
     box-shadow: none;
   }
@@ -779,6 +1116,7 @@
     border-radius: 0;
     transform: none !important;
     box-shadow: none;
+    animation: none;
   }
   .ribbon__tail { display: none; }
   .ribbon__plain { display: none; }
@@ -792,6 +1130,16 @@
   .cover__face { border-radius: 0; }
 }
 
+/* ============================================================
+   Where motion is unwelcome, the book is simply open
+   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
+  .turn { display: none; }
   .cover__hint { animation: none; }
+  .ribbon { animation: none; }
+  .journal[data-phase='open'] .leaf__inner,
+  .journal[data-phase='open'] .spread__wide,
+  .journal[data-phase='open'] .folio {
+    transition: none;
+  }
 }
