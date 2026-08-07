@@ -1,0 +1,517 @@
+/* ============================================================
+   THE DESK
+   ------------------------------------------------------------
+   Two things sit on it: the index down the left, and the document
+   in the middle. Everything else in the application is written on
+   that document.
+   ============================================================ */
+
+.desk {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ============================================================
+   THE INDEX — divider tabs down the left
+   ============================================================ */
+.rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 30px 0 22px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0) 40%
+  );
+  border-right: 1px solid var(--rule);
+}
+
+/* ---- the plate at the head of the index ---- */
+.rail__plate {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'mark name'
+    'mark volume';
+  align-items: center;
+  column-gap: 11px;
+  padding: 0 26px 26px;
+}
+.rail__mark {
+  grid-area: mark;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--pen);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+.rail__name {
+  grid-area: name;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.rail__volume {
+  grid-area: volume;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-ghost);
+  line-height: 1.6;
+}
+
+/* ---- the tabs themselves ----
+   Filed flush with the edge of the index; the open section is drawn
+   out of the stack and marked in pen. */
+.rail__index {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  color: var(--ink-soft);
+  transition:
+    background-color var(--t-fast) var(--ease-ink),
+    color var(--t-fast) var(--ease-ink),
+    transform var(--t-mid) var(--ease-doc);
+}
+/* the pen mark down the edge of the open tab */
+.tab::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--pen);
+  opacity: 0;
+  transform: scaleY(0.35);
+  transition:
+    opacity var(--t-mid) var(--ease-ink),
+    transform var(--t-mid) var(--ease-doc);
+}
+.tab:hover {
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--ink);
+}
+.tab[aria-current='page'] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--lift-1);
+  transform: translateX(3px);
+}
+.tab[aria-current='page']::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.tab__index {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-ghost);
+  text-align: right;
+  transition: color var(--t-fast) var(--ease-ink);
+}
+.tab[aria-current='page'] .tab__index {
+  color: var(--pen);
+}
+.tab__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.tab__label {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.002em;
+}
+.tab__plain {
+  font-size: 10.5px;
+  color: var(--ink-ghost);
+  letter-spacing: 0.01em;
+  margin-top: 2px;
+}
+
+/* ---- the blotter card at the foot ---- */
+.rail__foot {
+  margin: auto 20px 0;
+  padding: 16px 16px 14px;
+  background: var(--paper-warm);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+}
+.rail__foot-label {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-ghost);
+}
+.rail__foot-name {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--ink);
+}
+/* a rubber date stamp, pressed a little off-square */
+.rail__stamp {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 4px 9px;
+  color: var(--sepia);
+  border: 1px solid rgba(107, 79, 58, 0.34);
+  border-radius: var(--r-xs);
+  transform: rotate(-0.8deg);
+}
+.rail__stamp-day {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.rail__stamp-rest {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  opacity: 0.82;
+}
+
+/* ============================================================
+   THE SURFACE — where the document is laid
+   ============================================================ */
+.surface {
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  padding: 34px 34px 72px;
+}
+.surface__sheet {
+  max-width: var(--sheet-max);
+  margin: 0 auto;
+}
+
+/* ============================================================
+   THE SHEET — one document
+   ============================================================ */
+.sheet {
+  position: relative;
+  background: var(--paper);
+  background-image: var(--grain);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  box-shadow: var(--lift-2);
+}
+/* the second sheet of the stack, showing just past the edge */
+.sheet::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -5px;
+  height: 5px;
+  z-index: -1;
+  background: var(--paper-warm);
+  border: 1px solid var(--rule);
+  border-top: none;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+}
+
+/* ---- the printed heading block ---- */
+.sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-6);
+  padding: var(--s-7) var(--sheet-pad) var(--s-5);
+  border-bottom: 1px solid var(--rule-strong);
+}
+.sheet__titles {
+  min-width: 0;
+}
+/* the section number, with a rule running off it as on a form */
+.sheet__index {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.sheet__index-no {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--ink-ghost);
+}
+.sheet__index-rule {
+  width: 42px;
+  height: 1px;
+  background: var(--rule-strong);
+}
+.sheet__title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.014em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.sheet__note {
+  margin-top: 7px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 15px;
+  color: var(--ink-faint);
+  max-width: 54ch;
+}
+.sheet__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.sheet__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+/* the date, set as it would be typed at the head of a worksheet */
+.sheet__stamp {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-ghost);
+  white-space: nowrap;
+}
+
+/* The measure of the sheet is what its contents must answer to —
+   not the window, which says nothing useful once the index has
+   taken its column. Declared as a query container so the
+   arrangements below can ask the document how wide it actually is. */
+.sheet__body {
+  padding: var(--s-6) var(--sheet-pad) var(--s-8);
+  container-type: inline-size;
+  container-name: sheet;
+}
+
+/* ============================================================
+   ARRANGEMENTS
+   ============================================================ */
+
+/* A run of sections down a sheet. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+}
+
+/* The document, and the notes laid beside it. */
+.with-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  gap: var(--s-8);
+  align-items: start;
+}
+.with-aside__main,
+.with-aside__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+  min-width: 0;
+}
+@container sheet (max-width: 880px) {
+  .with-aside {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-7);
+  }
+}
+
+/* ---- a titled section of a sheet ----
+   Headed the way a printed form is: the title over a hairline that
+   runs the full measure, and the note set beneath it. */
+.panel {
+  min-width: 0;
+}
+.panel__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-bottom: 9px;
+  margin-bottom: var(--s-5);
+  border-bottom: 1px solid var(--rule);
+}
+.panel__titles {
+  min-width: 0;
+}
+.panel__title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.004em;
+  color: var(--ink);
+}
+.panel__note {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+.panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.panel__body {
+  min-width: 0;
+}
+/* a table that runs to the edge of its section */
+.panel--flush .panel__body {
+  margin: 0 calc(var(--s-3) * -1);
+}
+
+/* ============================================================
+   The desk on smaller surfaces
+   ------------------------------------------------------------
+   The index moves to the head of the page and the tabs run across
+   it; the document keeps its own margins but loses the deep ones.
+   ============================================================ */
+@media (max-width: 1080px) {
+  :root {
+    --sheet-pad: 30px;
+  }
+  .surface {
+    padding: 24px 22px 60px;
+  }
+}
+
+@media (max-width: 860px) {
+  :root {
+    --sheet-pad: 20px;
+  }
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .rail {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper-warm);
+  }
+  .rail__plate {
+    grid-template-areas: 'mark name';
+    grid-template-rows: auto;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .rail__volume {
+    display: none;
+  }
+  .rail__index {
+    flex-direction: row;
+    gap: 2px;
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex: 1;
+    scrollbar-width: none;
+  }
+  .rail__index::-webkit-scrollbar {
+    display: none;
+  }
+  .tab {
+    grid-template-columns: auto;
+    padding: 7px 12px;
+    flex-shrink: 0;
+    transform: none !important;
+  }
+  .tab::before {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    width: auto;
+    height: 2px;
+    transform: scaleX(0.4);
+  }
+  .tab[aria-current='page']::before {
+    transform: scaleX(1);
+  }
+  .tab__index,
+  .tab__plain {
+    display: none;
+  }
+  .rail__foot {
+    display: none;
+  }
+
+  .surface {
+    padding: 16px 12px 48px;
+  }
+  .sheet {
+    border-radius: var(--r-sm);
+  }
+  .sheet::after {
+    display: none;
+  }
+  .sheet__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-4);
+    padding: var(--s-6) var(--sheet-pad) var(--s-4);
+  }
+  .sheet__aside {
+    align-items: stretch;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sheet__title {
+    font-size: 25px;
+  }
+  .sheet__body {
+    padding: var(--s-5) var(--sheet-pad) var(--s-7);
+  }
+  .stack {
+    gap: var(--s-7);
+  }
+}

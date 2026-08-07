@@ -1,18 +1,19 @@
 import type { Category, PaymentMethod, Settings, Shortcut } from '@/types';
 
-/* Printed inks — the pigments a report would actually be run in. */
+/* The categories a new ledger starts with, each with the icon for the
+   thing it covers and one printed ink for charts. */
 export const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'food', name: 'Food', crest: 'goblet', color: '#6b4f3a', system: true },
-  { id: 'transport', name: 'Transportation', crest: 'wheel', color: '#33465b', system: true },
-  { id: 'shopping', name: 'Shopping', crest: 'satchel', color: '#96682c', system: true },
-  { id: 'bills', name: 'Bills', crest: 'scroll', color: '#7d3b3b', system: true },
-  { id: 'subs', name: 'Subscriptions', crest: 'hourglass', color: '#7a6a86', system: true },
-  { id: 'entertainment', name: 'Entertainment', crest: 'lute', color: '#8a5a3c', system: true },
-  { id: 'health', name: 'Health', crest: 'mortar', color: '#2f5241', system: true },
-  { id: 'education', name: 'Education', crest: 'quill', color: '#5c5548', system: true },
-  { id: 'travel', name: 'Travel', crest: 'ship', color: '#46685f', system: true },
-  { id: 'savings', name: 'Savings', crest: 'chest', color: '#4a6b4a', system: true },
-  { id: 'others', name: 'Others', crest: 'shield', color: '#7d7566', system: true },
+  { id: 'food', name: 'Food', icon: 'food', color: '#6b4f3a', system: true },
+  { id: 'transport', name: 'Transport', icon: 'transport', color: '#33465b', system: true },
+  { id: 'shopping', name: 'Shopping', icon: 'shopping', color: '#96682c', system: true },
+  { id: 'bills', name: 'Bills', icon: 'bills', color: '#7d3b3b', system: true },
+  { id: 'subs', name: 'Subscriptions', icon: 'subscriptions', color: '#7a6a86', system: true },
+  { id: 'entertainment', name: 'Entertainment', icon: 'entertainment', color: '#8a5a3c', system: true },
+  { id: 'health', name: 'Health', icon: 'health', color: '#2f5241', system: true },
+  { id: 'education', name: 'Education', icon: 'education', color: '#5c5548', system: true },
+  { id: 'travel', name: 'Travel', icon: 'travel', color: '#46685f', system: true },
+  { id: 'savings', name: 'Savings', icon: 'savings', color: '#4a6b4a', system: true },
+  { id: 'others', name: 'Other', icon: 'other', color: '#7d7566', system: true },
 ];
 
 export const DEFAULT_PAYMENT_METHODS: PaymentMethod[] = [
@@ -28,7 +29,7 @@ export const DEFAULT_SHORTCUTS: Shortcut[] = [];
 export const DEFAULT_SETTINGS: Settings = {
   currencySymbol: '₱',
   currencyCode: 'PHP',
-  tagName: 'yum yum',
+  tagName: 'My ledger',
   stewardName: 'You',
   monthlyIncomeTarget: 45000,
   savingsRateTarget: 20,

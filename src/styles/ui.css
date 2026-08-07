@@ -1,206 +1,204 @@
 /* ============================================================
-   Printed components — buttons, sheets, fields, stamps, folds
+   Stationery — the components, treated as things on the desk
    ============================================================ */
 
 /* ------------------------------------------------------------
-   Buttons — set in type, not painted. Quiet by default; the
-   primary action is letterpressed in ink.
+   Buttons
+   ------------------------------------------------------------
+   Quiet by default: a word on the page with a hairline around it.
+   The primary action is the one thing pressed in full ink.
    ------------------------------------------------------------ */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 9px 16px;
+  /* An icon sits closer to its word than two words sit to each other:
+     7px against a 12px label reads as one object, not two. */
+  gap: 7px;
+  padding: 8px 15px;
   font-family: var(--font-body);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0.03em;
   color: var(--ink);
-  background: transparent;
+  background: var(--paper);
   border: 1px solid var(--rule-strong);
   border-radius: var(--r-sm);
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
-  transition: background 0.18s var(--ease-ink),
-    border-color 0.18s var(--ease-ink), color 0.18s var(--ease-ink);
+  transition:
+    background-color var(--t-fast) var(--ease-ink),
+    border-color var(--t-fast) var(--ease-ink),
+    color var(--t-fast) var(--ease-ink),
+    box-shadow var(--t-fast) var(--ease-doc);
 }
 .btn:hover:not(:disabled) {
-  background: rgba(35, 32, 28, 0.05);
   border-color: var(--ink-faint);
+  box-shadow: var(--lift-1);
 }
 .btn:active:not(:disabled) {
-  background: rgba(35, 32, 28, 0.09);
+  background: var(--paper-warm);
+  box-shadow: none;
 }
 .btn:disabled {
-  opacity: 0.42;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-/* Letterpress: ink pressed into the page */
+/* Pressed in ink. */
 .btn--primary {
-  color: var(--paper-page);
+  color: var(--paper);
   background: var(--ink);
   border-color: var(--ink);
-  transition: background 0.16s var(--ease-ink), border-color 0.16s var(--ease-ink),
-    transform 0.16s var(--ease-page), box-shadow 0.16s var(--ease-page);
 }
 .btn--primary:hover:not(:disabled) {
-  background: #100e0c;
-  border-color: #100e0c;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px -4px rgba(35, 32, 28, 0.4);
+  background: #17150f;
+  border-color: #17150f;
+  box-shadow: var(--lift-2);
 }
 .btn--primary:active:not(:disabled) {
-  transform: translateY(0);
+  background: var(--ink);
   box-shadow: none;
 }
 
 .btn--danger {
-  color: var(--paper-page);
+  color: var(--paper);
   background: var(--burgundy);
   border-color: var(--burgundy);
 }
 .btn--danger:hover:not(:disabled) {
   background: var(--burgundy-deep);
   border-color: var(--burgundy-deep);
+  box-shadow: var(--lift-2);
 }
 
+/* No box at all until it is wanted. */
 .btn--ghost {
+  background: transparent;
   border-color: transparent;
-  color: var(--ink-soft);
+  color: var(--ink-faint);
 }
 .btn--ghost:hover:not(:disabled) {
-  background: rgba(35, 32, 28, 0.05);
+  background: rgba(42, 39, 36, 0.05);
   border-color: transparent;
   color: var(--ink);
+  box-shadow: none;
 }
 
 .btn--sm {
-  padding: 6px 11px;
-  font-size: 10.5px;
+  padding: 5px 10px;
+  font-size: 11px;
 }
-/* An icon alone, marked by an ink wash rather than by a box. It used
-   to grow a 1px outline on hover, which is where the thin rectangles
-   were coming from — several at once wherever a row reveals its
-   actions, and quite unlike anything else on the page. */
+/* An icon alone: marked by a wash, never by an outline appearing. */
 .btn--icon {
-  padding: 7px;
+  padding: 6px;
+  background: transparent;
   border-color: transparent;
+  color: var(--ink-faint);
 }
 .btn--icon:hover:not(:disabled) {
-  background: rgba(35, 32, 28, 0.07);
+  background: rgba(42, 39, 36, 0.06);
   border-color: transparent;
+  color: var(--ink);
+  box-shadow: none;
 }
 .btn--block {
   width: 100%;
 }
 
+/* An SVG is an inline element and sits on the text baseline, which
+   leaves it a couple of pixels low against the words beside it. Every
+   icon in the application is laid out as a block instead, so it
+   centres on the line box rather than hanging from the baseline. */
+.btn svg,
+.chip svg,
+.tag-chip svg,
+.type-toggle__opt svg,
+.icon-picker__opt svg,
+.slip__mark svg,
+.plan__mark svg,
+.txn-row__mark svg,
+.index-card__mark svg,
+.recurring-mark svg,
+.finder__search svg,
+.slip-row__grip svg,
+.rail__mark svg,
+.empty__art {
+  display: block;
+  flex-shrink: 0;
+}
+
 /* ------------------------------------------------------------
-   Sheets — a leaf of paper. Cards are pages, not floating tiles.
+   Cards
+   ------------------------------------------------------------
+   A card is a piece of stationery, and there are only two kinds:
+   nothing at all — content written straight onto the sheet — and
+   a slip, which is a smaller, warmer stock tipped onto it.
    ------------------------------------------------------------ */
-/* A section written directly onto the leaf. Nothing floats above the
-   paper — sections are separated by ruled headings and white space. */
 .card {
   position: relative;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
+  min-width: 0;
 }
-/* A slip tipped into the page with paste — very slightly aged stock,
-   set down at the faint, unconscious angle of a hand-pasted note. */
-.card--stone {
-  background: var(--paper-aged);
-  border: 1px solid var(--rule-hair);
-  border-radius: var(--r-xs);
-  padding: 20px 22px;
-  transform: rotate(-0.35deg);
-  box-shadow: 0 1px 2px rgba(35, 32, 28, 0.05);
+
+/* A slip laid on the sheet: index card, receipt, pasted note. */
+.card--slip {
+  background: var(--paper-warm);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  padding: var(--s-5) var(--s-5) var(--s-5);
+  box-shadow: var(--lift-1);
 }
 .card--pad {
   padding: 0;
 }
-.card--stone.card--pad {
-  padding: 20px 22px;
+.card--slip.card--pad {
+  padding: var(--s-5);
 }
 .card--interactive {
-  transition: border-color 0.18s var(--ease-ink);
+  transition:
+    border-color var(--t-fast) var(--ease-ink),
+    box-shadow var(--t-mid) var(--ease-doc);
 }
 .card--interactive:hover {
   border-color: var(--rule-strong);
+  box-shadow: var(--lift-2);
 }
 
-/* The bound edge: a stitched spine down the left of a page */
-.card--bound {
-  padding-left: 30px;
-}
-.card--bound::before {
-  content: '';
-  position: absolute;
-  left: 13px;
-  top: 16px;
-  bottom: 16px;
-  width: 1px;
-  background: var(--margin-red);
-  opacity: 0.5;
-}
-
-/* Page heading: title over a ruled line, like a section opening */
-.card__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 12px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--rule);
-}
-.card__title {
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 500;
-  color: var(--ink);
-  letter-spacing: -0.005em;
-}
-
-/* Corner registration marks, as on printed forms. Opt-in, via the
-   card's `corners` prop — a second rule further up used to set
-   `display: none` on these unconditionally, so the prop had been
-   quietly doing nothing. */
+/* Corner registration marks, as on a printed form. Opt-in. */
 .card__corner {
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border: 0 solid var(--rule-strong);
   pointer-events: none;
 }
-.card__corner--tl { top: 7px; left: 7px; border-top-width: 1px; border-left-width: 1px; }
-.card__corner--tr { top: 7px; right: 7px; border-top-width: 1px; border-right-width: 1px; }
-.card__corner--bl { bottom: 7px; left: 7px; border-bottom-width: 1px; border-left-width: 1px; }
-.card__corner--br { bottom: 7px; right: 7px; border-bottom-width: 1px; border-right-width: 1px; }
+.card__corner--tl { top: 6px; left: 6px; border-top-width: 1px; border-left-width: 1px; }
+.card__corner--tr { top: 6px; right: 6px; border-top-width: 1px; border-right-width: 1px; }
+.card__corner--bl { bottom: 6px; left: 6px; border-bottom-width: 1px; border-left-width: 1px; }
+.card__corner--br { bottom: 6px; right: 6px; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* (Headings belong to `Section` in Sheet.tsx — a card does not
+   title itself, so there is no `.card__header` here.) */
 
 /* ------------------------------------------------------------
-   Fields — writing on a ruled line, not filling a box
+   Fields — writing on good paper, not filling in a box
    ------------------------------------------------------------ */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+  min-width: 0;
 }
 .field__label {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-faint);
 }
 .field__hint {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-ghost);
 }
 
@@ -208,7 +206,8 @@
 .textarea,
 .select {
   width: 100%;
-  padding: 9px 2px;
+  min-width: 0;
+  padding: 8px 2px;
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--ink);
@@ -216,19 +215,21 @@
   border: none;
   border-bottom: 1px solid var(--rule-strong);
   border-radius: 0;
-  transition: border-color 0.18s var(--ease-ink),
-    background 0.18s var(--ease-ink);
+  transition:
+    border-color var(--t-fast) var(--ease-ink),
+    box-shadow var(--t-fast) var(--ease-ink);
 }
 .input::placeholder,
 .textarea::placeholder {
   color: var(--ink-ghost);
 }
+/* The pen goes down on the line: it thickens where it is written. */
 .input:focus,
 .textarea:focus,
 .select:focus {
   outline: none;
-  border-bottom-color: var(--ink);
-  background: rgba(107, 79, 58, 0.04);
+  border-bottom-color: var(--pen);
+  box-shadow: 0 1px 0 var(--pen);
 }
 .input:hover:not(:focus),
 .textarea:hover:not(:focus),
@@ -236,7 +237,7 @@
   border-bottom-color: var(--ink-faint);
 }
 
-/* Figures typed into a field stay monospaced */
+/* Figures typed into a field stay monospaced. */
 .input[inputmode='decimal'],
 .input[type='date'],
 .input[type='time'] {
@@ -246,38 +247,27 @@
 
 .textarea {
   resize: vertical;
-  min-height: 76px;
-  /* feint ruling, as on notebook paper */
+  min-height: 74px;
+  /* feint ruling, as on a notepad */
   background-image: repeating-linear-gradient(
-    var(--paper-page) 0px,
-    var(--paper-page) 27px,
-    var(--rule-hair) 28px
+    transparent 0px,
+    transparent 26px,
+    var(--rule-hair) 27px
   );
-  padding: 4px 2px;
-  line-height: 28px;
-}
-.textarea:focus {
-  background-image: repeating-linear-gradient(
-    var(--paper-page) 0px,
-    var(--paper-page) 27px,
-    var(--rule) 28px
-  );
+  padding: 3px 2px;
+  line-height: 27px;
 }
 
-/* Dropdown: choosing an index card from a drawer */
 .select {
   appearance: none;
   cursor: pointer;
-  padding-right: 22px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%237d7566' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  padding-right: 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239a9184' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 2px center;
-}
-.select:focus {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%237d7566' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 1px center;
 }
 .select option {
-  background: var(--paper-page);
+  background: var(--paper);
   color: var(--ink);
 }
 
@@ -290,26 +280,26 @@
   top: 50%;
   transform: translateY(-50%);
   font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--ink-faint);
+  font-size: 12.5px;
+  color: var(--ink-ghost);
   pointer-events: none;
 }
 .input--prefix {
-  padding-left: 17px;
+  padding-left: 16px;
 }
 
 /* ------------------------------------------------------------
-   Stamps & tabs — pressed marks, not pills
+   Labels & tabs — printed, not painted
    ------------------------------------------------------------ */
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  font-family: var(--font-body);
+  gap: 4px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
   font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-faint);
   background: transparent;
@@ -317,50 +307,49 @@
   border-radius: var(--r-xs);
   white-space: nowrap;
 }
-.pill--gold { color: var(--sepia); border-color: rgba(107, 79, 58, 0.4); }
-.pill--emerald { color: var(--forest); border-color: rgba(47, 82, 65, 0.4); }
-.pill--crimson { color: var(--burgundy); border-color: rgba(125, 59, 59, 0.4); }
+.pill--gold { color: var(--sepia); border-color: rgba(107, 79, 58, 0.34); }
+.pill--emerald { color: var(--forest); border-color: rgba(47, 82, 65, 0.34); }
+.pill--crimson { color: var(--burgundy); border-color: rgba(125, 59, 59, 0.34); }
 
-/* Selectable index tab */
+/* A chip you can choose — an index tab in a small drawer. */
 .tag-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
+  gap: 6px;
+  padding: 6px 11px;
   font-size: 12.5px;
   color: var(--ink-soft);
-  background: transparent;
+  background: var(--paper);
   border: 1px solid var(--rule);
-  border-radius: var(--r-xs);
+  border-radius: var(--r-sm);
   cursor: pointer;
-  transition: border-color 0.15s var(--ease-ink), color 0.15s var(--ease-ink),
-    background 0.15s var(--ease-ink), transform 0.15s var(--ease-page);
+  transition:
+    border-color var(--t-fast) var(--ease-ink),
+    color var(--t-fast) var(--ease-ink),
+    background-color var(--t-fast) var(--ease-ink);
 }
 .tag-chip:hover {
-  border-color: var(--sepia);
-  color: var(--sepia);
-  transform: translateY(-1px);
+  border-color: var(--ink-faint);
+  color: var(--ink);
 }
 .tag-chip[data-active='true'] {
-  color: var(--paper-page);
+  color: var(--paper);
   background: var(--ink);
   border-color: var(--ink);
 }
 
 /* ------------------------------------------------------------
-   Modal — a document unfolded on the desk
+   Modal — an important document brought out and opened
    ------------------------------------------------------------ */
-/* The scrim is thin enough to read the volume through, so the sheet
-   is centred over the volume rather than over the window — the same
-   offset the ribbons impose on everything else. */
 .modal__scrim {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: grid;
   place-items: center;
-  padding: 24px calc(24px + var(--desk-shift, 0px) * 2) 24px 24px;
-  background: rgba(35, 32, 28, 0.34);
+  padding: 24px;
+  background: rgba(42, 39, 36, 0.3);
+  backdrop-filter: blur(1.5px);
 }
 .modal {
   position: relative;
@@ -368,30 +357,24 @@
   max-width: 560px;
   max-height: calc(100vh - 48px);
   overflow-y: auto;
-  background: var(--paper-page);
+  background: var(--paper);
   background-image: var(--grain);
   border: 1px solid var(--rule-strong);
-  border-radius: var(--r-sm);
-  box-shadow: var(--shadow-folded);
+  border-radius: var(--r-md);
+  box-shadow: var(--lift-3);
 }
 .modal--wide {
   max-width: 720px;
 }
-
-/* The crease where the sheet was folded.
-   Drawn at the foot of the head rather than at a measured 74px from
-   the top of the sheet: the head is 68px tall without a subtitle and
-   93px with one, so the fixed offset landed through the subtitle in
-   every dialog that had one. It also lived on the modal itself, which
-   scrolls — so on a long form the crease slid up the paper. */
 .modal__head {
   position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 24px 28px 16px;
+  padding: 26px 30px 18px;
 }
+/* the crease, at the foot of the head — always, whatever its height */
 .modal__head::after {
   content: '';
   position: absolute;
@@ -402,85 +385,82 @@
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(35, 32, 28, 0.08) 20%,
-    rgba(35, 32, 28, 0.08) 80%,
+    var(--rule) 16%,
+    var(--rule) 84%,
     transparent
   );
   pointer-events: none;
 }
 .modal__title {
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 500;
   color: var(--ink);
 }
 .modal__sub {
   margin-top: 4px;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 300;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--ink-faint);
 }
 .modal__body {
-  padding: 20px 28px 8px;
+  padding: 24px 30px 10px;
 }
 .modal__foot {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
-  padding: 18px 28px 24px;
-  margin-top: 8px;
+  gap: 9px;
+  padding: 20px 30px 26px;
+  margin-top: 10px;
   border-top: 1px solid var(--rule-hair);
 }
 
 /* ------------------------------------------------------------
-   Empty states — a blank leaf, ruled and waiting
+   Empty states — a blank page, ruled and waiting
    ------------------------------------------------------------ */
 .empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 56px 24px;
-  gap: 14px;
-  /* faint ruling suggests a page ready to be written on */
+  padding: 52px 24px;
+  gap: 12px;
+  border: 1px dashed var(--rule);
+  border-radius: var(--r-sm);
   background-image: repeating-linear-gradient(
     transparent 0px,
-    transparent 31px,
-    var(--rule-hair) 32px
+    transparent 29px,
+    var(--rule-hair) 30px
   );
 }
 .empty__art {
   color: var(--ink-ghost);
-  opacity: 0.62;
+  opacity: 0.45;
+  margin-bottom: 2px;
+}
+.empty__action {
+  margin-top: 6px;
 }
 .empty__title {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 400;
   color: var(--ink-soft);
 }
 .empty__text {
-  max-width: 380px;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 300;
-  font-size: 14.5px;
+  max-width: 40ch;
+  font-size: 13.5px;
   color: var(--ink-faint);
+  line-height: 1.65;
 }
 
 /* ------------------------------------------------------------
-   Toast — a slip of paper laid on the desk
+   Toast — a slip set down at the edge of the desk
    ------------------------------------------------------------ */
-/* Laid on the desk below the volume — and centred on the volume, not
-   on the window, which are not the same place once the ribbons have
-   been given their room down the right-hand side. */
 .toast-wrap {
   position: fixed;
-  bottom: 28px;
-  left: calc(50% - var(--desk-shift, 0px));
+  bottom: 26px;
+  left: 50%;
   transform: translateX(-50%);
   z-index: 80;
   display: flex;
@@ -491,52 +471,38 @@
 .toast {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 11px 18px;
+  gap: 10px;
+  padding: 10px 16px;
   font-size: 13px;
   color: var(--ink);
-  background: var(--paper-page);
+  background: var(--paper);
   border: 1px solid var(--rule-strong);
   border-left: 2px solid var(--sepia);
-  border-radius: var(--r-xs);
-  box-shadow: var(--shadow-lift);
+  border-radius: var(--r-sm);
+  box-shadow: var(--lift-3);
 }
 .toast__seal {
   color: var(--sepia);
   flex-shrink: 0;
 }
-.toast--income {
-  border-left-color: var(--forest);
-}
-.toast--income .toast__seal {
-  color: var(--forest);
-}
-.toast--danger {
-  border-left-color: var(--burgundy);
-}
-.toast--danger .toast__seal {
-  color: var(--burgundy);
-}
+.toast--income { border-left-color: var(--forest); }
+.toast--income .toast__seal { color: var(--forest); }
+.toast--danger { border-left-color: var(--burgundy); }
+.toast--danger .toast__seal { color: var(--burgundy); }
 
 /* ------------------------------------------------------------
    Forms — shared arrangements
    ------------------------------------------------------------ */
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px 22px;
-}
-@media (max-width: 480px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--s-5) var(--s-5);
 }
 
-/* Two-state selector, set like a printed form's tick boxes */
+/* Two states, set like the tick boxes on a printed form. */
 .type-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0;
   border: 1px solid var(--rule-strong);
   border-radius: var(--r-sm);
   overflow: hidden;
@@ -545,34 +511,32 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 11px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  gap: 7px;
+  padding: 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   color: var(--ink-faint);
-  background: transparent;
+  background: var(--paper);
   border: none;
   cursor: pointer;
-  /* named, not `all`: `all` was animating the background *image* and
-     every inherited property alongside the two that matter */
-  transition: background-color 0.16s var(--ease-ink),
-    color 0.16s var(--ease-ink);
+  transition:
+    background-color var(--t-fast) var(--ease-ink),
+    color var(--t-fast) var(--ease-ink);
 }
 .type-toggle__opt + .type-toggle__opt {
   border-left: 1px solid var(--rule-strong);
 }
 .type-toggle__opt:hover {
-  background: rgba(35, 32, 28, 0.04);
+  background: var(--paper-warm);
   color: var(--ink);
 }
 .type-toggle__opt.is-active[data-kind='expense'] {
-  color: var(--paper-page);
+  color: var(--paper);
   background: var(--burgundy);
 }
 .type-toggle__opt.is-active[data-kind='income'] {
-  color: var(--paper-page);
+  color: var(--paper);
   background: var(--forest);
 }
 
@@ -583,35 +547,37 @@
   padding: 9px 12px;
   font-size: 13px;
   color: var(--burgundy);
-  background: rgba(125, 59, 59, 0.06);
+  background: rgba(125, 59, 59, 0.05);
   border-left: 2px solid var(--burgundy);
   border-radius: var(--r-xs);
 }
 
 /* Pickers used when labelling a section */
-.crest-picker {
+.icon-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 5px;
 }
-.crest-picker__opt {
+.icon-picker__opt {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
   color: var(--ink-faint);
-  background: transparent;
+  background: var(--paper);
   border: 1px solid var(--rule);
   border-radius: var(--r-xs);
   cursor: pointer;
-  transition: background-color 0.14s var(--ease-ink),
-    border-color 0.14s var(--ease-ink), color 0.14s var(--ease-ink);
+  transition:
+    background-color var(--t-fast) var(--ease-ink),
+    border-color var(--t-fast) var(--ease-ink),
+    color var(--t-fast) var(--ease-ink);
 }
-.crest-picker__opt:hover {
+.icon-picker__opt:hover {
   color: var(--ink);
   border-color: var(--ink-faint);
 }
-.crest-picker__opt[data-active='true'] {
-  color: var(--paper-page);
+.icon-picker__opt[data-active='true'] {
+  color: var(--paper);
   background: var(--ink);
   border-color: var(--ink);
 }
@@ -619,19 +585,26 @@
 .color-picker {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
 }
 .color-dot {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border: 1px solid var(--rule-strong);
   border-radius: var(--r-xs);
   cursor: pointer;
-  transition: transform 0.14s var(--ease-page);
+  transition: transform var(--t-fast) var(--ease-doc);
 }
 .color-dot:hover {
   transform: translateY(-2px);
 }
 .color-dot[data-active='true'] {
-  box-shadow: 0 0 0 1px var(--paper-page), 0 0 0 2px var(--ink);
+  box-shadow: 0 0 0 1px var(--paper), 0 0 0 2px var(--ink);
+}
+
+@media (max-width: 560px) {
+  .modal__scrim { padding: 12px; }
+  .modal__head { padding: 20px 20px 14px; }
+  .modal__body { padding: 18px 20px 8px; }
+  .modal__foot { padding: 16px 20px 20px; }
 }

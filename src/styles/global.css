@@ -1,5 +1,5 @@
 /* ============================================================
-   Global base — the desk, the paper, the hand
+   Global base — the desk surface, and the hand that writes on it
    ============================================================ */
 
 *,
@@ -18,8 +18,9 @@ body,
   height: 100%;
 }
 
-/* The desk: dark walnut, grain running lengthwise, lit from upper left.
-   Everything else in the application sits on top of this surface. */
+/* The desk. A single warm stone surface, lit softly from above and
+   in front — no grain, no timber, nothing pretending to be wood.
+   Its only job is to be quieter than the paper laid on it. */
 body {
   font-family: var(--font-body);
   font-size: 15px;
@@ -27,38 +28,23 @@ body {
   color: var(--ink-soft);
   background-color: var(--desk);
   background-image:
-    /* pooled lamplight */
     radial-gradient(
-      95% 70% at 32% -12%,
-      rgba(196, 150, 104, 0.24) 0%,
-      transparent 62%
+      120% 90% at 50% -20%,
+      rgba(255, 255, 255, 0.55) 0%,
+      transparent 60%
     ),
-    /* corner falloff */
     radial-gradient(
-      130% 120% at 50% 45%,
-      transparent 42%,
-      rgba(12, 8, 5, 0.62) 100%
-    ),
-    /* timber grain */
-    repeating-linear-gradient(
-      92deg,
-      rgba(0, 0, 0, 0.16) 0px,
-      rgba(0, 0, 0, 0.16) 1px,
-      transparent 1px,
-      transparent 6px,
-      rgba(255, 226, 189, 0.03) 6px,
-      rgba(255, 226, 189, 0.03) 7px,
-      transparent 7px,
-      transparent 15px
-    ),
-    linear-gradient(176deg, var(--desk-hi) 0%, var(--desk) 46%, var(--desk-lo) 100%);
+      100% 100% at 50% 120%,
+      rgba(120, 108, 92, 0.14) 0%,
+      transparent 65%
+    );
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* The desk fills the window exactly; the volume never scrolls away.
-   Scrolling belongs to the leaves, not to the page. */
+/* The desk fills the window; scrolling belongs to the document
+   laid on it, not to the surface underneath. */
 html,
 body {
   overflow: hidden;
@@ -69,7 +55,7 @@ body {
 }
 
 ::selection {
-  background: rgba(107, 79, 58, 0.16);
+  background: rgba(53, 72, 94, 0.14);
   color: var(--ink);
 }
 
@@ -92,21 +78,17 @@ h3,
 h4 {
   font-family: var(--font-display);
   font-weight: 500;
-  line-height: 1.22;
-  letter-spacing: -0.004em;
+  line-height: 1.24;
+  letter-spacing: -0.006em;
   color: var(--ink);
 }
 
 /* ---------- Scrollbars ----------
-   A mark in the margin, not a fitting bolted to the page. The thumb
-   was drawn at full ink over a band of desk-coloured paper, which on
-   a page reads as a strap laid down the fore-edge. It is dry sepia
-   now, and its inset comes from a transparent border rather than a
-   painted one — so whatever stock it happens to lie on shows through
-   instead of being covered by the wrong shade of paper. */
+   A pencil mark down the margin. Inset by a transparent border so
+   whatever stock it lies on shows through. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(107, 79, 58, 0.3) transparent;
+  scrollbar-color: rgba(111, 102, 92, 0.28) transparent;
 }
 *::-webkit-scrollbar {
   width: 10px;
@@ -116,13 +98,13 @@ h4 {
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(107, 79, 58, 0.28);
+  background: rgba(111, 102, 92, 0.26);
   background-clip: padding-box;
   border: 3px solid transparent;
   border-radius: 20px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 79, 58, 0.48);
+  background: rgba(111, 102, 92, 0.44);
   background-clip: padding-box;
 }
 *::-webkit-scrollbar-corner {
@@ -130,20 +112,21 @@ h4 {
 }
 
 /* ============================================================
-   Shared marks — the vocabulary used across every page
+   Shared marks — the vocabulary every page draws on
    ============================================================ */
 
-/* Small-caps archival label: "LEDGER", "SECTION IV" */
+/* A printed label: the small caps set above a figure or a field.
+   Letterspaced the way a rubber stamp or a form heading is. */
 .label {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-faint);
 }
 
-/* Every financial figure. Tabular so columns align exactly. */
+/* Every financial figure. Tabular, so columns align exactly. */
 .figure {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -155,51 +138,20 @@ h4 {
   color: var(--ink-faint);
 }
 
-/* ---------- Rules & dividers ---------- */
-
-/* A plain ruled line */
+/* ---------- Rules ---------- */
 .rule {
   height: 1px;
   border: none;
   background: var(--rule);
 }
 
-/* A fountain-pen stroke: heavier in the middle, dry at the ends */
-.rule--pen {
-  height: 1px;
-  border: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--rule-strong) 12%,
-    var(--rule-strong) 88%,
-    transparent
-  );
-}
-
 /* ---------- Focus: an ink underline, never a glow ----------
-   No `border-radius` here. It was setting the corner radius of every
-   element that took focus, so a button or a ribbon changed shape the
-   moment it was tabbed to. An outline already follows whatever radius
-   the element itself has. */
+   No border-radius here: an outline already follows whatever
+   radius the element has, and setting one changes the element's
+   own geometry the moment it is tabbed to. */
 :focus-visible {
-  outline: 2px solid var(--sepia);
+  outline: 2px solid var(--pen);
   outline-offset: 2px;
-}
-
-/* Motion lives with the thing that moves: the volume's own in
-   book.css, each component's alongside it. The three keyframes that
-   used to sit here — inkIn, pageTurn, ruleDraw — were left behind by
-   an earlier design and referenced by nothing. */
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
 }
 
 /* Accessible-only text */
@@ -213,4 +165,14 @@ h4 {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

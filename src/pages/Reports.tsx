@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { Spread } from '@/components/book/Spread';
-import { Card } from '@/components/ui/Card';
+import { Sheet, Section, WithAside, Stack } from '@/components/desk/Sheet';
 import { EmptyState } from '@/components/ui/EmptyState';
 import {
   CategoryDonut,
@@ -16,6 +15,11 @@ import { useInsights } from '@/hooks/useInsights';
 import { buildWeekdayComparison } from '@/lib/insights';
 import { formatCurrency } from '@/lib/format';
 
+/**
+ * A printed report: a summary band across the head, yearly trends in
+ * the main column, and this month in detail beside them. Thin lines,
+ * one ink per series, and no colour that is not carrying meaning.
+ */
 export function Reports() {
   const transactions = useStore((s) => s.transactions);
   const symbol = useStore((s) => s.settings.currencySymbol);
@@ -27,174 +31,142 @@ export function Reports() {
   );
 
   const yearTrend = ins.monthlyTrend;
-  const hasData = transactions.length > 0;
 
-  if (!hasData) {
+  if (transactions.length === 0) {
     return (
-      <Spread
-        note="figures for the year"
-        left={
-          <div className="page">
-            <p className="opening__note">
-              Once a few entries are noted, the year will begin to take
-              shape on these pages.
-            </p>
-          </div>
-        }
-        right={
-          <div className="page">
-            <Card>
-              <EmptyState
-                title="The report has no figures yet."
-                text="Record a few entries and the charts will follow."
-                art="chart"
-              />
-            </Card>
-          </div>
-        }
-      />
+      <Sheet note="Spending trends and this month in detail.">
+        <EmptyState
+          title="No data to report yet"
+          text="Add a few transactions and charts will appear here."
+          art="chart"
+        />
+      </Sheet>
     );
   }
 
-  /* ---------------- verso: the year, in trend ---------------- */
-  const left = (
-    <div className="page">
-      <div className="report-strip">
-        <div className="report-strip__cell">
-          <div className="report-strip__label">Paid out, month</div>
-          <div className="report-strip__value">{formatCurrency(ins.spentMonth, symbol)}</div>
-        </div>
-        <div className="report-strip__cell">
-          <div className="report-strip__label">Paid out, year</div>
-          <div className="report-strip__value">{formatCurrency(ins.spentYear, symbol)}</div>
-        </div>
-      </div>
-      <div className="report-strip" style={{ borderTop: 'none' }}>
-        <div className="report-strip__cell">
-          <div className="report-strip__label">Daily average</div>
-          <div className="report-strip__value">{formatCurrency(ins.avgDaily, symbol)}</div>
-        </div>
-        <div className="report-strip__cell">
-          <div className="report-strip__label">Kept back</div>
-          <div className="report-strip__value" style={{ color: 'var(--emerald)' }}>
-            {Math.round(ins.savingsRate)}%
-          </div>
-        </div>
-      </div>
-
-      <Card>
-        <div className="card__header">
-          <div>
-            <h2 className="card__title">Twelve months of outgoings</h2>
-            <p className="section-head__sub">What has left the account, month by month.</p>
-          </div>
-        </div>
-        <div className="chart-card__body">
-          <SpendingTrendChart data={yearTrend} />
-        </div>
-      </Card>
-
-      <Card>
-        <div className="card__header">
-          <h2 className="card__title">Received against paid out</h2>
-        </div>
-        <div className="chart-card__body">
-          <IncomeExpenseChart data={yearTrend} />
-        </div>
-      </Card>
-
-      <Card>
-        <div className="card__header">
-          <div>
-            <h2 className="card__title">What was kept</h2>
-            <p className="section-head__sub">Received less paid out, month by month.</p>
-          </div>
-        </div>
-        <div className="chart-card__body">
-          <YearlyNetChart data={yearTrend} />
-        </div>
-      </Card>
-    </div>
-  );
-
-  /* ---------------- recto: this month, in detail ---------------- */
-  const right = (
-    <div className="page">
-      <Card>
-        <div className="card__header">
-          <h2 className="card__title">Proportions of the month</h2>
-        </div>
-        {ins.categoryTotals.length > 0 ? (
-          <div className="donut-wrap donut-wrap--narrow">
-            <div style={{ position: 'relative', height: 190 }}>
-              <CategoryDonut
-                data={ins.categoryTotals}
-                centerLabel="This month"
-                centerValue={formatCurrency(ins.spentMonth, symbol, { compact: true })}
-              />
+  return (
+    <Sheet note="Spending trends and this month in detail.">
+      <Stack>
+        <div className="totals">
+          <div className="totals__cell">
+            <div className="totals__label">Spent this month</div>
+            <div className="totals__value">
+              {formatCurrency(ins.spentMonth, symbol)}
             </div>
-            <CategoryLegend data={ins.categoryTotals} />
           </div>
-        ) : (
-          <EmptyState title="Nothing paid out this month." art="chart" />
-        )}
-      </Card>
-
-      <Card>
-        <div className="card__header">
-          <h2 className="card__title">Day by day</h2>
-          <span className="section-head__sub">This month</span>
-        </div>
-        <div className="chart-card__body">
-          <DailySpendingChart data={ins.dailyTotals} />
-        </div>
-      </Card>
-
-      <Card>
-        <div className="card__header">
-          <h2 className="card__title">This week, and the week before</h2>
-          <span className="section-head__sub">Compared</span>
-        </div>
-        <div className="chart-card__body">
-          <WeekdayComparisonChart data={weekday} />
-        </div>
-      </Card>
-
-      <Card>
-        <div className="card__header">
-          <h2 className="card__title">Heaviest sections</h2>
-          <span className="section-head__sub">This month</span>
-        </div>
-        {ins.categoryTotals.length > 0 ? (
-          <div className="rank-list">
-            {ins.categoryTotals.slice(0, 6).map((c) => (
-              <div className="rank" key={c.categoryId}>
-                <div className="rank__head">
-                  <span className="rank__name">{c.name}</span>
-                  <span className="rank__val">
-                    {formatCurrency(c.total, symbol)}{' '}
-                    <span>· {Math.round(c.share)}%</span>
-                  </span>
-                </div>
-                <div className="rank__bar">
-                  <div
-                    className="rank__fill"
-                    /* scaled rather than widened: see .rank__fill */
-                    style={{
-                      transform: `scaleX(${c.share / 100})`,
-                      background: c.color,
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
+          <div className="totals__cell">
+            <div className="totals__label">Spent this year</div>
+            <div className="totals__value">
+              {formatCurrency(ins.spentYear, symbol)}
+            </div>
           </div>
-        ) : (
-          <EmptyState title="No sections to rank yet." art="chart" />
-        )}
-      </Card>
-    </div>
+          <div className="totals__cell">
+            <div className="totals__label">Daily average</div>
+            <div className="totals__value">
+              {formatCurrency(ins.avgDaily, symbol)}
+            </div>
+          </div>
+          <div className="totals__cell">
+            <div className="totals__label">Savings rate</div>
+            <div className="totals__value" style={{ color: 'var(--forest)' }}>
+              {Math.round(ins.savingsRate)}%
+            </div>
+          </div>
+        </div>
+
+        <WithAside
+          aside={
+            <>
+              <Section title="Spending by category" note="This month.">
+                {ins.categoryTotals.length > 0 ? (
+                  <div className="plate">
+                    <div style={{ position: 'relative', height: 176 }}>
+                      <CategoryDonut
+                        data={ins.categoryTotals}
+                        centerLabel="This month"
+                        centerValue={formatCurrency(ins.spentMonth, symbol, {
+                          compact: true,
+                        })}
+                      />
+                    </div>
+                    <CategoryLegend data={ins.categoryTotals} />
+                  </div>
+                ) : (
+                  <EmptyState title="No spending this month" art="chart" />
+                )}
+              </Section>
+
+              <Section title="Top categories" note="This month, highest first.">
+                {ins.categoryTotals.length > 0 ? (
+                  <div className="rank-list">
+                    {ins.categoryTotals.slice(0, 6).map((c) => (
+                      <div key={c.categoryId}>
+                        <div className="rank__head">
+                          <span className="rank__name">{c.name}</span>
+                          <span className="rank__val">
+                            {formatCurrency(c.total, symbol)}{' '}
+                            <span>· {Math.round(c.share)}%</span>
+                          </span>
+                        </div>
+                        <div className="rank__bar">
+                          <div
+                            className="rank__fill"
+                            style={{
+                              transform: `scaleX(${c.share / 100})`,
+                              background: c.color,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState title="No categories to rank yet" art="chart" />
+                )}
+              </Section>
+
+              <Section title="This week vs last week" note="By day.">
+                <div className="chart-body">
+                  <WeekdayComparisonChart data={weekday} />
+                </div>
+              </Section>
+            </>
+          }
+        >
+          <Section
+            title="Monthly spending"
+            note="Last 12 months."
+          >
+            <div className="chart-body">
+              <SpendingTrendChart data={yearTrend} />
+            </div>
+          </Section>
+
+          <Section
+            title="Income vs expenses"
+            note="Last 12 months."
+          >
+            <div className="chart-body">
+              <IncomeExpenseChart data={yearTrend} />
+            </div>
+          </Section>
+
+          <Section
+            title="Net savings"
+            note="Income minus expenses, by month."
+          >
+            <div className="chart-body">
+              <YearlyNetChart data={yearTrend} />
+            </div>
+          </Section>
+
+          <Section title="Daily spending" note="This month.">
+            <div className="chart-body">
+              <DailySpendingChart data={ins.dailyTotals} />
+            </div>
+          </Section>
+        </WithAside>
+      </Stack>
+    </Sheet>
   );
-
-  return <Spread note="figures for the year" left={left} right={right} />;
 }

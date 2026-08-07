@@ -1,54 +1,73 @@
 import type { ReactNode } from 'react';
 
+/** What the empty area is for, which decides the drawing. */
+type EmptyArt = 'transactions' | 'chart' | 'budget';
+
 interface EmptyStateProps {
   title: string;
   text?: string;
   action?: ReactNode;
-  art?: 'ledger' | 'coins' | 'chart' | 'chest';
+  art?: EmptyArt;
 }
 
-const ART: Record<string, JSX.Element> = {
-  ledger: (
-    <path d="M14 8h26a6 6 0 0 1 6 6v30H22a8 8 0 0 1-8-8zM14 42a8 8 0 0 1 8-8h24M22 16h14M22 22h10" />
-  ),
-  coins: (
+/**
+ * Drawn on the same 24 grid as the icon set and at the same optical
+ * weight, so an empty area reads as part of the interface rather than
+ * as an illustration dropped into it.
+ */
+const ART: Record<EmptyArt, JSX.Element> = {
+  transactions: (
     <>
-      <ellipse cx="22" cy="20" rx="12" ry="6" />
-      <path d="M10 20v10c0 3.3 5.4 6 12 6s12-2.7 12-6V20" />
-      <ellipse cx="38" cy="34" rx="12" ry="6" />
-      <path d="M26 34v8c0 3.3 5.4 6 12 6s12-2.7 12-6v-8" />
+      <path d="M4.5 5.6a1.4 1.4 0 0 1 1.4-1.4h12.2v15.2H5.9a1.4 1.4 0 0 0-1.4 1.4z" />
+      <path d="M4.5 20.8a1.4 1.4 0 0 0 1.4 1.4h12.2" />
+      <path d="M8.2 8.6h6.6M8.2 12h4.4" />
     </>
   ),
-  chart: <path d="M10 46V14M10 46h40M18 46V30M28 46V20M38 46V34M48 46V24" />,
-  chest: (
+  chart: (
     <>
-      <path d="M10 26h40v22H10z" />
-      <path d="M10 26a20 20 0 0 1 40 0" />
-      <path d="M10 32h40M30 30v6" />
+      <path d="M4 20V4M4 20h16" />
+      <path d="M8 20v-5.5M12 20v-9.5M16 20v-3.5M20 20v-11" />
+    </>
+  ),
+  budget: (
+    <>
+      <path d="M4.5 8.5h15v11h-15z" />
+      <path d="M4.5 8.5a7.5 7.5 0 0 1 15 0" />
+      <path d="M4.5 12.5h15" />
+      <path d="M12 11.4v2.2" />
     </>
   ),
 };
 
-export function EmptyState({ title, text, action, art = 'ledger' }: EmptyStateProps) {
+const STROKE_PX = 1.4;
+const SIZE = 44;
+
+export function EmptyState({
+  title,
+  text,
+  action,
+  art = 'transactions',
+}: EmptyStateProps) {
   return (
     <div className="empty">
       <svg
         className="empty__art"
-        width={72}
-        height={72}
-        viewBox="0 0 60 60"
+        width={SIZE}
+        height={SIZE}
+        viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth={1.4}
+        strokeWidth={(STROKE_PX * 24) / SIZE}
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
+        focusable="false"
       >
         {ART[art]}
       </svg>
       <h3 className="empty__title">{title}</h3>
       {text && <p className="empty__text">{text}</p>}
-      {action && <div style={{ marginTop: 6 }}>{action}</div>}
+      {action && <div className="empty__action">{action}</div>}
     </div>
   );
 }

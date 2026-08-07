@@ -2,7 +2,12 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cx } from '@/lib/utils';
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  variant?: 'leather' | 'stone';
+  /**
+   * `plain` writes straight onto the sheet — the default, and what
+   * most things should be. `slip` is a smaller, warmer stock tipped
+   * onto the page: an index card, a receipt, a pasted note.
+   */
+  variant?: 'plain' | 'slip';
   pad?: boolean;
   interactive?: boolean;
   corners?: boolean;
@@ -10,7 +15,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function Card({
-  variant = 'leather',
+  variant = 'plain',
   pad = true,
   interactive,
   corners,
@@ -22,7 +27,7 @@ export function Card({
     <div
       className={cx(
         'card',
-        variant === 'stone' && 'card--stone',
+        variant === 'slip' && 'card--slip',
         pad && 'card--pad',
         interactive && 'card--interactive',
         className,

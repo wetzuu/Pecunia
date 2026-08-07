@@ -1,6 +1,6 @@
 import { Modal } from './Modal';
 import { Button } from './Button';
-import { Icon } from './Icon';
+import { Icon, ICON } from './Icon';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -40,7 +40,7 @@ export function ConfirmDialog({
               onClose();
             }}
           >
-            {danger && <Icon name="trash" size={16} />}
+            {danger && <Icon name="trash" size={ICON.md} />}
             {confirmLabel}
           </Button>
         </>

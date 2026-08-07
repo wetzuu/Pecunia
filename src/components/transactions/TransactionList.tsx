@@ -26,8 +26,8 @@ export function TransactionList({
   compact,
   grouped = true,
   showColumns,
-  emptyTitle = 'The page is still blank.',
-  emptyText = 'Nothing has been written here. Begin whenever you are ready.',
+  emptyTitle = 'No transactions yet',
+  emptyText = 'Add your first transaction to get started.',
 }: TransactionListProps) {
   const symbol = useStore((s) => s.settings.currencySymbol);
   const deleteTransaction = useStore((s) => s.deleteTransaction);
@@ -48,7 +48,7 @@ export function TransactionList({
   }, [transactions, grouped]);
 
   if (transactions.length === 0) {
-    return <EmptyState title={emptyTitle} text={emptyText} art="ledger" />;
+    return <EmptyState title={emptyTitle} text={emptyText} art="transactions" />;
   }
 
   const rows = (list: Transaction[]) =>
@@ -65,19 +65,15 @@ export function TransactionList({
     ));
 
   return (
-    <>
+    <div className={compact ? undefined : 'worksheet'}>
       {showColumns && (
-        <div className="ledger__head" aria-hidden="true">
-          <span className="ledger__group ledger__group--particulars">
-            <span className="ledger__col">Time</span>
-            <span className="ledger__col">Entry</span>
-            <span className="ledger__col">Section</span>
-          </span>
-          <span className="ledger__group ledger__group--figures">
-            <span className="ledger__col">Method</span>
-            <span className="ledger__col ledger__col--right">Amount</span>
-            <span />
-          </span>
+        <div className="worksheet__head" aria-hidden="true">
+          <span className="worksheet__col worksheet__col--time">Time</span>
+          <span className="worksheet__col">Description</span>
+          <span className="worksheet__col worksheet__col--cat">Category</span>
+          <span className="worksheet__col worksheet__col--method">Payment</span>
+          <span className="worksheet__col worksheet__col--right">Amount</span>
+          <span />
         </div>
       )}
       {groups
@@ -85,9 +81,9 @@ export function TransactionList({
             const net = sumBy(list, (t) => (t.type === 'income' ? t.amount : -t.amount));
             return (
               <div key={date}>
-                <div className="txn-group__day">
-                  <span className="txn-group__label">{relativeDay(date)}</span>
-                  <span className="txn-group__total">
+                <div className="txn-day">
+                  <span className="txn-day__label">{relativeDay(date)}</span>
+                  <span className="txn-day__total">
                     {formatCurrency(net, symbol, { sign: true })}
                   </span>
                 </div>
@@ -99,26 +95,26 @@ export function TransactionList({
 
       <ConfirmDialog
         open={pendingDelete !== null}
-        title="Strike out this entry?"
+        title="Delete this transaction?"
         message={
           pendingDelete
             ? `“${pendingDelete.title}” for ${formatCurrency(
                 pendingDelete.amount,
                 symbol,
-              )} will be struck from the book. This cannot be undone.`
+              )} will be permanently deleted. This cannot be undone.`
             : ''
         }
-        confirmLabel="Strike it out"
-        cancelLabel="Leave it"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
         danger
         onConfirm={() => {
           if (pendingDelete) {
             deleteTransaction(pendingDelete.id);
-            notify('The entry has been struck out.', 'danger');
+            notify('Transaction deleted.', 'danger');
           }
         }}
         onClose={() => setPendingDelete(null)}
       />
-    </>
+    </div>
   );
 }

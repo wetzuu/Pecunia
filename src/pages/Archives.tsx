@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
-import { Spread } from '@/components/book/Spread';
-import { Card } from '@/components/ui/Card';
+import { Sheet, Section, WithAside, Stack } from '@/components/desk/Sheet';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
+import { Icon, ICON } from '@/components/ui/Icon';
 import { TextInput } from '@/components/ui/Field';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useStore } from '@/store/useStore';
@@ -17,6 +16,10 @@ const CURRENCIES = [
   { symbol: '₹', code: 'INR' },
 ];
 
+/**
+ * Settings, set out as paperwork: a row per item, what it does
+ * written beside it, and one action at the right.
+ */
 export function Archives() {
   const settings = useStore((s) => s.settings);
   const methods = useStore((s) => s.paymentMethods);
@@ -53,11 +56,11 @@ export function Archives() {
     a.download = `pecunia-ledger-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    notify('A copy has been set down.', 'gold');
+    notify('Data exported.', 'gold');
   }
 
   function locateExport() {
-    notify('Check your browser’s Downloads folder — pages can’t open it directly.', 'gold');
+    notify('Exports are saved to your browser’s Downloads folder.', 'gold');
   }
 
   function importData(file: File) {
@@ -73,7 +76,7 @@ export function Archives() {
           paymentMethods: data.paymentMethods ?? undefined,
           settings: data.settings ?? undefined,
         });
-        notify('The copy has been read back in.', 'gold');
+        notify('Data imported.', 'gold');
       } catch {
         notify('That file could not be read.', 'danger');
       }
@@ -81,234 +84,224 @@ export function Archives() {
     reader.readAsText(file);
   }
 
-  /* ---------------- verso: the keeper's own details ---------------- */
-  const left = (
-    <div className="page">
-      <Card>
-        <div className="card__header">
-          <h2 className="card__title">The keeper</h2>
-        </div>
-        <div style={{ display: 'grid', gap: 14 }}>
-          <TextInput
-            label="Kept by"
-            value={settings.stewardName}
-            onChange={(e) => updateSettings({ stewardName: e.target.value })}
-          />
-          <TextInput
-            label="This volume"
-            value={settings.tagName}
-            onChange={(e) => updateSettings({ tagName: e.target.value })}
-          />
-        </div>
-      </Card>
+  return (
+    <Sheet note="Profile, currency, payment methods, and your data.">
+      <Stack>
+        <WithAside
+          aside={
+            <>
+              <Section title="Profile">
+                <div style={{ display: 'grid', gap: 18 }}>
+                  <TextInput
+                    label="Your name"
+                    value={settings.stewardName}
+                    onChange={(e) => updateSettings({ stewardName: e.target.value })}
+                  />
+                  <TextInput
+                    label="Ledger name"
+                    value={settings.tagName}
+                    onChange={(e) => updateSettings({ tagName: e.target.value })}
+                  />
+                </div>
+              </Section>
 
-      <Card>
-        <div className="card__header">
-          <h2 className="card__title">Coin</h2>
-        </div>
-        <div style={{ display: 'grid', gap: 16 }}>
-          <div className="field">
-            <span className="field__label">Coin</span>
-            <div className="method-list">
-              {CURRENCIES.map((c) => (
-                <button
-                  key={c.code}
-                  className="tag-chip"
-                  data-active={settings.currencyCode === c.code}
-                  onClick={() =>
-                    updateSettings({ currencySymbol: c.symbol, currencyCode: c.code })
-                  }
-                >
-                  <span style={{ fontSize: 15 }}>{c.symbol}</span> {c.code}
-                </button>
+              <Section title="Currency" note="Used for every amount shown.">
+                <div style={{ display: 'grid', gap: 20 }}>
+                  <div className="chips">
+                    {CURRENCIES.map((c) => (
+                      <button
+                        key={c.code}
+                        className="tag-chip"
+                        data-active={settings.currencyCode === c.code}
+                        onClick={() =>
+                          updateSettings({
+                            currencySymbol: c.symbol,
+                            currencyCode: c.code,
+                          })
+                        }
+                      >
+                        <span style={{ fontSize: 14 }}>{c.symbol}</span> {c.code}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="form-grid">
+                    <TextInput
+                      label="Monthly income target"
+                      prefix={settings.currencySymbol}
+                      inputMode="decimal"
+                      value={String(settings.monthlyIncomeTarget)}
+                      onChange={(e) =>
+                        updateSettings({
+                          monthlyIncomeTarget:
+                            parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0,
+                        })
+                      }
+                    />
+                    <TextInput
+                      label="Savings rate target"
+                      prefix="%"
+                      inputMode="decimal"
+                      value={String(settings.savingsRateTarget)}
+                      onChange={(e) =>
+                        updateSettings({
+                          savingsRateTarget:
+                            parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              </Section>
+            </>
+          }
+        >
+          <Section
+            title="Means of payment"
+            note="Accounts and cards used for transactions."
+          >
+            <div className="chips" style={{ marginBottom: 18 }}>
+              {methods.map((m) => (
+                <span className="chip" key={m}>
+                  {m}
+                  <button
+                    onClick={() => deletePaymentMethod(m)}
+                    aria-label={`Remove ${m}`}
+                    disabled={methods.length <= 1}
+                  >
+                    <Icon name="close" size={ICON.sm} />
+                  </button>
+                </span>
               ))}
             </div>
-          </div>
-          <div className="form-grid">
-            <TextInput
-              label="Expected each month"
-              prefix={settings.currencySymbol}
-              inputMode="decimal"
-              value={String(settings.monthlyIncomeTarget)}
-              onChange={(e) =>
-                updateSettings({
-                  monthlyIncomeTarget: parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0,
-                })
-              }
-            />
-            <TextInput
-              label="Intended to keep"
-              prefix="%"
-              inputMode="decimal"
-              value={String(settings.savingsRateTarget)}
-              onChange={(e) =>
-                updateSettings({
-                  savingsRateTarget: parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0,
-                })
-              }
-            />
-          </div>
-        </div>
-      </Card>
-    </div>
-  );
-
-  /* ---------------- recto: the back of the book ---------------- */
-  const right = (
-    <div className="page">
-      {/* Payment methods */}
-      <Card>
-        <div className="card__header">
-          <div>
-            <h2 className="card__title">Means of payment</h2>
-            <p className="section-head__sub">The purses and cards these entries are drawn from.</p>
-          </div>
-        </div>
-        <div className="method-list" style={{ marginBottom: 16 }}>
-          {methods.map((m) => (
-            <span className="method-chip" key={m}>
-              {m}
-              <button
-                onClick={() => deletePaymentMethod(m)}
-                aria-label={`Remove ${m}`}
-                disabled={methods.length <= 1}
+            <div style={{ display: 'flex', gap: 10, maxWidth: 420 }}>
+              <input
+                className="input"
+                placeholder="Add a payment method"
+                aria-label="New payment method"
+                value={newMethod}
+                onChange={(e) => setNewMethod(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && newMethod.trim()) {
+                    addPaymentMethod(newMethod.trim());
+                    setNewMethod('');
+                  }
+                }}
+              />
+              <Button
+                onClick={() => {
+                  if (newMethod.trim()) {
+                    addPaymentMethod(newMethod.trim());
+                    setNewMethod('');
+                  }
+                }}
+                disabled={!newMethod.trim()}
               >
-                <Icon name="close" size={13} />
-              </button>
-            </span>
-          ))}
-        </div>
-        <div style={{ display: 'flex', gap: 10, maxWidth: 420 }}>
-          <input
-            className="input"
-            placeholder="Add another…"
-            value={newMethod}
-            onChange={(e) => setNewMethod(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && newMethod.trim()) {
-                addPaymentMethod(newMethod.trim());
-                setNewMethod('');
-              }
-            }}
-          />
-          <Button
-            variant="primary"
-            onClick={() => {
-              if (newMethod.trim()) {
-                addPaymentMethod(newMethod.trim());
-                setNewMethod('');
-              }
-            }}
-            disabled={!newMethod.trim()}
+                <Icon name="plus" size={ICON.sm} /> Add
+              </Button>
+            </div>
+          </Section>
+
+          <Section
+            title="Data"
+            note="Export, import, or reset everything stored in this browser."
           >
-            <Icon name="plus" size={16} /> Add
-          </Button>
-        </div>
-      </Card>
+            <div className="admin-row">
+              <div className="admin-row__text">
+                <h4>Export data</h4>
+                <p>Download everything as a JSON file you can keep or restore later.</p>
+              </div>
+              <Button onClick={exportData}>
+                <Icon name="download" size={ICON.sm} /> Export
+              </Button>
+            </div>
 
-      {/* Data management */}
-      <Card className="danger-zone">
-        <div className="card__header">
-          <div>
-            <h2 className="card__title">The drawer</h2>
-            <p className="section-head__sub">Copies kept, copies restored, and the book emptied.</p>
-          </div>
-        </div>
+            <div className="admin-row">
+              <div className="admin-row__text">
+                <h4>Find your export</h4>
+                <p>Exports are saved to your browser’s Downloads folder.</p>
+              </div>
+              <Button onClick={locateExport}>
+                <Icon name="search" size={ICON.sm} /> Show location
+              </Button>
+            </div>
 
-        <div className="danger-row">
-          <div className="danger-row__text">
-            <h4>Take a copy</h4>
-            <p>Set the whole volume down as a file, to keep or to restore later.</p>
-          </div>
-          <Button onClick={exportData}>
-            <Icon name="download" size={16} /> Export
-          </Button>
-        </div>
+            <div className="admin-row">
+              <div className="admin-row__text">
+                <h4>Import data</h4>
+                <p>Load a saved file. This replaces everything currently stored.</p>
+              </div>
+              <Button onClick={() => fileRef.current?.click()}>
+                <Icon name="upload" size={ICON.sm} /> Import
+              </Button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) importData(f);
+                  e.target.value = '';
+                }}
+              />
+            </div>
 
-        <div className="danger-row">
-          <div className="danger-row__text">
-            <h4>Locate</h4>
-            <p>Browsers keep exports in your Downloads folder.</p>
-          </div>
-          <Button onClick={locateExport}>
-            <Icon name="search" size={16} /> Locate
-          </Button>
-        </div>
+            <div className="admin-row">
+              <div className="admin-row__text">
+                <h4>Clear transactions</h4>
+                <p>
+                  Delete every transaction. Categories, budgets and settings
+                  are kept.
+                </p>
+              </div>
+              <Button variant="danger" onClick={() => setConfirmClear(true)}>
+                <Icon name="trash" size={ICON.sm} /> Clear transactions
+              </Button>
+            </div>
 
-        <div className="danger-row">
-          <div className="danger-row__text">
-            <h4>Restore a copy</h4>
-            <p>Read a saved file back in. It replaces what is written here now.</p>
-          </div>
-          <Button onClick={() => fileRef.current?.click()}>
-            <Icon name="upload" size={16} /> Import
-          </Button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) importData(f);
-              e.target.value = '';
-            }}
-          />
-        </div>
+            <div className="admin-row">
+              <div className="admin-row__text">
+                <h4>Reset everything</h4>
+                <p>Delete all data and restore the default settings.</p>
+              </div>
+              <Button variant="danger" onClick={() => setConfirmReset(true)}>
+                <Icon name="repeat" size={ICON.sm} /> Reset everything
+              </Button>
+            </div>
+          </Section>
+        </WithAside>
 
-        <div className="danger-row">
-          <div className="danger-row__text">
-            <h4>Empty the pages</h4>
-            <p>Strike out every entry, leaving the index, standing entries, and preferences intact.</p>
-          </div>
-          <Button variant="danger" onClick={() => setConfirmClear(true)}>
-            <Icon name="trash" size={16} /> Clear entries
-          </Button>
-        </div>
-
-        <div className="danger-row">
-          <div className="danger-row__text">
-            <h4>Begin a new volume</h4>
-            <p>Set every page and preference back to how the book began.</p>
-          </div>
-          <Button variant="danger" onClick={() => setConfirmReset(true)}>
-            <Icon name="repeat" size={16} /> Reset all
-          </Button>
-        </div>
-      </Card>
-
-      <p className="colophon">
-        — kept privately in this browser, and nowhere else —
-      </p>
+        <p className="colophon">
+          All data is stored locally in this browser. Nothing is sent anywhere.
+        </p>
+      </Stack>
 
       <ConfirmDialog
         open={confirmClear}
-        title="Empty every page?"
-        message="Every entry will be struck out. The index, standing entries, and preferences remain. This cannot be undone."
-        confirmLabel="Empty it"
-        cancelLabel="Keep them"
+        title="Clear all transactions?"
+        message="Every transaction will be deleted. Your categories, budgets and settings are kept. This cannot be undone."
+        confirmLabel="Clear transactions"
+        cancelLabel="Cancel"
         danger
         onConfirm={() => {
           clearTransactions();
-          notify('Every page emptied.', 'danger');
+          notify('All transactions deleted.', 'danger');
         }}
         onClose={() => setConfirmClear(false)}
       />
       <ConfirmDialog
         open={confirmReset}
-        title="Begin a new volume?"
-        message="Every entry and allotment will be cleared, and the index, standing entries, and preferences will return to how they began. This cannot be undone."
-        confirmLabel="Begin anew"
+        title="Reset everything?"
+        message="All transactions, budgets, categories and settings will be deleted and restored to their defaults. This cannot be undone."
+        confirmLabel="Reset everything"
         cancelLabel="Cancel"
         danger
         onConfirm={() => {
           resetAll();
-          notify('A new volume has been opened.', 'gold');
+          notify('Everything reset.', 'gold');
         }}
         onClose={() => setConfirmReset(false)}
       />
-    </div>
+    </Sheet>
   );
-
-  return <Spread note="the back of the book" left={left} right={right} />;
 }

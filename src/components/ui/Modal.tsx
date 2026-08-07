@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Icon } from './Icon';
+import { Icon, ICON } from './Icon';
 
 /** Everything the keyboard can reach, in the order it reaches it. */
 const REACHABLE =
@@ -28,7 +28,7 @@ export function Modal({
 }: ModalProps) {
   const sheet = useRef<HTMLDivElement>(null);
 
-  /* A sheet laid over the book takes the keyboard with it.
+  /* A document laid over the desk takes the keyboard with it.
      ----------------------------------------------------------------
      Escape closed the dialog before, but Tab walked straight out of
      it and on through the page underneath — which is still there,
@@ -73,8 +73,8 @@ export function Modal({
     };
   }, [open, onClose]);
 
-  /* Rendered onto the body: the volume itself is transformed, and a
-     sheet laid on the desk must not be caught inside that frame. */
+  /* Rendered onto the body, so that nothing in the desk's own layout
+     can become its containing block or clip it. */
   return createPortal(
     <AnimatePresence>
       {open && (
@@ -107,11 +107,11 @@ export function Modal({
                 {subtitle && <p className="modal__sub">{subtitle}</p>}
               </div>
               <button
-                className="btn btn--ghost btn--icon"
+                className="btn btn--icon"
                 onClick={onClose}
                 aria-label="Close"
               >
-                <Icon name="close" size={18} />
+                <Icon name="close" size={ICON.lg} />
               </button>
             </div>
             <div className="modal__body">{children}</div>

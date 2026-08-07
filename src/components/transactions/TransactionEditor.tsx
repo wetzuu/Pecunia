@@ -4,7 +4,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { TextInput, TextArea, Select, Field } from '@/components/ui/Field';
 import { InkStamp } from '@/components/ui/InkStamp';
-import { Icon } from '@/components/ui/Icon';
+import { Icon, ICON } from '@/components/ui/Icon';
 import { useStore } from '@/store/useStore';
 import { useEditor } from '@/store/useEditor';
 import { useToast } from '@/store/useToast';
@@ -107,15 +107,15 @@ export function TransactionEditor() {
 
     if (editing) {
       updateTransaction(editing.id, payload);
-      notify('The entry has been amended.', 'gold');
+      notify('Transaction updated.', 'gold');
       close();
     } else {
-      // ensō brush flourish before closing
+      // brief confirmation stamp before closing
       setSealing(true);
       addTransaction(payload);
       window.setTimeout(() => {
         notify(
-          form.type === 'income' ? 'Received, and noted.' : 'Entered in the ledger.',
+          form.type === 'income' ? 'Income added.' : 'Expense added.',
           form.type === 'income' ? 'income' : 'gold',
         );
         close();
@@ -126,11 +126,11 @@ export function TransactionEditor() {
   const footer = (
     <>
       <Button variant="ghost" onClick={close} type="button">
-        Discard
+        Cancel
       </Button>
       <Button variant="primary" type="submit" form="txn-form" disabled={sealing}>
-        <Icon name="check" size={16} />
-        {editing ? 'Save it' : 'Enter it'}
+        <Icon name="check" size={ICON.md} />
+        {editing ? 'Save changes' : 'Add transaction'}
       </Button>
     </>
   );
@@ -139,11 +139,11 @@ export function TransactionEditor() {
     <Modal
       open={open}
       onClose={close}
-      title={editing ? 'Revise this entry' : 'A new entry'}
+      title={editing ? 'Edit transaction' : 'Add transaction'}
       subtitle={
         editing
-          ? 'Amend what was written here.'
-          : 'Set it down while it is fresh.'
+          ? 'Change the details of this transaction.'
+          : 'Record income or an expense.'
       }
       footer={footer}
     >
@@ -170,7 +170,7 @@ export function TransactionEditor() {
 
       <form id="txn-form" onSubmit={handleSubmit} style={{ display: 'grid', gap: 16 }}>
         {/* Type toggle */}
-        <div className="type-toggle" role="group" aria-label="Entry type">
+        <div className="type-toggle" role="group" aria-label="Transaction type">
           {(['expense', 'income'] as TransactionType[]).map((t) => (
             <button
               key={t}
@@ -188,7 +188,7 @@ export function TransactionEditor() {
 
         <div className="form-grid">
           <TextInput
-            label="Title"
+            label="Description"
             placeholder="e.g. Lunch"
             value={form.title}
             onChange={(e) => set('title', e.target.value)}
@@ -206,7 +206,7 @@ export function TransactionEditor() {
 
         <div className="form-grid">
           <Select
-            label="Section"
+            label="Category"
             value={form.categoryId}
             onChange={(e) => set('categoryId', e.target.value)}
           >
@@ -217,7 +217,7 @@ export function TransactionEditor() {
             ))}
           </Select>
           <Select
-            label="Method"
+            label="Payment method"
             value={form.paymentMethod}
             onChange={(e) => set('paymentMethod', e.target.value)}
           >
@@ -249,7 +249,7 @@ export function TransactionEditor() {
         </div>
 
         <Select
-          label="Repeats"
+          label="Repeat"
           hint="For the sums that come round again — rent, dues, subscriptions."
           value={form.recurring}
           onChange={(e) => set('recurring', e.target.value as FormState['recurring'])}
@@ -262,14 +262,14 @@ export function TransactionEditor() {
 
         <TextArea
           label="Notes"
-          placeholder="Anything worth remembering about it…"
+          placeholder="Optional details"
           value={form.notes}
           onChange={(e) => set('notes', e.target.value)}
         />
 
         {error && (
           <div className="form-error" role="alert">
-            <Icon name="close" size={15} />
+            <Icon name="close" size={ICON.md} />
             {error}
           </div>
         )}

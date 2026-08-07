@@ -12,9 +12,9 @@ interface StatCardProps {
 }
 
 /**
- * A margin note: a small label with its figure, ruled off from its
- * neighbours. Deliberately not a card — statistics belong in the
- * margin of the page, not stacked in tiles.
+ * One figure in a ruled band of them. Deliberately not a tile: a
+ * statistic belongs in a column of a printed form, ruled off from
+ * its neighbours, not floating in a card of its own.
  */
 export function StatCard({
   label,
@@ -31,28 +31,28 @@ export function StatCard({
         ? 'down'
         : 'flat'
     : 'flat';
-  // Rising spend reads burgundy; rising savings reads forest.
+  /* Rising spend reads burgundy; rising savings reads forest. */
   const good = invertTrend ? dir === 'down' : dir === 'up';
   const trendClass =
     dir === 'flat' ? 'trend--flat' : good ? 'trend--down' : 'trend--up';
 
   return (
-    <div className="note">
-      <span className="note__label">{label}</span>
+    <div className="stat">
+      <span className="stat__label">{label}</span>
       <span
         className={cx(
-          'note__value',
-          tone === 'emerald' && 'note__value--forest',
-          tone === 'crimson' && 'note__value--burgundy',
+          'stat__value',
+          tone === 'emerald' && 'stat__value--forest',
+          tone === 'crimson' && 'stat__value--burgundy',
         )}
       >
         {value}
       </span>
       {(trend || footNote) && (
-        <span className="note__foot">
+        <span className="stat__foot">
           {trend && dir !== 'flat' && (
             <span className={cx('trend', trendClass)}>
-              <Icon name={dir === 'up' ? 'arrowUp' : 'arrowDown'} size={11} />
+              <Icon name={dir === 'up' ? 'arrowUp' : 'arrowDown'} size={10} />
               {Math.abs(Math.round(trend.pct))}%
             </span>
           )}

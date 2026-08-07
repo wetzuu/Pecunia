@@ -1,15 +1,18 @@
 import { motion } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import { useToast } from '@/store/useToast';
-import { CrestIcon } from '@/components/ui/CrestIcon';
-import { Icon } from '@/components/ui/Icon';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { Icon, ICON } from '@/components/ui/Icon';
 import { formatCurrency } from '@/lib/format';
 
 interface QuickActionsProps {
   onManage: () => void;
 }
 
-/** The elegant one-tap shortcut buttons — "+ Jeepney Ride" etc. */
+/**
+ * Saved transactions that can be added in one click, without
+ * opening the full form.
+ */
 export function QuickActions({ onManage }: QuickActionsProps) {
   const shortcuts = useStore((s) => s.shortcuts);
   const fireShortcut = useStore((s) => s.fireShortcut);
@@ -17,12 +20,12 @@ export function QuickActions({ onManage }: QuickActionsProps) {
   const notify = useToast((s) => s.notify);
 
   return (
-    <div className="shortcut-bar">
+    <div className="slips">
       {shortcuts.map((sc) => (
         <motion.button
           key={sc.id}
-          className="shortcut"
-          whileTap={{ scale: 0.96 }}
+          className="slip"
+          whileTap={{ scale: 0.975 }}
           onClick={() => {
             fireShortcut(sc.id);
             notify(
@@ -30,26 +33,26 @@ export function QuickActions({ onManage }: QuickActionsProps) {
               sc.type === 'income' ? 'income' : 'gold',
             );
           }}
-          aria-label={`Enter ${sc.label}, ${formatCurrency(sc.amount, symbol)}`}
+          aria-label={`Add ${sc.label}, ${formatCurrency(sc.amount, symbol)}`}
         >
-          <span className="shortcut__crest">
-            <CrestIcon crest={sc.crest} size={18} />
+          <span className="slip__mark">
+            <CategoryIcon icon={sc.icon} size={18} />
           </span>
-          <span className="shortcut__body">
-            <span className="shortcut__label">{sc.label}</span>
-            <span className="shortcut__amount">
+          <span className="slip__body">
+            <span className="slip__label">{sc.label}</span>
+            <span className="slip__amount">
               {formatCurrency(sc.amount, symbol)}
             </span>
           </span>
         </motion.button>
       ))}
-      <button className="shortcut shortcut--add" onClick={onManage}>
-        <span className="shortcut__crest" style={{ background: 'transparent' }}>
-          <Icon name="plus" size={18} />
+      <button className="slip slip--add" onClick={onManage}>
+        <span className="slip__mark">
+          <Icon name="plus" size={ICON.md} />
         </span>
-        <span className="shortcut__body">
-          <span className="shortcut__label">Manage these</span>
-          <span className="shortcut__amount">Draw up, reorder, revise</span>
+        <span className="slip__body">
+          <span className="slip__label">Manage</span>
+          <span className="slip__amount">Add, edit or reorder</span>
         </span>
       </button>
     </div>

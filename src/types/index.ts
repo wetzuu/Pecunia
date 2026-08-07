@@ -6,28 +6,34 @@ export type TransactionType = 'expense' | 'income';
 
 export type RecurringInterval = 'weekly' | 'monthly' | 'yearly';
 
-/** A medieval crest identifier; maps to an SVG in CrestIcon. */
-export type CrestId =
-  | 'goblet'
-  | 'wheel'
-  | 'satchel'
-  | 'scroll'
-  | 'hourglass'
-  | 'lute'
-  | 'mortar'
-  | 'quill'
-  | 'ship'
-  | 'chest'
-  | 'coins'
-  | 'shield'
-  | 'crown'
-  | 'anvil'
-  | 'candle';
+/**
+ * A category icon; maps to an SVG in CategoryIcon.
+ *
+ * Values saved under the previous set (goblet, lute, anvil, …) are
+ * still accepted and drawn — CategoryIcon maps them to the nearest
+ * current icon, so stored data and older exports keep working.
+ */
+export type CategoryIconId =
+  | 'food'
+  | 'transport'
+  | 'shopping'
+  | 'bills'
+  | 'home'
+  | 'health'
+  | 'entertainment'
+  | 'subscriptions'
+  | 'education'
+  | 'travel'
+  | 'work'
+  | 'savings'
+  | 'gift'
+  | 'pet'
+  | 'other';
 
 export interface Category {
   id: string;
   name: string;
-  crest: CrestId;
+  icon: CategoryIconId;
   /** Hex color used sparingly for chart tinting / accents. */
   color: string;
   /** Built-in defaults cannot be fully removed, only edited. */
@@ -58,7 +64,7 @@ export interface Shortcut {
   amount: number;
   categoryId: string;
   paymentMethod: PaymentMethod;
-  crest: CrestId;
+  icon: CategoryIconId;
   type: TransactionType;
 }
 

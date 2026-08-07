@@ -1,24 +1,26 @@
 import { useMemo, useState } from 'react';
-import { Spread } from '@/components/book/Spread';
-import { Card } from '@/components/ui/Card';
+import { Sheet, Section, Stack } from '@/components/desk/Sheet';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
-import { CrestIcon, ALL_CRESTS } from '@/components/ui/CrestIcon';
+import { Icon, ICON } from '@/components/ui/Icon';
+import { CategoryIcon, CATEGORY_ICONS } from '@/components/ui/CategoryIcon';
 import { Modal } from '@/components/ui/Modal';
 import { TextInput, Select } from '@/components/ui/Field';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { useStore } from '@/store/useStore';
 import { useToast } from '@/store/useToast';
 import { formatCurrency } from '@/lib/format';
-import type { Category, CrestId } from '@/types';
-import { cx } from '@/lib/utils';
+import type { Category, CategoryIconId } from '@/types';
 
-/* The inks available at the desk. */
+/* The colours a category tab can be marked with. */
 const PALETTE = [
   '#6b4f3a', '#7d3b3b', '#2f5241', '#33465b', '#96682c',
   '#7a6a86', '#8a5a3c', '#5c5548', '#46685f', '#4a6b4a', '#7d7566',
 ];
 
+/**
+ * The category list: one card per category, each with its colour
+ * tab, its icon, and what has been recorded against it.
+ */
 export function Accounts() {
   const categories = useStore((s) => s.categories);
   const transactions = useStore((s) => s.transactions);
@@ -31,7 +33,7 @@ export function Accounts() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
   const [name, setName] = useState('');
-  const [crest, setCrest] = useState<CrestId>('coins');
+  const [icon, setIcon] = useState<CategoryIconId>('other');
   const [color, setColor] = useState(PALETTE[0]);
 
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
@@ -52,158 +54,139 @@ export function Accounts() {
   function openNew() {
     setEditing(null);
     setName('');
-    setCrest('coins');
+    setIcon('other');
     setColor(PALETTE[Math.floor(Math.random() * PALETTE.length)]);
     setEditorOpen(true);
   }
   function openEdit(c: Category) {
     setEditing(c);
     setName(c.name);
-    setCrest(c.crest);
+    setIcon(c.icon);
     setColor(c.color);
     setEditorOpen(true);
   }
   function save() {
     if (!name.trim()) return;
     if (editing) {
-      updateCategory(editing.id, { name: name.trim(), crest, color });
-      notify('Section relabelled.', 'gold');
+      updateCategory(editing.id, { name: name.trim(), icon, color });
+      notify('Category updated.', 'gold');
     } else {
-      addCategory({ name: name.trim(), crest, color });
-      notify('Section added to the index.', 'gold');
+      addCategory({ name: name.trim(), icon, color });
+      notify('Category added.', 'gold');
     }
     setEditorOpen(false);
   }
   function confirmDelete() {
     if (!deleteTarget || !reassignTo) return;
     deleteCategory(deleteTarget.id, reassignTo);
-    notify(`“${deleteTarget.name}” struck from the index; entries refiled.`, 'danger');
+    notify(`“${deleteTarget.name}” deleted. Its transactions were moved.`, 'danger');
     setDeleteTarget(null);
   }
 
   const totalSpent = [...stats.values()].reduce((sum, s) => sum + s.total, 0);
   const customCount = categories.filter((c) => !c.system).length;
 
-  /* ---------------- verso: the preface ---------------- */
-  const left = (
-    <div className="page">
-      <Card pad={false}>
-        <div className="opening opening--compact">
-          <div>
-            <span className="opening__label">The index</span>
-            <span className="opening__figure opening__figure--sm">
-              {categories.length}
-            </span>
-            <p className="opening__note">
-              The sections of the book, each with its own tab and mark.
-            </p>
-          </div>
-        </div>
-        <div className="notes-row">
-          <StatCard label="Standing" value={String(categories.length - customCount)} />
-          <StatCard label="Added by hand" value={String(customCount)} />
-          <StatCard
-            label="Filed this month"
-            value={formatCurrency(totalSpent, symbol)}
-          />
-        </div>
-      </Card>
-
-      <Button variant="primary" block onClick={openNew}>
-        <Icon name="plus" size={15} /> New section
-      </Button>
-    </div>
-  );
-
-  /* ---------------- recto: the sections themselves ---------------- */
-  const right = (
-    <div className="page">
-      <Card>
-        <div className="card__header">
-          <h2 className="card__title">Sections</h2>
-        </div>
-
-        <div className="account-grid">
-          {categories.map((c) => {
-            const s = stats.get(c.id) ?? { total: 0, count: 0 };
-            return (
-              <div
-                className="account"
-                key={c.id}
-                style={{ ['--tab-color' as string]: c.color }}
-              >
-                <span className="account__crest" style={{ color: c.color }}>
-                  <CrestIcon crest={c.crest} size={22} />
-                </span>
-                <div className="account__body">
-                  <div className="account__name">{c.name}</div>
-                  <div className="account__meta">
-                    {c.system ? 'Standing' : 'Added'}
-                  </div>
-                  <div className="account__spend">
-                    {formatCurrency(s.total, symbol)} · {s.count}{' '}
-                    {s.count === 1 ? 'entry' : 'entries'}
-                  </div>
-                </div>
-                <div className="account__actions">
-                  <button
-                    className="btn btn--ghost btn--icon btn--sm"
-                    onClick={() => openEdit(c)}
-                    aria-label={`Edit ${c.name}`}
-                  >
-                    <Icon name="edit" size={15} />
-                  </button>
-                  <button
-                    className="btn btn--ghost btn--icon btn--sm"
-                    onClick={() => {
-                      setDeleteTarget(c);
-                      setReassignTo(categories.find((x) => x.id !== c.id)?.id ?? '');
-                    }}
-                    disabled={categories.length <= 1}
-                    aria-label={`Delete ${c.name}`}
-                  >
-                    <Icon name="trash" size={15} />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </Card>
-    </div>
-  );
-
   return (
     <>
-      <Spread note="the index" left={left} right={right} />
+      <Sheet
+        note="Groups used to organise transactions."
+        actions={
+          <Button variant="primary" onClick={openNew}>
+            <Icon name="plus" size={ICON.sm} /> Add category
+          </Button>
+        }
+      >
+        <Stack>
+          <div className="figures">
+            <StatCard label="Categories" value={String(categories.length)} />
+            <StatCard label="Default" value={String(categories.length - customCount)} />
+            <StatCard label="Custom" value={String(customCount)} />
+            <StatCard
+              label="Total spent"
+              value={formatCurrency(totalSpent, symbol)}
+              footNote="all time"
+            />
+          </div>
+
+          <Section title="All categories" note="Default categories first.">
+            <div className="card-drawer">
+              {categories.map((c) => {
+                const s = stats.get(c.id) ?? { total: 0, count: 0 };
+                return (
+                  <div
+                    className="index-card"
+                    key={c.id}
+                    style={{ ['--tab-color' as string]: c.color }}
+                  >
+                    <span className="index-card__mark" style={{ color: c.color }}>
+                      <CategoryIcon icon={c.icon} size={20} />
+                    </span>
+                    <div className="index-card__body">
+                      <div className="index-card__name">{c.name}</div>
+                      <div className="index-card__meta">
+                        {c.system ? 'Default' : 'Custom'}
+                      </div>
+                      <div className="index-card__spend">
+                        {formatCurrency(s.total, symbol)} · {s.count}{' '}
+                        {s.count === 1 ? 'transaction' : 'transactions'}
+                      </div>
+                    </div>
+                    <div className="index-card__actions">
+                      <button
+                        className="btn btn--icon btn--sm"
+                        onClick={() => openEdit(c)}
+                        aria-label={`Edit ${c.name}`}
+                      >
+                        <Icon name="edit" size={ICON.sm} />
+                      </button>
+                      <button
+                        className="btn btn--icon btn--sm"
+                        onClick={() => {
+                          setDeleteTarget(c);
+                          setReassignTo(categories.find((x) => x.id !== c.id)?.id ?? '');
+                        }}
+                        disabled={categories.length <= 1}
+                        aria-label={`Delete ${c.name}`}
+                      >
+                        <Icon name="trash" size={ICON.sm} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Section>
+        </Stack>
+      </Sheet>
 
       {/* Editor */}
       <Modal
         open={editorOpen}
         onClose={() => setEditorOpen(false)}
-        title={editing ? 'Relabel this section' : 'A new section'}
-        subtitle="Name it, and choose the mark it will carry."
+        title={editing ? 'Edit category' : 'Add category'}
+        subtitle="Name it, then choose an icon and a colour."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setEditorOpen(false)}>Discard</Button>
+            <Button variant="ghost" onClick={() => setEditorOpen(false)}>Cancel</Button>
             <Button variant="primary" onClick={save} disabled={!name.trim()}>
-              <Icon name="check" size={16} /> {editing ? 'Save the label' : 'Add to the index'}
+              <Icon name="check" size={ICON.sm} />{' '}
+              {editing ? 'Save changes' : 'Add category'}
             </Button>
           </>
         }
       >
-        <div style={{ display: 'grid', gap: 18 }}>
+        <div style={{ display: 'grid', gap: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <span
-              className="account__crest"
-              style={{ color, width: 60, height: 60, flexShrink: 0 }}
+              className="index-card__mark"
+              style={{ color, width: 54, height: 54, flexShrink: 0 }}
             >
-              <CrestIcon crest={crest} size={30} />
+              <CategoryIcon icon={icon} size={28} />
             </span>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <TextInput
                 label="Name"
-                placeholder="e.g. Provisions"
+                placeholder="e.g. Groceries"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoFocus
@@ -212,25 +195,25 @@ export function Accounts() {
           </div>
 
           <div className="field">
-            <span className="field__label">Mark</span>
-            <div className="crest-picker">
-              {ALL_CRESTS.map((cr) => (
+            <span className="field__label">Icon</span>
+            <div className="icon-picker">
+              {CATEGORY_ICONS.map((id) => (
                 <button
-                  key={cr}
+                  key={id}
                   type="button"
-                  className="crest-picker__opt"
-                  data-active={crest === cr}
-                  onClick={() => setCrest(cr)}
-                  aria-label={cr}
+                  className="icon-picker__opt"
+                  data-active={icon === id}
+                  onClick={() => setIcon(id)}
+                  aria-label={id}
                 >
-                  <CrestIcon crest={cr} size={20} />
+                  <CategoryIcon icon={id} size={20} />
                 </button>
               ))}
             </div>
           </div>
 
           <div className="field">
-            <span className="field__label">Accent</span>
+            <span className="field__label">Colour</span>
             <div className="color-picker">
               {PALETTE.map((p) => (
                 <button
@@ -252,27 +235,27 @@ export function Accounts() {
       <Modal
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
-        title="Strike this section from the index?"
-        subtitle="Its entries must be refiled under another section first."
+        title="Delete this category?"
+        subtitle="Its transactions must be moved to another category first."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setDeleteTarget(null)}>Keep it</Button>
+            <Button variant="ghost" onClick={() => setDeleteTarget(null)}>Cancel</Button>
             <Button variant="danger" onClick={confirmDelete} disabled={!reassignTo}>
-              <Icon name="trash" size={16} /> Strike it out
+              <Icon name="trash" size={ICON.sm} /> Delete category
             </Button>
           </>
         }
       >
-        <div style={{ display: 'grid', gap: 14 }}>
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14.5, lineHeight: 1.6 }}>
-            Every entry filed under{' '}
-            <strong className={cx('serif')} style={{ color: 'var(--ink)' }}>
+        <div style={{ display: 'grid', gap: 16 }}>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14, lineHeight: 1.65 }}>
+            Every transaction in{' '}
+            <strong style={{ color: 'var(--ink)', fontWeight: 600 }}>
               {deleteTarget?.name}
             </strong>{' '}
-            will be refiled under the section you choose below.
+            will be moved to the category you choose below.
           </p>
           <Select
-            label="Refile entries under"
+            label="Move transactions to"
             value={reassignTo}
             onChange={(e) => setReassignTo(e.target.value)}
           >

@@ -21,10 +21,10 @@ import type { CategoryTotal, DayTotal, MonthTotal } from '@/lib/insights';
 
 /* Figures printed inside an annual report: hairline rules, horizontal
    guides only, and one ink per series. Nothing glows or gradients. */
-const RULE = 'rgba(35,32,28,0.26)';
-const GRID = 'rgba(35,32,28,0.07)';
-const TICK = { fill: '#7d7566', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' };
-const PAPER = '#fdfbf6';
+const RULE = 'rgba(42,39,36,0.2)';
+const GRID = 'rgba(42,39,36,0.06)';
+const TICK = { fill: '#9a9184', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' };
+const PAPER = '#fdfcfa';
 
 const INK_SEPIA = '#6b4f3a';
 const INK_FOREST = '#2f5241';

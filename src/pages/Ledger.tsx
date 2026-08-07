@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
 import { parseISO } from 'date-fns';
-import { Spread } from '@/components/book/Spread';
-import { Card } from '@/components/ui/Card';
+import { Sheet, Section, Stack } from '@/components/desk/Sheet';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
+import { Icon, ICON } from '@/components/ui/Icon';
 import { Select, TextInput } from '@/components/ui/Field';
 import { TransactionList } from '@/components/transactions/TransactionList';
 import { useStore } from '@/store/useStore';
@@ -14,6 +13,10 @@ import type { TransactionType } from '@/types';
 
 type SortKey = 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc';
 
+/**
+ * The full transaction list, ruled into columns, with search and
+ * filters above it and totals for the current view between the two.
+ */
 export function Ledger() {
   const transactions = useStore((s) => s.transactions);
   const categories = useStore((s) => s.categories);
@@ -92,159 +95,160 @@ export function Ledger() {
   const monthLabel = (m: string) =>
     new Date(m + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
-  /* Both leaves are given over to one continuous account, ruled
-     straight across the fold as a real ledger spread is. */
-  const spread = (
-    <div className="page">
-      <Card>
-        {/* Two halves either side of the gutter: what you look things
-            up with on the verso, what you do about them on the recto.
-            Nothing is set across the fold. */}
-        <div className="txn-toolbar" style={{ marginBottom: showFilters ? 18 : 0 }}>
-          <div className="txn-toolbar__group">
-            <div className="txn-toolbar__search">
-              <Icon name="search" size={15} className="icon" />
+  return (
+    <Sheet
+      note="All recorded income and expenses."
+      actions={
+        <Button variant="primary" onClick={() => openNew('expense')}>
+          <Icon name="plus" size={ICON.sm} /> Add transaction
+        </Button>
+      }
+    >
+      <Stack>
+        {/* ---- finding a record ---- */}
+        <div>
+          <div className="finder">
+            <div className="finder__search">
+              <Icon name="search" size={ICON.sm} className="icon" />
               <input
                 className="input"
-                placeholder="Look up an entry by name or note…"
+                placeholder="Search by name or note"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                aria-label="Search the ledger"
+                aria-label="Search transactions"
               />
             </div>
-          </div>
-
-          <div className="txn-toolbar__group txn-toolbar__group--end">
             <Select
-              aria-label="Order of entries"
+              aria-label="Sort order"
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
               className="select"
-              style={{ width: 'auto', minWidth: 150 }}
+              style={{ width: 'auto', minWidth: 148 }}
             >
               <option value="date-desc">Most recent first</option>
               <option value="date-asc">Earliest first</option>
-              <option value="amount-desc">Largest sum</option>
-              <option value="amount-asc">Smallest sum</option>
+              <option value="amount-desc">Highest amount</option>
+              <option value="amount-asc">Lowest amount</option>
             </Select>
             <Button
               variant={showFilters || activeFilters ? 'default' : 'ghost'}
               onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
             >
-              <Icon name="filter" size={14} /> Refine
+              <Icon name="filter" size={ICON.sm} /> Filters
               {activeFilters > 0 && (
                 <span className="pill pill--gold">{activeFilters}</span>
               )}
             </Button>
-            <Button variant="primary" onClick={() => openNew('expense')}>
-              <Icon name="plus" size={15} /> Record
-            </Button>
           </div>
+
+          {showFilters && (
+            <div className="finder__refine">
+              <div className="form-grid">
+                <Select label="Type" value={type} onChange={(e) => setType(e.target.value as typeof type)}>
+                  <option value="all">All types</option>
+                  <option value="expense">Expenses</option>
+                  <option value="income">Income</option>
+                </Select>
+                <Select label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
+                  <option value="all">All categories</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </Select>
+                <Select label="Payment method" value={method} onChange={(e) => setMethod(e.target.value)}>
+                  <option value="all">All payment methods</option>
+                  {methods.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </Select>
+                <Select label="Month" value={month} onChange={(e) => setMonth(e.target.value)}>
+                  <option value="all">All months</option>
+                  {months.map((m) => (
+                    <option key={m} value={m}>{monthLabel(m)}</option>
+                  ))}
+                </Select>
+                <TextInput
+                  label="Minimum amount"
+                  prefix={symbol}
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={minAmount}
+                  onChange={(e) => setMinAmount(e.target.value.replace(/[^0-9.]/g, ''))}
+                />
+                <TextInput
+                  label="Maximum amount"
+                  prefix={symbol}
+                  inputMode="decimal"
+                  placeholder="—"
+                  value={maxAmount}
+                  onChange={(e) => setMaxAmount(e.target.value.replace(/[^0-9.]/g, ''))}
+                />
+              </div>
+              {activeFilters > 0 && (
+                <div style={{ marginTop: 18 }}>
+                  <Button variant="ghost" size="sm" onClick={clearFilters}>
+                    <Icon name="close" size={ICON.sm} /> Clear filters
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        {showFilters && (
-          <>
-            <hr className="rule--pen" style={{ margin: '18px 0 20px' }} />
-            <div className="form-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-              <Select label="Kind" value={type} onChange={(e) => setType(e.target.value as typeof type)}>
-                <option value="all">All entries</option>
-                <option value="expense">Expenses</option>
-                <option value="income">Income</option>
-              </Select>
-              <Select label="Section" value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="all">All sections</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </Select>
-              <Select label="Method" value={method} onChange={(e) => setMethod(e.target.value)}>
-                <option value="all">All methods</option>
-                {methods.map((m) => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </Select>
-              <Select label="Period" value={month} onChange={(e) => setMonth(e.target.value)}>
-                <option value="all">The whole book</option>
-                {months.map((m) => (
-                  <option key={m} value={m}>{monthLabel(m)}</option>
-                ))}
-              </Select>
-              <TextInput
-                label="Not below"
-                prefix={symbol}
-                inputMode="decimal"
-                placeholder="0"
-                value={minAmount}
-                onChange={(e) => setMinAmount(e.target.value.replace(/[^0-9.]/g, ''))}
-              />
-              <TextInput
-                label="Not above"
-                prefix={symbol}
-                inputMode="decimal"
-                placeholder="—"
-                value={maxAmount}
-                onChange={(e) => setMaxAmount(e.target.value.replace(/[^0-9.]/g, ''))}
-              />
-            </div>
-            {activeFilters > 0 && (
-              <div style={{ marginTop: 18 }}>
-                <Button variant="ghost" size="sm" onClick={clearFilters}>
-                  <Icon name="close" size={13} /> Set aside all refinements
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-      </Card>
-
-      <div className="report-strip report-strip--wide">
-        <div className="report-strip__group">
-          <div className="report-strip__cell">
-            <div className="report-strip__label">Entries shown</div>
-            <div className="report-strip__value">{filtered.length}</div>
+        {/* ---- what is currently in view, totalled ---- */}
+        <div className="totals">
+          <div className="totals__cell">
+            <div className="totals__label">Transactions</div>
+            <div className="totals__value">{filtered.length}</div>
           </div>
-          <div className="report-strip__cell">
-            <div className="report-strip__label">Paid out</div>
-            <div className="report-strip__value" style={{ color: 'var(--burgundy)' }}>
+          <div className="totals__cell">
+            <div className="totals__label">Expenses</div>
+            <div className="totals__value" style={{ color: 'var(--burgundy)' }}>
               {formatCurrency(totalOut, symbol)}
             </div>
           </div>
-        </div>
-        <div className="report-strip__group">
-          <div className="report-strip__cell">
-            <div className="report-strip__label">Received</div>
-            <div className="report-strip__value" style={{ color: 'var(--forest)' }}>
+          <div className="totals__cell">
+            <div className="totals__label">Income</div>
+            <div className="totals__value" style={{ color: 'var(--forest)' }}>
               {formatCurrency(totalIn, symbol)}
             </div>
           </div>
-          <div className="report-strip__cell">
-            <div className="report-strip__label">Balance</div>
-            <div className="report-strip__value">
+          <div className="totals__cell">
+            <div className="totals__label">Net</div>
+            <div className="totals__value">
               {formatCurrency(totalIn - totalOut, symbol, { sign: true })}
             </div>
           </div>
         </div>
-      </div>
 
-      <Card>
-        <TransactionList
-          transactions={filtered}
-          grouped={grouped}
-          showColumns
-          emptyTitle={
-            transactions.length === 0
-              ? 'The book has not been opened.'
-              : 'No entries answer to that.'
+        {/* ---- the worksheet itself ---- */}
+        <Section
+          title="All transactions"
+          note={
+            activeFilters > 0 || query
+              ? 'Matching your filters.'
+              : 'Most recent first.'
           }
-          emptyText={
-            transactions.length === 0
-              ? 'Every page is still blank. Record your first entry whenever you are ready.'
-              : 'Loosen the refinements above to bring more of the record into view.'
-          }
-        />
-      </Card>
-    </div>
+          flush
+        >
+          <TransactionList
+            transactions={filtered}
+            grouped={grouped}
+            showColumns
+            emptyTitle={
+              transactions.length === 0
+                ? 'No transactions yet'
+                : 'No matching transactions'
+            }
+            emptyText={
+              transactions.length === 0
+                ? 'Add your first transaction to get started.'
+                : 'Try adjusting or clearing your filters.'
+            }
+          />
+        </Section>
+      </Stack>
+    </Sheet>
   );
-
-  return <Spread note="the whole account" wide={spread} />;
 }

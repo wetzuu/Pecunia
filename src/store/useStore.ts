@@ -210,7 +210,31 @@ export const useStore = create<StoreState>()(
     }),
     {
       name: 'pecunia-store',
-      version: 1,
+      version: 2,
+      /**
+       * v1 → v2: categories and shortcuts carried a `crest` naming a
+       * heraldic glyph; they now carry an `icon` naming the thing the
+       * category is about. The stored value is moved across as-is —
+       * CategoryIcon still recognises every old name — so nobody's
+       * categories lose their mark on the way.
+       */
+      migrate: (persisted, version) => {
+        if (version >= 2) return persisted as StoreState;
+        const s = persisted as Record<string, unknown>;
+        const carry = <T extends Record<string, unknown>>(list: unknown) =>
+          Array.isArray(list)
+            ? list.map((item: T) =>
+                'crest' in item && !('icon' in item)
+                  ? { ...item, icon: item.crest }
+                  : item,
+              )
+            : list;
+        return {
+          ...s,
+          categories: carry(s.categories),
+          shortcuts: carry(s.shortcuts),
+        } as StoreState;
+      },
     },
   ),
 );

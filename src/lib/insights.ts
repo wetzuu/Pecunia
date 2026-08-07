@@ -313,9 +313,9 @@ function buildNarratives(input: NarrativeInput): Narrative[] {
     out.push({
       id: 'top-cat',
       tone: 'gold',
-      text: `Most of what you spent this month went to ${topCategory.name} — ${Math.round(
+      text: `${topCategory.name} is your largest category this month, at ${Math.round(
         topCategory.share,
-      )}% of the whole.`,
+      )}% of total spending.`,
     });
   }
 
@@ -324,9 +324,9 @@ function buildNarratives(input: NarrativeInput): Narrative[] {
     out.push({
       id: 'month-change',
       tone: less ? 'emerald' : 'crimson',
-      text: `You spent ${Math.abs(Math.round(monthChangePct))}% ${
+      text: `You have spent ${Math.abs(Math.round(monthChangePct))}% ${
         less ? 'less' : 'more'
-      } than you did last month.`,
+      } than at the same point last month.`,
     });
   }
 
@@ -353,9 +353,9 @@ function buildNarratives(input: NarrativeInput): Narrative[] {
       out.push({
         id: 'cat-move',
         tone: up ? 'crimson' : 'emerald',
-        text: `${biggestMover.name} has ${up ? 'increased' : 'decreased'} by ${Math.abs(
+        text: `${biggestMover.name} spending is ${up ? 'up' : 'down'} ${Math.abs(
           Math.round(biggestMover.pct),
-        )}%.`,
+        )}% on last month.`,
       });
     }
   }
@@ -366,12 +366,12 @@ function buildNarratives(input: NarrativeInput): Narrative[] {
       tone: savingsRate >= 20 ? 'emerald' : 'neutral',
       text:
         savingsRate >= 20
-          ? `A steady month. You kept ${Math.round(
+          ? `You have kept ${Math.round(
               savingsRate,
-            )}% of what came in.`
-          : `You kept ${Math.round(
+            )}% of your income this month, ahead of your target.`
+          : `You have kept ${Math.round(
               savingsRate,
-            )}% of what came in this month.`,
+            )}% of your income this month.`,
     });
   }
 
@@ -379,7 +379,7 @@ function buildNarratives(input: NarrativeInput): Narrative[] {
     out.push({
       id: 'empty',
       tone: 'neutral',
-      text: 'The book is quiet. Write something down whenever you are ready.',
+      text: 'Not enough activity yet to draw any conclusions.',
     });
   }
 
