@@ -1,7 +1,11 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Icon } from './Icon';
+
+/** Everything the keyboard can reach, in the order it reaches it. */
+const REACHABLE =
+  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 interface ModalProps {
   open: boolean;
@@ -22,16 +26,50 @@ export function Modal({
   footer,
   wide,
 }: ModalProps) {
+  const sheet = useRef<HTMLDivElement>(null);
+
+  /* A sheet laid over the book takes the keyboard with it.
+     ----------------------------------------------------------------
+     Escape closed the dialog before, but Tab walked straight out of
+     it and on through the page underneath — which is still there,
+     still focusable, and by then behind a scrim. So: focus moves in
+     when it opens, is kept inside while it is open, and is handed
+     back to whatever was focused before when it closes. */
   useEffect(() => {
     if (!open) return;
+    const returnTo = document.activeElement as HTMLElement | null;
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !sheet.current) return;
+      const stops = [...sheet.current.querySelectorAll<HTMLElement>(REACHABLE)];
+      if (stops.length === 0) return;
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      const on = document.activeElement;
+      if (e.shiftKey && (on === first || !sheet.current.contains(on))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && on === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
+    /* after the sheet has been laid down, not during */
+    const settle = requestAnimationFrame(() => {
+      const stops = sheet.current?.querySelectorAll<HTMLElement>(REACHABLE);
+      stops?.[0]?.focus();
+    });
+
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
+      cancelAnimationFrame(settle);
+      returnTo?.focus?.();
     };
   }, [open, onClose]);
 
@@ -50,6 +88,7 @@ export function Modal({
           role="presentation"
         >
           <motion.div
+            ref={sheet}
             className={wide ? 'modal modal--wide' : 'modal'}
             /* the sheet unfolds towards the reader */
             initial={{ opacity: 0, y: -10, rotateX: -6 }}

@@ -8,20 +8,9 @@
   gap: 34px;
 }
 
-/* A section opening: literary title, rule beneath, note alongside */
-.section-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--rule);
-}
-.section-head__titles h2 {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 500;
-}
+/* The note set under a section's title. (The `.section-head` and
+   `.section-head__titles` wrappers this once belonged to are gone —
+   headings are `.card__header` now.) */
 .section-head__sub {
   margin-top: 3px;
   font-family: var(--font-display);
@@ -70,31 +59,6 @@
   font-size: 14px;
   color: var(--ink-faint);
 }
-/* Two supporting figures, set as a small printed table */
-.opening__aside {
-  display: flex;
-  gap: 30px;
-  padding-left: 30px;
-  border-left: 1px solid var(--rule);
-}
-.opening__item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.opening__item .label {
-  white-space: nowrap;
-}
-.opening__value {
-  font-family: var(--font-mono);
-  font-size: 19px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-}
-.opening__value--forest { color: var(--forest); }
-.opening__value--burgundy { color: var(--burgundy); }
-
 /* A smaller opening figure, for pages that aren't the day's balance */
 .opening--compact {
   padding-bottom: 22px;
@@ -210,17 +174,25 @@
 .factoid:last-child {
   border-bottom: none;
 }
+/* As in a printed index: the entry gives way, the leader shortens,
+   and the figure at the end is never squeezed. */
 .factoid__label {
   font-size: 13px;
   color: var(--ink-faint);
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-/* leader dots, as in a printed index */
+/* Leader dots, as in a printed index. Sat on a transform before,
+   which put the dotted rule on a half pixel and blurred it; a
+   baseline nudge keeps it on the grid. */
 .factoid__leader {
   flex: 1;
   height: 0;
   border-bottom: 1px dotted var(--rule-strong);
-  transform: translateY(-3px);
+  position: relative;
+  bottom: 3px;
   min-width: 12px;
 }
 .factoid__value {
@@ -230,6 +202,7 @@
   color: var(--ink);
   text-align: right;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .factoid__value small {
   display: block;
@@ -337,6 +310,27 @@
   align-items: flex-end;
   gap: 14px;
 }
+.txn-toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+/* Written across the opening, so it is set in two halves either side
+   of the gutter — the same arrangement the ruled account below it
+   uses. A single row of controls would have run its underlines
+   straight over the stitching. */
+.spread__wide .txn-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--gutter);
+  align-items: end;
+}
+.spread__wide .txn-toolbar__group--end {
+  justify-content: flex-end;
+}
 .txn-toolbar__search {
   position: relative;
   flex: 1;
@@ -364,13 +358,21 @@
 /* Used only where the strip crosses the fold (the ledger spread):
    two independent groups either side of the gutter, so no cell is
    ever printed over the spine. */
-.report-strip--wide {
-  grid-template-columns: 1fr 1fr;
-  column-gap: var(--gutter);
-}
 /* Anything spanning the fold keeps the same clearance from it that
    the leaves' own inner padding keeps — one token, so the ledger's
    columns start exactly where every other page's writing starts. */
+.report-strip--wide {
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--gutter);
+  /* the band's own rules belong to each half, not to the pair: run
+     on the container they were printed straight over the stitching */
+  border-top: none;
+  border-bottom: none;
+}
+.report-strip--wide .report-strip__group {
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+}
 .spread__wide .ledger__head,
 .spread__wide .txn-row {
   column-gap: var(--gutter);
@@ -440,6 +442,96 @@
   padding: 0 10px 8px;
   border-bottom: 1.5px solid var(--rule-strong);
 }
+
+/* ---- across the fold ----
+   Where the account is ruled over both leaves, every rule and every
+   wash belongs to one half or the other. Set on the row, they were
+   printed across the gutter; the stitching is not paper and nothing
+   can be written on it. */
+.spread__wide .ledger__head {
+  padding: 0 10px;
+  border-bottom: none;
+}
+.spread__wide .ledger__group {
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--rule-strong);
+}
+.spread__wide .txn-row,
+.spread__wide .txn-row:hover {
+  padding: 0 10px;
+  border-bottom: none;
+  background: none;
+}
+.spread__wide .txn-row__particulars,
+.spread__wide .txn-row__figures {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--rule-hair);
+  transition: background 0.13s var(--ease-ink);
+}
+.spread__wide .txn-row:hover .txn-row__particulars,
+.spread__wide .txn-row:hover .txn-row__figures {
+  background: rgba(107, 79, 58, 0.05);
+}
+
+/* The note saying nothing is written here yet is itself writing, so
+   it keeps to a page: the recto, with the verso left blank. */
+.spread__wide .empty {
+  margin-left: 50%;
+  padding-left: var(--fold-clear);
+}
+
+/* ---- and where there is no fold ----
+   On one leaf the whole arrangement above is not merely unnecessary,
+   it is wrong: two columns with a 92px gutter between them do not fit
+   a phone, and rules split into halves leave a gap down a page that
+   has no middle. Everything set around the fold is put back. */
+@media (max-width: 860px) {
+  .spread__wide .txn-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 14px;
+  }
+  .spread__wide .txn-toolbar__group--end {
+    justify-content: flex-start;
+  }
+
+  .report-strip--wide {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .report-strip--wide .report-strip__group {
+    border-top: none;
+    border-bottom: none;
+  }
+
+  .spread__wide .ledger__head {
+    display: none;
+  }
+  .spread__wide .txn-row {
+    column-gap: 12px;
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--rule-hair);
+  }
+  .spread__wide .txn-row:hover {
+    background: rgba(107, 79, 58, 0.05);
+  }
+  .spread__wide .txn-row__particulars,
+  .spread__wide .txn-row__figures {
+    padding: 0;
+    border-bottom: none;
+  }
+  .spread__wide .txn-row:hover .txn-row__particulars,
+  .spread__wide .txn-row:hover .txn-row__figures {
+    background: none;
+  }
+
+  .spread__wide .empty {
+    margin-left: 0;
+    padding-left: 24px;
+  }
+}
 .ledger__col {
   font-size: 9px;
   font-weight: 600;
@@ -504,9 +596,14 @@
 .txn-row__crest[data-income='true'] {
   color: var(--forest);
 }
+/* `min-width: 0` on each: an ellipsis is only reachable once the item
+   is permitted to be narrower than the longest word in it. Without
+   it a long entry title is not shortened, it is silently sliced off
+   by the leaf's own clipping. */
 .txn-row__title {
   font-size: 14px;
   font-weight: 500;
+  min-width: 0;
   color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -515,6 +612,7 @@
 .txn-row__cat,
 .txn-row__method {
   font-size: 12.5px;
+  min-width: 0;
   color: var(--ink-faint);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -625,6 +723,29 @@
   display: flex;
   align-items: center;
   gap: 11px;
+  /* the name gives way before the figures do — a sum that has been
+     wrapped or clipped is worse than a shortened category */
+  min-width: 0;
+}
+.budget__ident > div {
+  min-width: 0;
+}
+.budget__name,
+.budget__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* below the width where a name and a sum sit on one line, they stack */
+@container leaf (max-width: 430px) {
+  .budget__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .budget__figures {
+    text-align: left;
+  }
 }
 .budget__crest {
   display: grid;
@@ -674,12 +795,15 @@
   );
   overflow: hidden;
 }
+/* Filled by scaling, not by growing: animating `width` relaid out the
+   whole budget list on every frame of the sweep. */
 .ruler__fill {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 0 0 0 0;
   background: var(--sepia);
   opacity: 0.82;
-  transition: width 0.7s var(--ease-page);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease-page);
 }
 .ruler__fill[data-state='warn'] { background: var(--amber); }
 .ruler__fill[data-state='over'] { background: var(--burgundy); }
@@ -714,9 +838,6 @@
 .chart-card__body {
   width: 100%;
   height: 260px;
-}
-.chart-card__body--tall {
-  height: 320px;
 }
 .recharts-cartesian-axis-tick-value {
   font-family: var(--font-mono);
@@ -755,9 +876,13 @@
 }
 
 /* Legend as a printed key */
+/* A grid item's automatic minimum is its content, so without this the
+   legend column refuses to shrink and pushes the whole donut block
+   past the edge of the leaf rather than setting its names shorter. */
 .legend {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .legend__item {
   display: flex;
@@ -777,42 +902,65 @@
   flex-shrink: 0;
   transform: translateY(1px);
 }
+/* likewise: the ellipsis cannot engage until the item is allowed to
+   be narrower than the word inside it */
 .legend__name {
   flex: 1;
+  min-width: 0;
   color: var(--ink-soft);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The figures do not give way — a squeezed sum is unreadable, and a
+   `width` alone does not stop a flex item shrinking past it. The name
+   beside them is what shortens. */
 .legend__val {
   font-family: var(--font-mono);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
+  flex-shrink: 0;
 }
 .legend__pct {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--ink-faint);
   width: 36px;
+  flex-shrink: 0;
   text-align: right;
 }
 
+/* The plate, then the key beside it. Both tracks are allowed to give
+   way, and below the width where a key can be read alongside a plate
+   the two stack instead — asked of the leaf, since that is what they
+   have to fit into. */
 .donut-wrap {
   display: grid;
-  grid-template-columns: 200px 1fr;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
   gap: 26px;
   align-items: center;
 }
-/* Sized for a single leaf, which is narrower than the old full-width
-   dashboard card ever was. */
+/* A smaller plate, where the page carries other figures beside it. */
 .donut-wrap--narrow {
-  grid-template-columns: 150px 1fr;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
   gap: 18px;
 }
-@media (max-width: 620px) {
-  .donut-wrap {
-    grid-template-columns: 1fr;
+/* One rule decides when the two stack, and it asks the leaf. There
+   were three before — the base, the modifier, and a 620px viewport
+   query — and they disagreed: the modifier came last, so on the
+   Reports leaf the plate stayed beside a key too narrow to hold it,
+   and the viewport query never applied because the window was wide
+   even when the leaf was not. */
+@container leaf (max-width: 430px) {
+  .donut-wrap,
+  .donut-wrap--narrow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    justify-items: center;
+  }
+  .donut-wrap .legend {
+    width: 100%;
   }
 }
 .donut-center {
@@ -875,7 +1023,9 @@
 }
 .rank__fill {
   height: 100%;
-  transition: width 0.7s var(--ease-page);
+  width: 100%;
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease-page);
 }
 
 /* ============================================================
@@ -909,11 +1059,14 @@
   box-shadow: var(--shadow-lift);
   transform: rotate(0deg) translateY(-3px);
 }
-/* the coloured tab */
+/* The coloured tab, sitting on the card's top edge rather than 1px
+   above it. Hung outside the border box it was clipped by the leaf's
+   own scrolling, and on a card filed askew it drifted off the border
+   it was meant to sit on. */
 .account::before {
   content: '';
   position: absolute;
-  top: -1px;
+  top: 0;
   left: 16px;
   width: 42px;
   height: 3px;
@@ -1005,10 +1158,11 @@
   cursor: not-allowed;
 }
 
-/* Drawer rows: a labelled action per line */
-.danger-zone {
-  border-color: var(--rule-strong);
-}
+/* Drawer rows: a labelled action per line.
+   (`.danger-zone` set only a `border-color`, on a card that has no
+   border at all — it had been doing nothing since cards stopped
+   being boxes. The class stays on the markup as a hook; the empty
+   declaration does not.) */
 .danger-row {
   display: flex;
   align-items: center;

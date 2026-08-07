@@ -195,7 +195,10 @@ export function Allocation() {
                     <div
                       className="ruler__fill"
                       data-state={state}
-                      style={{ width: `${clamp(r.pct, 0, 100)}%` }}
+                      /* scaled rather than widened: see .ruler__fill */
+                      style={{
+                        transform: `scaleX(${clamp(r.pct, 0, 100) / 100})`,
+                      }}
                     />
                   </div>
 

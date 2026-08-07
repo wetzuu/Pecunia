@@ -97,41 +97,49 @@ export function Ledger() {
   const spread = (
     <div className="page">
       <Card>
+        {/* Two halves either side of the gutter: what you look things
+            up with on the verso, what you do about them on the recto.
+            Nothing is set across the fold. */}
         <div className="txn-toolbar" style={{ marginBottom: showFilters ? 18 : 0 }}>
-          <div className="txn-toolbar__search">
-            <Icon name="search" size={15} className="icon" />
-            <input
-              className="input"
-              placeholder="Look up an entry by name or note…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search the ledger"
-            />
+          <div className="txn-toolbar__group">
+            <div className="txn-toolbar__search">
+              <Icon name="search" size={15} className="icon" />
+              <input
+                className="input"
+                placeholder="Look up an entry by name or note…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search the ledger"
+              />
+            </div>
           </div>
-          <Select
-            aria-label="Order of entries"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
-            className="select"
-            style={{ width: 'auto', minWidth: 150 }}
-          >
-            <option value="date-desc">Most recent first</option>
-            <option value="date-asc">Earliest first</option>
-            <option value="amount-desc">Largest sum</option>
-            <option value="amount-asc">Smallest sum</option>
-          </Select>
-          <Button
-            variant={showFilters || activeFilters ? 'default' : 'ghost'}
-            onClick={() => setShowFilters((v) => !v)}
-          >
-            <Icon name="filter" size={14} /> Refine
-            {activeFilters > 0 && (
-              <span className="pill pill--gold">{activeFilters}</span>
-            )}
-          </Button>
-          <Button variant="primary" onClick={() => openNew('expense')}>
-            <Icon name="plus" size={15} /> Record
-          </Button>
+
+          <div className="txn-toolbar__group txn-toolbar__group--end">
+            <Select
+              aria-label="Order of entries"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortKey)}
+              className="select"
+              style={{ width: 'auto', minWidth: 150 }}
+            >
+              <option value="date-desc">Most recent first</option>
+              <option value="date-asc">Earliest first</option>
+              <option value="amount-desc">Largest sum</option>
+              <option value="amount-asc">Smallest sum</option>
+            </Select>
+            <Button
+              variant={showFilters || activeFilters ? 'default' : 'ghost'}
+              onClick={() => setShowFilters((v) => !v)}
+            >
+              <Icon name="filter" size={14} /> Refine
+              {activeFilters > 0 && (
+                <span className="pill pill--gold">{activeFilters}</span>
+              )}
+            </Button>
+            <Button variant="primary" onClick={() => openNew('expense')}>
+              <Icon name="plus" size={15} /> Record
+            </Button>
+          </div>
         </div>
 
         {showFilters && (

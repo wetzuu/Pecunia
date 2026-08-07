@@ -69,15 +69,10 @@ export function Spread({ left, right, wide, note }: SpreadProps) {
       </section>
 
       {/* ---------- one ruling, carried across the fold ----------
-           The two sheets' inner edges are laid back over the middle
-           afterwards, so the ruling stops at the fold rather than
-           running over the stitching. */}
-      {wide && (
-        <>
-          <div className="spread__wide">{wide}</div>
-          <div className="spread__fold" aria-hidden="true" />
-        </>
-      )}
+           Everything inside is set in two halves with the gutter
+           between them (see .spread__wide in pages.css), so nothing
+           needs to be covered up afterwards. */}
+      {wide && <div className="spread__wide">{wide}</div>}
     </div>
   );
 }

@@ -179,7 +179,11 @@ export function Reports() {
                 <div className="rank__bar">
                   <div
                     className="rank__fill"
-                    style={{ width: `${c.share}%`, background: c.color }}
+                    /* scaled rather than widened: see .rank__fill */
+                    style={{
+                      transform: `scaleX(${c.share / 100})`,
+                      background: c.color,
+                    }}
                   />
                 </div>
               </div>

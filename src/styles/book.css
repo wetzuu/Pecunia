@@ -29,14 +29,20 @@
   --spread-max: 1.72;
 }
 
+/* The ribbons hang past the fore-edge, so the desk is padded
+   asymmetrically to keep the *composition* centred rather than just
+   the book. `--desk-shift` is how far that moves the volume's own
+   centre off the middle of the window; anything that must line up
+   with the book rather than the screen reads it. */
+:root {
+  --desk-shift: 64px;
+}
 .desk {
   width: 100%;
   height: 100%;
   display: grid;
   place-items: center;
   overflow: hidden;
-  /* the ribbons hang past the fore-edge; giving that overhang its
-     own room keeps the *composition* centred, not just the book */
   padding: 28px 168px 28px 40px;
   perspective: 3000px;
   perspective-origin: 50% 46%;
@@ -151,9 +157,13 @@
   visibility: hidden;
 }
 
-/* Shut, there is nothing to see — the board covers this exactly. */
+/* Shut, there is nothing to see — the board covers this exactly.
+   `visibility` and not opacity alone: an invisible page is still a
+   reachable one, and every control on it was landing in the tab
+   order behind a closed cover. */
 .journal[data-phase='closed'] .journal__block {
   opacity: 0;
+  visibility: hidden;
 }
 
 /* While the board is coming over, the leaves are already there as
@@ -217,6 +227,15 @@
 /* ------------------------------------------------------------
    The two leaves
    ------------------------------------------------------------ */
+/* An opening, and the order things are laid on it.
+   ------------------------------------------------------------------
+     1  the light on the paper
+     2  what is written on each leaf
+     3  a ruling carried across the fold (the ledger, only)
+     5  the folio
+   These were previously 1 / 2 / 2 / 3, with the ties broken by DOM
+   order alone — correct by accident, and one reordering away from
+   breaking. */
 .spread {
   position: absolute;
   inset: 0;
@@ -233,12 +252,6 @@
   background-color: var(--paper-page);
   background-image: var(--grain);
 }
-/* Neither leaf shades its own gutter. That was being drawn twice —
-   once by each leaf, once by the fold itself — which is why the two
-   halves never quite agreed across the spine, and why anything laid
-   over them (the ledger, a turning leaf) fell outside it entirely.
-   The fold owns the gutter now, and paints it over whatever is
-   lying in it. */
 .leaf--verso {
   left: 0;
   right: 50%;
@@ -250,32 +263,30 @@
   border-radius: 0 2px 2px 0;
 }
 
-/* ambient shading: brightest at the fore-edge, falling into the gutter */
-.leaf::before {
+/* The light on the opening, laid over both leaves at once.
+   ------------------------------------------------------------------
+   This used to be two mirrored gradients, one per leaf, and each of
+   them carried its own gutter falloff on top of the shading the fold
+   already draws. The gutter was therefore being painted twice, at two
+   quite different widths — a broad wash ~190px deep from each leaf,
+   and a narrow well from the spine. Anything laid over the leaves
+   (the ledger's ruling, and the paper strip that keeps it off the
+   stitching) sat above the leaves' half and below the spine's, which
+   punched a bright rectangle straight through the middle of the
+   shadow. One surface, lit once, is the fix: fore-edges only here,
+   and the fold owns the gutter alone. */
+.spread::before {
   content: '';
   position: absolute;
   inset: 0;
-  pointer-events: none;
   z-index: 1;
-}
-.leaf--verso::before {
+  pointer-events: none;
   background: linear-gradient(
     90deg,
     rgba(255, 252, 244, 0.55) 0%,
-    transparent 26%,
-    transparent 64%,
-    rgba(96, 68, 44, 0.1) 92%,
-    rgba(96, 68, 44, 0.18) 100%
-  );
-}
-.leaf--recto::before {
-  background: linear-gradient(
-    270deg,
-    rgba(255, 252, 244, 0.55) 0%,
-    transparent 26%,
-    transparent 64%,
-    rgba(96, 68, 44, 0.1) 92%,
-    rgba(96, 68, 44, 0.18) 100%
+    rgba(255, 252, 244, 0) 15%,
+    transparent 85%,
+    rgba(255, 252, 244, 0.55) 100%
   );
 }
 
@@ -333,8 +344,15 @@
 .leaf--verso .leaf__inner { padding-right: var(--fold-clear); }
 .leaf--recto .leaf__inner { padding-left: var(--fold-clear); }
 
+/* The writing area is what page layouts must answer to, not the
+   window: the same 1000px-wide window gives a very different leaf
+   depending on how tall it is, so a viewport breakpoint cannot say
+   whether two columns will fit here. Declared as a query container,
+   so the pages ask the leaf. */
 .leaf__body {
   flex: 1;
+  container-type: inline-size;
+  container-name: leaf;
   overflow-y: auto;
   overflow-x: hidden;
   /* reserve the scrollbar's space always, so content never shifts
@@ -389,7 +407,7 @@
 .folio {
   position: absolute;
   bottom: 14px;
-  z-index: 3;
+  z-index: 5;
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.14em;
@@ -409,31 +427,13 @@
     var(--leaf-pad-top) + var(--runhead-h) + 10px + 1px + 20px
   ); /* padding-top + head content + head's own padding/border/margin */
   bottom: 34px;
-  z-index: 2;
+  z-index: 3;
   overflow-y: auto;
   overflow-x: hidden;
   padding: 0 var(--leaf-pad-side);
   /* symmetric on both edges — a lopsided scrollbar must never pull
      the ledger's own centre off the spine's centre */
   scrollbar-gutter: stable both-edges;
-}
-
-/* Two sheets meet at the fold; nothing is written in the space
-   between them. A single ruling carried across the opening would
-   otherwise run straight over the stitching — so the inner edges of
-   the two leaves are laid back over it, and whatever crossed is
-   simply not on paper any more. */
-.spread__fold {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: var(--gutter);
-  transform: translateX(-50%);
-  z-index: 3;
-  pointer-events: none;
-  background-color: var(--paper-page);
-  background-image: var(--grain);
 }
 
 /* ------------------------------------------------------------
@@ -448,23 +448,31 @@
   top: var(--board);
   bottom: var(--board);
   left: 50%;
-  width: var(--gutter);
+  /* The light in the well, which is not the same measurement as the
+     well itself. `--gutter` is layout — how far the writing keeps
+     clear of the fold. The shadow a bound page casts reaches well
+     past that, so this is set independently and in proportion to the
+     volume. Conflating the two is what made the gutter shallow and
+     hard-edged. */
+  width: 26%;
   transform: translateX(-50%) translateZ(3px);
   z-index: 11;
   pointer-events: none;
-  /* the whole well, not just its darkest part: a long soft falloff
-     out to where the writing begins, and a narrow core at the
-     stitching itself */
+  /* A long faint falloff, then a narrow core at the stitching. The
+     part heavy enough to read as shadow stays inside `--fold-clear`,
+     so it never sits on top of anything written. */
   background: linear-gradient(
     90deg,
     rgba(96, 68, 44, 0) 0%,
-    rgba(96, 68, 44, 0.07) 18%,
-    rgba(74, 51, 32, 0.15) 33%,
-    rgba(50, 33, 20, 0.3) 44%,
-    rgba(30, 19, 11, 0.46) 50%,
-    rgba(50, 33, 20, 0.3) 56%,
-    rgba(74, 51, 32, 0.15) 67%,
-    rgba(96, 68, 44, 0.07) 82%,
+    rgba(96, 68, 44, 0.03) 20%,
+    rgba(84, 59, 37, 0.09) 40%,
+    rgba(58, 39, 24, 0.22) 45.5%,
+    rgba(40, 26, 16, 0.36) 48%,
+    rgba(28, 18, 10, 0.46) 50%,
+    rgba(40, 26, 16, 0.36) 52%,
+    rgba(58, 39, 24, 0.22) 54.5%,
+    rgba(84, 59, 37, 0.09) 60%,
+    rgba(96, 68, 44, 0.03) 80%,
     rgba(96, 68, 44, 0) 100%
   );
 }
@@ -1048,6 +1056,9 @@
    Narrow screens — the volume lies flat as a single leaf
    ============================================================ */
 @media (max-width: 1180px) {
+  :root {
+    --desk-shift: 56px; /* half of (138 − 26) */
+  }
   .desk {
     padding: 20px 138px 20px 26px;
   }
@@ -1064,6 +1075,9 @@
 }
 
 @media (max-width: 860px) {
+  :root {
+    --desk-shift: 0px; /* the leaf fills the window; nothing is offset */
+  }
   .desk {
     padding: 0;
     perspective: none;

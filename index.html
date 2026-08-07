@@ -11,8 +11,18 @@
     <title>Pecunia · A Personal Ledger</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!--
+      `display=optional`, not `swap`: the closed cover's title is set
+      in 42px Spectral, the largest thing painted before the reader
+      has touched anything. `swap` paints it in a fallback serif
+      first and reflows to Spectral the instant the font file lands —
+      which reads as a flicker on exactly the first thing seen.
+      `optional` gives the browser a very short window to have the
+      real font ready for that first paint; if it isn't, the fallback
+      is kept for the rest of the visit rather than swapped in later.
+    -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=optional"
       rel="stylesheet"
     />
   </head>
