@@ -26,12 +26,12 @@ stack and marked in pen.
 
 | No. | Section | Route | What is on it |
 | --- | --- | --- | --- |
-| 01 | Overview | `/` | Balance, net savings, the day's figures, recent entries, budget progress, the accountant's note, and what falls due |
-| 02 | Ledger | `/ledger` | The master worksheet — every record, ruled into columns, with search, refinement and running totals |
-| 03 | Budgets | `/allocation` | Planning sheets: a sum set aside per section, with a ruled meter showing how much is drawn |
-| 04 | Reports | `/reports` | Printed figures — trends by month, this month in detail, proportions and rankings |
-| 05 | Categories | `/accounts` | The index-card drawer: one labelled card per section |
-| 06 | Archives | `/archives` | Administration — particulars, coin, means of payment, and the filing cabinet |
+| 01 | Overview | `/` | Current balance, net savings, recent transactions, budget progress, insights, and what is due |
+| 02 | Transactions | `/ledger` | Every transaction, ruled into columns, with search, filters and running totals |
+| 03 | Budgets | `/allocation` | A monthly limit per category, each with a meter showing how much is used |
+| 04 | Reports | `/reports` | Monthly trends, this month in detail, spending by category and top categories |
+| 05 | Categories | `/accounts` | One card per category, with its icon and colour |
+| 06 | Settings | `/archives` | Profile, currency, payment methods, and export / import / reset |
 
 **A note on names.** The routes and page files predate the labels and do not
 match them: `TreasuryHall.tsx` is Overview, `Allocation.tsx` is Budgets,
@@ -72,11 +72,33 @@ fact.
 An editorial serif (Spectral) for titles, a quiet sans (Inter) for the
 interface, and a monospace (IBM Plex Mono) for every figure. Amounts are
 tabular and right-aligned so decimal points line up exactly down a page —
-verified: all 72 rows of a seeded worksheet share **one** right edge.
+verified: all 72 rows of a seeded table share **one** right edge.
 
 Hierarchy comes from weight, measure and air, not from size or brightness.
 The balance is the largest thing on the Overview; everything else is
 deliberately quieter than it.
+
+### One name per thing
+
+A concept is called the same thing everywhere it appears — in the tab, the
+page title, the column heading, the button, the toast and the dialog. The
+core noun is **transaction** (never entry, record or item); the group it
+belongs to is a **category** (never section); the monthly limit is a
+**budget** (never allotment). Dismissing any dialog is **Cancel**;
+destructive confirmations name the act (*Delete*, *Clear transactions*,
+*Reset everything*) rather than saying *Yes*.
+
+### Icons
+
+Two sets, one weight. [`Icon`](src/components/ui/Icon.tsx) is the interface
+set — thirteen glyphs, no more; [`CategoryIcon`](src/components/ui/CategoryIcon.tsx)
+is one drawing per kind of spending.
+
+Both derive `stroke-width` from the size they are rendered at, so every icon
+in the application draws at exactly **1.4 CSS pixels** whatever its size — a
+fixed stroke on a 24-unit grid gets optically thinner as the icon shrinks,
+which is what makes a mixed row look mismatched. Sizes come from a four-step
+scale (`ICON.xs/sm/md/lg`); nothing is set at an arbitrary number.
 
 ---
 
@@ -109,8 +131,8 @@ is a **container query container**, so the arrangements that need to collapse
 document how wide it actually is. There are no viewport breakpoints inside
 the pages; the only ones left are for the desk itself.
 
-The worksheet sheds columns in order of how little they carry: method first,
-then time and section, leaving particulars and amount.
+The transaction table sheds columns in order of how little they carry:
+payment method first, then time and category, leaving description and amount.
 
 ### Motion
 
@@ -151,10 +173,10 @@ src/
   components/
     desk/         Rail, Sheet — the workspace shell
     charts/       the six report charts, their tooltip and key
-    dashboard/    the ruled figure band, and the accountant's note
-    shortcuts/    standing slips and their manager
-    transactions/ the entry editor, the worksheet, one row
-    ui/           Button, Card, Field, Modal, Icon, CrestIcon, …
+    dashboard/    the ruled figure band, and the insights note
+    shortcuts/    quick-add shortcuts and their manager
+    transactions/ the transaction editor, the table, one row
+    ui/           Button, Card, Field, Modal, Icon, CategoryIcon, …
   data/           default categories, payment methods, settings; nav.ts
   hooks/          useInsights
   lib/            insights engine, currency/date formatting, utils
@@ -179,9 +201,9 @@ src/
 Everything lives in `localStorage` under `pecunia-store`. Nothing leaves the
 browser.
 
-**Archives → Export** writes the whole record to a JSON file
-(`pecunia-ledger-YYYY-MM-DD.json`); **Import** reads one back, replacing what
-is there. **Clear records** empties the ledger but keeps your index cards,
-budgets and particulars.
+**Settings → Export data** writes everything to a JSON file
+(`pecunia-ledger-YYYY-MM-DD.json`); **Import data** reads one back, replacing
+what is there. **Clear transactions** empties the ledger but keeps your
+categories, budgets and settings.
 
 Clearing site data for this origin erases everything. Take a copy first.

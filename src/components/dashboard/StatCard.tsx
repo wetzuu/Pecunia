@@ -1,4 +1,4 @@
-import { Icon } from '@/components/ui/Icon';
+import { Icon, ICON } from '@/components/ui/Icon';
 import { cx } from '@/lib/utils';
 
 interface StatCardProps {
@@ -52,7 +52,7 @@ export function StatCard({
         <span className="stat__foot">
           {trend && dir !== 'flat' && (
             <span className={cx('trend', trendClass)}>
-              <Icon name={dir === 'up' ? 'arrowUp' : 'arrowDown'} size={10} />
+              <Icon name={dir === 'up' ? 'arrowUp' : 'arrowDown'} size={ICON.xs} />
               {Math.abs(Math.round(trend.pct))}%
             </span>
           )}

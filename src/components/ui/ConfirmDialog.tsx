@@ -18,7 +18,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel = 'Confirm',
-  cancelLabel = 'Withdraw',
+  cancelLabel = 'Cancel',
   danger,
   onConfirm,
   onClose,

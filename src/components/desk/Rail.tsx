@@ -3,6 +3,10 @@ import { format } from 'date-fns';
 import { useStore } from '@/store/useStore';
 import { NAV_ROUTES } from '@/data/nav';
 
+/** The mark is drawn a little larger than an icon: it is the one
+ *  thing on the rail that is identity rather than interface. */
+const MARK_SIZE = 21;
+
 /**
  * The section index down the left.
  *
@@ -20,15 +24,22 @@ export function Rail() {
   return (
     <div className="rail">
       <div className="rail__plate">
+        {/* The mark, identical to the favicon in public/crest.svg — same
+            48-unit grid, same path, same open brush circle. The two are
+            the application's one piece of identity and must not drift;
+            if either is redrawn, redraw the other.
+
+            Stroke is derived the way the icon set derives it, so the
+            mark sits at the same 1.4px optical weight as everything
+            else on the rail. */}
         <span className="rail__mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <svg width={MARK_SIZE} height={MARK_SIZE} viewBox="0 0 48 48" fill="none">
             <path
-              d="M12 3 L18 12.5 L12 21 L6 12.5 Z"
+              d="M33 12 C39 16 41 24 38 31 C35 38 26 41 18 39 C10 37 5 29 6 21 C7 13 15 7 24 7 C27 7 30 8 33 10"
               stroke="currentColor"
-              strokeWidth="1.3"
-              strokeLinejoin="round"
+              strokeWidth={(1.4 * 48) / MARK_SIZE}
+              strokeLinecap="round"
             />
-            <path d="M12 9.6 V21" stroke="currentColor" strokeWidth="1.3" />
           </svg>
         </span>
         <span className="rail__name">Pecunia</span>

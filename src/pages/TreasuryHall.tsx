@@ -305,6 +305,18 @@ export function TreasuryHall() {
               </>
             }
           >
+            {/* ---- quick add ----
+                 Placed first in the main column: it is the fastest
+                 path to recording something, so it sits above even
+                 recent activity rather than being found further down
+                 the page. */}
+            <Section
+              title="Quick add"
+              note="Add common transactions in one click."
+            >
+              <QuickActions onManage={() => setManageOpen(true)} />
+            </Section>
+
             {/* ---- recent transactions ---- */}
             <Section
               title="Recent transactions"
@@ -346,14 +358,6 @@ export function TreasuryHall() {
                   art="chart"
                 />
               )}
-            </Section>
-
-            {/* ---- quick add ---- */}
-            <Section
-              title="Quick add"
-              note="Add common transactions in one click."
-            >
-              <QuickActions onManage={() => setManageOpen(true)} />
             </Section>
 
             {/* ---- statistics ---- */}

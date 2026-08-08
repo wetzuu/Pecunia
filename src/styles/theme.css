@@ -34,6 +34,12 @@
      the current tab — the one blue-black thing on the desk. */
   --pen: #35485e;
 
+  /* The brand mark, and nothing else. Colour is otherwise reserved
+     for meaning; identity is the one exception, and it appears
+     exactly once — on the mark at the head of the rail. Matches
+     public/crest.svg, the same drawing in the browser tab. */
+  --brand: #a6674a;
+
   /* --- Ruled lines ------------------------------------------ */
   --rule-hair: rgba(42, 39, 36, 0.06);   /* feint ruling between rows */
   --rule: rgba(42, 39, 36, 0.12);        /* standard rule */

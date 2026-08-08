@@ -41,16 +41,18 @@
   column-gap: 11px;
   padding: 0 26px 26px;
 }
+/* The plate the mark is pressed on: the same cream tile, rounded the
+   same way, as the favicon draws behind itself. */
 .rail__mark {
   grid-area: mark;
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  color: var(--pen);
+  color: var(--brand);
   border: 1px solid var(--rule-strong);
-  border-radius: var(--r-sm);
-  background: var(--paper);
+  border-radius: var(--r-md);
+  background: var(--paper-warm);
 }
 .rail__name {
   grid-area: name;

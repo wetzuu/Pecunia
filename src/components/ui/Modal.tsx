@@ -28,20 +28,33 @@ export function Modal({
 }: ModalProps) {
   const sheet = useRef<HTMLDivElement>(null);
 
+  /* Most callers pass `onClose={() => setX(false)}` — a new function
+     every render of the parent. If that identity were a dependency
+     below, typing a single character into any field would re-run the
+     whole effect: it would re-capture "the element focused before
+     this" (now the field mid-keystroke), then re-run the opening
+     ritual and yank focus to the first stop in the dialog. A ref
+     lets the handlers always call the latest `onClose` without the
+     effect needing to know it changed. */
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   /* A document laid over the desk takes the keyboard with it.
      ----------------------------------------------------------------
      Escape closed the dialog before, but Tab walked straight out of
      it and on through the page underneath — which is still there,
      still focusable, and by then behind a scrim. So: focus moves in
-     when it opens, is kept inside while it is open, and is handed
-     back to whatever was focused before when it closes. */
+     once when it opens, is kept inside while it is open, and is
+     handed back to whatever was focused before when it closes. Keyed
+     on `open` alone, so none of that repeats while the dialog just
+     sits there being typed into. */
   useEffect(() => {
     if (!open) return;
     const returnTo = document.activeElement as HTMLElement | null;
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== 'Tab' || !sheet.current) return;
@@ -71,7 +84,8 @@ export function Modal({
       cancelAnimationFrame(settle);
       returnTo?.focus?.();
     };
-  }, [open, onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   /* Rendered onto the body, so that nothing in the desk's own layout
      can become its containing block or clip it. */

@@ -252,7 +252,7 @@ export function Allocation() {
         footer={
           <>
             <Button variant="ghost" onClick={() => setEditorOpen(false)}>
-              Discard
+              Cancel
             </Button>
             <Button variant="primary" onClick={save} disabled={!draftLimit}>
               <Icon name="check" size={ICON.sm} /> Save

@@ -20,11 +20,13 @@ const STROKE_PX = 1.4;
 
 /** The only sizes an icon is set at. */
 export const ICON = {
-  /** Beside small text: row actions, chips, inline marks. */
+  /** Against 10–11px type: trend arrows and other inline marks. */
+  xs: 12,
+  /** Beside small text: row actions, chips, buttons. */
   sm: 14,
-  /** The default: buttons, form controls, section actions. */
+  /** The default: form controls, section actions. */
   md: 16,
-  /** Feature use: modal close, empty states, type toggles. */
+  /** Feature use: modal close, drag handles, type toggles. */
   lg: 18,
 } as const;
 
