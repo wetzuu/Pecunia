@@ -1,8 +1,10 @@
 import { format, parseISO } from 'date-fns';
 
+const PHP_SYMBOL = '₱';
+
 export function formatCurrency(
   amount: number,
-  symbol = '₱',
+  _symbol?: string,
   opts: { compact?: boolean; sign?: boolean } = {},
 ): string {
   const { compact, sign } = opts;
@@ -21,7 +23,7 @@ export function formatCurrency(
     }).format(abs);
   }
   const prefix = sign ? (amount < 0 ? '−' : '+') : amount < 0 ? '−' : '';
-  return `${prefix}${symbol}${body}`;
+  return `${prefix}${PHP_SYMBOL}${body}`;
 }
 
 export function formatCompact(n: number): string {

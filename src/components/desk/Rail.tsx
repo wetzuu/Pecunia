@@ -7,7 +7,6 @@ const MARK_SIZE = 21;
 
 export function Rail() {
   const name = useStore((s) => s.settings.stewardName);
-  const ledgerName = useStore((s) => s.settings.tagName);
   const today = new Date();
 
   return (
@@ -24,8 +23,7 @@ export function Rail() {
             />
           </svg>
         </span>
-        <span className="rail__name">Semita</span>
-        <span className="rail__volume">{ledgerName}</span>
+        <span className="rail__name">semita</span>
       </div>
 
       <nav className="rail__index" aria-label="Sections">

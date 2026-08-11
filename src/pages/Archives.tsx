@@ -6,16 +6,6 @@ import { TextInput } from '@/components/ui/Field';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useStore } from '@/store/useStore';
 import { useToast } from '@/store/useToast';
-
-const CURRENCIES = [
-  { symbol: '₱', code: 'PHP' },
-  { symbol: '$', code: 'USD' },
-  { symbol: '€', code: 'EUR' },
-  { symbol: '£', code: 'GBP' },
-  { symbol: '¥', code: 'JPY' },
-  { symbol: '₹', code: 'INR' },
-];
-
 export function Archives() {
   const settings = useStore((s) => s.settings);
   const methods = useStore((s) => s.paymentMethods);
@@ -81,7 +71,7 @@ export function Archives() {
   }
 
   return (
-    <Sheet note="Profile, currency, payment methods, and your data.">
+    <Sheet note="Profile, payment methods, and your data.">
       <Stack>
         <WithAside
           aside={
@@ -93,59 +83,6 @@ export function Archives() {
                     value={settings.stewardName}
                     onChange={(e) => updateSettings({ stewardName: e.target.value })}
                   />
-                  <TextInput
-                    label="Ledger name"
-                    value={settings.tagName}
-                    onChange={(e) => updateSettings({ tagName: e.target.value })}
-                  />
-                </div>
-              </Section>
-
-              <Section title="Currency" note="Used for every amount shown.">
-                <div style={{ display: 'grid', gap: 20 }}>
-                  <div className="chips">
-                    {CURRENCIES.map((c) => (
-                      <button
-                        key={c.code}
-                        className="tag-chip"
-                        data-active={settings.currencyCode === c.code}
-                        onClick={() =>
-                          updateSettings({
-                            currencySymbol: c.symbol,
-                            currencyCode: c.code,
-                          })
-                        }
-                      >
-                        <span style={{ fontSize: 14 }}>{c.symbol}</span> {c.code}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="form-grid">
-                    <TextInput
-                      label="Monthly income target"
-                      prefix={settings.currencySymbol}
-                      inputMode="decimal"
-                      value={String(settings.monthlyIncomeTarget)}
-                      onChange={(e) =>
-                        updateSettings({
-                          monthlyIncomeTarget:
-                            parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0,
-                        })
-                      }
-                    />
-                    <TextInput
-                      label="Savings rate target"
-                      prefix="%"
-                      inputMode="decimal"
-                      value={String(settings.savingsRateTarget)}
-                      onChange={(e) =>
-                        updateSettings({
-                          savingsRateTarget:
-                            parseFloat(e.target.value.replace(/[^0-9.]/g, '')) || 0,
-                        })
-                      }
-                    />
-                  </div>
                 </div>
               </Section>
             </>

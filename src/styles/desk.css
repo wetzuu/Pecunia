@@ -24,9 +24,7 @@
 .rail__plate {
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-areas:
-    'mark name'
-    'mark volume';
+  grid-template-areas: 'mark name';
   align-items: center;
   column-gap: 11px;
   padding: 0 26px 26px;
@@ -45,23 +43,14 @@
 }
 .rail__name {
   grid-area: name;
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-family: 'Cormorant Garamond', var(--font-display);
+  font-size: 25px;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   color: var(--ink);
   line-height: 1.1;
 }
-.rail__volume {
-  grid-area: volume;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-ghost);
-  line-height: 1.6;
-}
-
 .rail__index {
   display: flex;
   flex-direction: column;
@@ -403,9 +392,6 @@
     grid-template-rows: auto;
     padding: 0;
     flex-shrink: 0;
-  }
-  .rail__volume {
-    display: none;
   }
   .rail__index {
     flex-direction: row;

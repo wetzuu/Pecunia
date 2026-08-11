@@ -69,10 +69,7 @@ export interface Budget {
 export interface Settings {
   currencySymbol: string;
   currencyCode: string;
-  tagName: string;
   stewardName: string;
-  monthlyIncomeTarget: number;
-  savingsRateTarget: number; // percent 0-100
 }
 
 export interface ServaState {

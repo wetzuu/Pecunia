@@ -27,8 +27,5 @@ export const DEFAULT_SHORTCUTS: Shortcut[] = [];
 export const DEFAULT_SETTINGS: Settings = {
   currencySymbol: '₱',
   currencyCode: 'PHP',
-  tagName: 'My ledger',
   stewardName: 'You',
-  monthlyIncomeTarget: 45000,
-  savingsRateTarget: 20,
 };
