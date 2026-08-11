@@ -1,7 +1,5 @@
 import type { Category, PaymentMethod, Settings, Shortcut } from '@/types';
 
-/* The categories a new ledger starts with, each with the icon for the
-   thing it covers and one printed ink for charts. */
 export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'food', name: 'Food', icon: 'food', color: '#6b4f3a', system: true },
   { id: 'transport', name: 'Transport', icon: 'transport', color: '#33465b', system: true },

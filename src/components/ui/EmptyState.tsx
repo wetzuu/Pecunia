@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-/** What the empty area is for, which decides the drawing. */
 type EmptyArt = 'transactions' | 'chart' | 'budget';
 
 interface EmptyStateProps {
@@ -10,11 +9,6 @@ interface EmptyStateProps {
   art?: EmptyArt;
 }
 
-/**
- * Drawn on the same 24 grid as the icon set and at the same optical
- * weight, so an empty area reads as part of the interface rather than
- * as an illustration dropped into it.
- */
 const ART: Record<EmptyArt, JSX.Element> = {
   transactions: (
     <>

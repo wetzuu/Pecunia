@@ -1,16 +1,10 @@
-/**
- * The sections of the application.
- *
- * `label` is the single name for a section — used on the tab, as the
- * page title, and anywhere the section is referred to. Nothing calls
- * a section by any other name.
- */
+
 export interface NavRoute {
   path: string;
   label: string;
-  /** A short description of the section, set beneath its tab. */
+
   plain: string;
-  /** Printed on the tab and at the head of the page. */
+
   index: string;
 }
 

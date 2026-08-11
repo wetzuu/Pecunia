@@ -1,63 +1,44 @@
-/* ============================================================
-   Pecunia · The Accountant's Desk
-   ------------------------------------------------------------
-   Design tokens.
 
-   The reference is not a book and not a bank. It is a desk that
-   somebody keeps well: warm paper stocks, one good pen, printed
-   labels, ruled worksheets, and a great deal of air around
-   everything. Nothing is textured for its own sake. Colour is
-   information — forest for money received, burgundy for money
-   spent, amber for caution, navy for reference. Everything else
-   is paper and ink.
-   ============================================================ */
 
 :root {
-  /* --- Paper stocks -----------------------------------------
-     Ordered by how far from the reader each surface sits: the
-     desk beneath, the document on top of it, and the lighter or
-     warmer stocks used for slips, cards and wells. */
-  --desk: #e7e3d9;          /* the desktop itself — soft warm stone */
-  --desk-deep: #ded9cd;     /* under the edge of a document */
-  --paper: #fdfcfa;         /* the primary document */
-  --paper-warm: #f8f4ec;    /* index cards, receipts, tipped-in slips */
-  --paper-cream: #f2ece0;   /* the older stock: notes, aside panels */
-  --paper-sunk: #eae4d8;    /* wells, meter tracks, ruled stripes */
 
-  /* --- Ink (pressure: full → dry) --------------------------- */
-  --ink: #2a2724;           /* full-pressure charcoal: headings, figures */
-  --ink-soft: #4d4741;      /* body text */
-  --ink-faint: #6f665c;     /* labels and meta — holds AA at small sizes */
-  --ink-ghost: #9a9184;     /* placeholders, leader dots, disabled */
+  --desk: #e7e3d9;
+  --desk-deep: #ded9cd;
+  --paper: #fdfcfa;
+  --paper-warm: #f8f4ec;
+  --paper-cream: #f2ece0;
+  --paper-sunk: #eae4d8;
 
-  /* The good pen. Used for the live edge of a field, the mark on
-     the current tab — the one blue-black thing on the desk. */
+
+  --ink: #2a2724;
+  --ink-soft: #4d4741;
+  --ink-faint: #6f665c;
+  --ink-ghost: #9a9184;
+
+
   --pen: #35485e;
 
-  /* The brand mark, and nothing else. Colour is otherwise reserved
-     for meaning; identity is the one exception, and it appears
-     exactly once — on the mark at the head of the rail. Matches
-     public/crest.svg, the same drawing in the browser tab. */
+
   --brand: #a6674a;
 
-  /* --- Ruled lines ------------------------------------------ */
-  --rule-hair: rgba(42, 39, 36, 0.06);   /* feint ruling between rows */
-  --rule: rgba(42, 39, 36, 0.12);        /* standard rule */
-  --rule-strong: rgba(42, 39, 36, 0.2);  /* column rules, field baselines */
-  --rule-ink: rgba(42, 39, 36, 0.42);    /* a ruled line drawn in ink */
 
-  /* --- Meaning (never decorative) --------------------------- */
-  --forest: #2f5241;        /* received */
+  --rule-hair: rgba(42, 39, 36, 0.06);
+  --rule: rgba(42, 39, 36, 0.12);
+  --rule-strong: rgba(42, 39, 36, 0.2);
+  --rule-ink: rgba(42, 39, 36, 0.42);
+
+
+  --forest: #2f5241;
   --forest-deep: #24402f;
-  --burgundy: #7d3b3b;      /* spent */
+  --burgundy: #7d3b3b;
   --burgundy-deep: #5f2c2c;
-  --amber: #96682c;         /* nearing a limit */
+  --amber: #96682c;
   --amber-deep: #7a5322;
-  --navy: #33465b;          /* neutral reference */
-  --sepia: #6b4f3a;         /* brown ink: marks, stamps */
+  --navy: #33465b;
+  --sepia: #6b4f3a;
   --sepia-soft: #8a6a50;
 
-  /* --- Printed report inks ---------------------------------- */
+
   --c-1: #6b4f3a;
   --c-2: #2f5241;
   --c-3: #7d3b3b;
@@ -67,23 +48,20 @@
   --c-7: #7a6a86;
   --c-8: #46685f;
 
-  /* --- Typography -------------------------------------------
-     An editorial serif carries the titles, a quiet sans carries
-     the interface, and every figure is monospaced so that columns
-     of money line up exactly. */
+
   --font-display: 'Spectral', 'EB Garamond', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
 
-  /* --- Radii: paper is cut, not moulded --------------------- */
+
   --r-xs: 2px;
   --r-sm: 3px;
   --r-md: 5px;
   --r-lg: 8px;
 
-  /* --- Spacing ---------------------------------------------- */
+
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
@@ -93,29 +71,25 @@
   --s-7: 40px;
   --s-8: 56px;
 
-  /* --- Depth ------------------------------------------------
-     Paper resting on paper. Never more than a hint: the top sheet
-     of a stack casts almost nothing. */
+
   --lift-1: 0 1px 2px rgba(42, 39, 36, 0.05);
   --lift-2: 0 1px 2px rgba(42, 39, 36, 0.05),
     0 6px 16px -12px rgba(42, 39, 36, 0.24);
   --lift-3: 0 1px 3px rgba(42, 39, 36, 0.06),
     0 20px 44px -26px rgba(42, 39, 36, 0.34);
 
-  /* --- Motion: things being set down, never thrown ---------- */
+
   --ease-doc: cubic-bezier(0.22, 0.61, 0.24, 1);
   --ease-ink: cubic-bezier(0.4, 0, 0.2, 1);
   --t-fast: 130ms;
   --t-mid: 220ms;
   --t-slow: 380ms;
 
-  /* --- Layout ----------------------------------------------- */
-  --rail-w: 246px;          /* the index down the left of the desk */
-  --sheet-max: 1140px;      /* a document does not grow without limit */
-  --sheet-pad: 46px;        /* its margins */
 
-  /* --- Paper grain ------------------------------------------
-     One fibre texture, at the very edge of visibility. It exists
-     so that large areas of flat colour do not read as screen. */
+  --rail-w: 246px;
+  --sheet-max: 1140px;
+  --sheet-pad: 46px;
+
+
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
 }

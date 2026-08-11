@@ -5,7 +5,6 @@ interface Props extends TooltipProps<number, string> {
   symbol: string;
 }
 
-/** A slip of note paper held against the figure being read. */
 export function ChartTooltip({ active, payload, label, symbol }: Props) {
   if (!active || !payload || payload.length === 0) return null;
   return (

@@ -11,16 +11,11 @@ import { useToast } from '@/store/useToast';
 import { formatCurrency } from '@/lib/format';
 import type { Category, CategoryIconId } from '@/types';
 
-/* The colours a category tab can be marked with. */
 const PALETTE = [
   '#6b4f3a', '#7d3b3b', '#2f5241', '#33465b', '#96682c',
   '#7a6a86', '#8a5a3c', '#5c5548', '#46685f', '#4a6b4a', '#7d7566',
 ];
 
-/**
- * The category list: one card per category, each with its colour
- * tab, its icon, and what has been recorded against it.
- */
 export function Accounts() {
   const categories = useStore((s) => s.categories);
   const transactions = useStore((s) => s.transactions);
@@ -159,7 +154,7 @@ export function Accounts() {
         </Stack>
       </Sheet>
 
-      {/* Editor */}
+      {}
       <Modal
         open={editorOpen}
         onClose={() => setEditorOpen(false)}
@@ -231,7 +226,7 @@ export function Accounts() {
         </div>
       </Modal>
 
-      {/* Delete + reassign */}
+      {}
       <Modal
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}

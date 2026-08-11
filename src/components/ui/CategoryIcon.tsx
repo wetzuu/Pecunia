@@ -1,25 +1,15 @@
 import type { CategoryIconId } from '@/types';
 
 interface CategoryIconProps {
-  /** Accepts stored values that predate the current set — see LEGACY. */
+
   icon: string;
   size?: number;
   className?: string;
   title?: string;
 }
 
-/** The rendered stroke, in CSS pixels. Matches Icon.tsx exactly. */
 const STROKE_PX = 1.4;
 
-/**
- * Category icons.
- *
- * These used to be heraldic crests — a goblet, a lute, an anvil, a
- * crown — carried over from an earlier design. They described nothing
- * a person spends money on, so a reader had to learn them. Each one is
- * now the plain object the category is about, drawn at the same weight
- * as the rest of the interface.
- */
 const PATHS: Record<CategoryIconId, JSX.Element> = {
   food: (
     <>
@@ -127,12 +117,6 @@ const PATHS: Record<CategoryIconId, JSX.Element> = {
   ),
 };
 
-/**
- * Categories saved before this set existed still hold the old crest
- * names. They are mapped to the nearest current icon rather than
- * migrated, so no stored data has to be rewritten and an export taken
- * under the old build still imports cleanly.
- */
 const LEGACY: Record<string, CategoryIconId> = {
   goblet: 'food',
   wheel: 'transport',
@@ -184,7 +168,6 @@ export function CategoryIcon({
   );
 }
 
-/** Offered in the picker, in the order a person would look for them. */
 export const CATEGORY_ICONS: CategoryIconId[] = [
   'food',
   'transport',

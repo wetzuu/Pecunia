@@ -1,32 +1,15 @@
-/**
- * Interface icons.
- *
- * Two rules hold the set together.
- *
- * **One optical weight.** A fixed `stroke-width` on a 24-unit grid gets
- * thinner as the icon gets smaller — at 20px a 1.6 stroke renders at
- * 1.33px, at 12px at 0.8px, so a row of icons at mixed sizes reads as a
- * row of mismatched weights. The stroke is derived from the size
- * instead, so every icon in the application draws at the same 1.4px
- * regardless of how large it is set.
- *
- * **One size scale.** Three sizes, named for where they are used. The
- * geometry is drawn to suit them: nothing here has detail finer than a
- * 14px icon can carry.
- */
 
-/** The rendered stroke, in CSS pixels, that every icon draws at. */
+
 const STROKE_PX = 1.4;
 
-/** The only sizes an icon is set at. */
 export const ICON = {
-  /** Against 10–11px type: trend arrows and other inline marks. */
+
   xs: 12,
-  /** Beside small text: row actions, chips, buttons. */
+
   sm: 14,
-  /** The default: form controls, section actions. */
+
   md: 16,
-  /** Feature use: modal close, drag handles, type toggles. */
+
   lg: 18,
 } as const;
 
@@ -51,9 +34,6 @@ interface IconProps {
   className?: string;
 }
 
-/* Drawn on a 24 grid with round caps and joins, and with corners
-   rounded rather than mitred — the set should read as calm and even,
-   never as a row of small sharp objects. */
 const PATHS: Record<IconName, JSX.Element> = {
   plus: <path d="M12 5.75v12.5M5.75 12h12.5" />,
 
@@ -80,8 +60,7 @@ const PATHS: Record<IconName, JSX.Element> = {
     </>
   ),
 
-  /* Sliders, not a funnel: a funnel is a sharp wedge and reads as a
-     heavy filled shape at small sizes. */
+
   filter: (
     <>
       <path d="M4.5 8h9M17.5 8h2" />
@@ -140,7 +119,7 @@ export function Icon({ name, size = ICON.md, className }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      /* constant rendered weight — see the note above */
+
       strokeWidth={(STROKE_PX * 24) / size}
       strokeLinecap="round"
       strokeLinejoin="round"

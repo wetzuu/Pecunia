@@ -3,9 +3,9 @@ import type { Transaction } from '@/types';
 
 interface EditorState {
   open: boolean;
-  /** When set, the editor is in edit mode for this transaction. */
+
   editing: Transaction | null;
-  /** Default type when opening a fresh entry. */
+
   defaultType: 'expense' | 'income';
   openNew: (type?: 'expense' | 'income') => void;
   openEdit: (t: Transaction) => void;

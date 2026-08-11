@@ -13,14 +13,6 @@ interface TransactionRowProps {
   compact?: boolean;
 }
 
-/**
- * One row of the transaction table.
- *
- * Ruled into the same six columns as the headings above it: time,
- * description, category, payment, amount, and the space where the
- * row's actions appear on hover. The amount is monospaced and right
- * aligned, so decimal points line up down the whole table.
- */
 export function TransactionRow({
   txn,
   category,

@@ -1,12 +1,6 @@
 import type { Narrative } from '@/lib/insights';
 import { cx } from '@/lib/utils';
 
-/**
- * Numbered observations about the current figures, written as an
- * accountant would note them in a margin: a plain statement of what
- * the numbers do and what follows from it. Not a chat bubble, and
- * not an alert.
- */
 export function InsightList({ narratives }: { narratives: Narrative[] }) {
   if (narratives.length === 0) return null;
 

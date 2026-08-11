@@ -15,11 +15,6 @@ import { useInsights } from '@/hooks/useInsights';
 import { buildWeekdayComparison } from '@/lib/insights';
 import { formatCurrency } from '@/lib/format';
 
-/**
- * A printed report: a summary band across the head, yearly trends in
- * the main column, and this month in detail beside them. Thin lines,
- * one ink per series, and no colour that is not carrying meaning.
- */
 export function Reports() {
   const transactions = useStore((s) => s.transactions);
   const symbol = useStore((s) => s.settings.currencySymbol);

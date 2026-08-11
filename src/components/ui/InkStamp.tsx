@@ -12,11 +12,6 @@ const TONES: Record<string, string> = {
   ink: '#23201c',
 };
 
-/**
- * A rubber stamp pressed onto the page to confirm an entry. It lands
- * slightly off-square and a touch heavy, then settles — the way a real
- * stamp does when you lift your hand off it.
- */
 export function InkStamp({ size = 132, tone = 'clay', label = 'Recorded' }: InkStampProps) {
   const colour = TONES[tone];
 

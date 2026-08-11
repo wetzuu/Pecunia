@@ -1,14 +1,5 @@
-/* ============================================================
-   The documents — what is written on each sheet
-   ============================================================ */
 
-/* ============================================================
-   THE HEADLINE FIGURE
-   ------------------------------------------------------------
-   Today's balance, and the two figures that qualify it. Set as
-   the head of a worksheet: one large number, its label above it
-   in small caps, and supporting figures ruled off to the side.
-   ============================================================ */
+
 .headline {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -47,7 +38,7 @@
   font-size: 13.5px;
   color: var(--ink-faint);
 }
-/* the two qualifying figures, ruled off at the right */
+
 .headline__pair {
   display: flex;
   gap: var(--s-6);
@@ -92,9 +83,6 @@
   .headline__figure { font-size: 38px; }
 }
 
-/* ============================================================
-   FIGURE ROW — a band of statistics, ruled into columns
-   ============================================================ */
 .figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -151,13 +139,6 @@
 .trend--down { color: var(--forest); }
 .trend--flat { color: var(--ink-ghost); }
 
-/* ============================================================
-   THE ACCOUNTANT'S NOTE
-   ------------------------------------------------------------
-   The observations, written as a hand would write them in the
-   margin of the day's work — not as a chat bubble, not as an
-   alert. A ruled slip, a rule down the left, and a signature.
-   ============================================================ */
 .memo {
   padding: var(--s-5) var(--s-5) var(--s-4) var(--s-6);
   background: var(--paper-cream);
@@ -194,7 +175,7 @@
   line-height: 1.68;
   color: var(--ink-soft);
 }
-/* the reference mark against each observation */
+
 .memo__mark {
   position: absolute;
   left: 0;
@@ -207,7 +188,7 @@
 .memo__item--gold .memo__mark { color: var(--sepia); }
 .memo__item--emerald .memo__mark { color: var(--forest); }
 .memo__item--crimson .memo__mark { color: var(--burgundy); }
-/* initialled at the foot, as a reviewed page is */
+
 .memo__sign {
   margin-top: var(--s-4);
   padding-top: 10px;
@@ -220,9 +201,6 @@
   text-align: right;
 }
 
-/* ============================================================
-   STANDING ENTRIES — the shortcut slips
-   ============================================================ */
 .slips {
   display: flex;
   flex-wrap: wrap;
@@ -281,7 +259,6 @@
   box-shadow: none;
 }
 
-/* Managing the slips, one per line */
 .slip-row {
   display: flex;
   align-items: center;
@@ -312,14 +289,6 @@
   color: var(--ink-faint);
 }
 
-/* ============================================================
-   THE WORKSHEET — the ledger's own table
-   ------------------------------------------------------------
-   Ruled the way an accounting worksheet is: hairlines between
-   rows, a heavier rule under the column headings, particulars
-   at the left and figures at the right, and every number in a
-   monospaced column so the decimal points line up down the page.
-   ============================================================ */
 .worksheet {
   --w-time: 62px;
   --w-cat: 132px;
@@ -352,7 +321,6 @@
   text-align: right;
 }
 
-/* A day's entries, headed by the date and totalled at the right. */
 .txn-day {
   display: flex;
   align-items: baseline;
@@ -373,7 +341,6 @@
   color: var(--ink-faint);
 }
 
-/* One line of the worksheet. */
 .txn-row {
   padding: 10px var(--s-3);
   border-bottom: 1px solid var(--rule-hair);
@@ -427,7 +394,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The figure column: right-aligned, tabular, and never squeezed. */
+
 .txn-row__amount {
   font-family: var(--font-mono);
   font-size: 13.5px;
@@ -457,8 +424,6 @@
   flex-shrink: 0;
 }
 
-/* Compact: the recent-entries list beside the day's work, where
-   there is no room for columns. */
 .txn-row--compact {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
@@ -471,8 +436,6 @@
   display: none;
 }
 
-/* Narrower sheets drop the columns that are least load-bearing,
-   in order of how little they carry. */
 @container sheet (max-width: 900px) {
   .worksheet {
     --w-method: 0px;
@@ -502,9 +465,6 @@
   }
 }
 
-/* ============================================================
-   THE SUMMARY BAND — totals, printed in columns
-   ============================================================ */
 .totals {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -536,7 +496,6 @@
   color: var(--ink);
 }
 
-/* ---- the ledger's own filter bar ---- */
 .finder {
   display: flex;
   flex-wrap: wrap;
@@ -565,13 +524,6 @@
   border-top: 1px dashed var(--rule);
 }
 
-/* ============================================================
-   PLANNING SHEETS — the budgets
-   ------------------------------------------------------------
-   Set as an allocation worksheet: the section, the sum allotted
-   against it, and a thin ruled meter showing how much of it has
-   been drawn. Nothing celebrates; it only reports.
-   ============================================================ */
 .plan-list {
   display: flex;
   flex-direction: column;
@@ -655,8 +607,6 @@
   opacity: 1;
 }
 
-/* An allocation meter: a thin rule, ticked in tenths, filled to
-   the figure drawn. Not a progress bar — a measurement. */
 .meter {
   position: relative;
   height: 6px;
@@ -674,7 +624,7 @@
 }
 .meter__fill[data-state='warn'] { background: var(--amber); }
 .meter__fill[data-state='over'] { background: var(--burgundy); }
-/* the tick marks, over the fill */
+
 .meter__ticks {
   position: absolute;
   inset: 0;
@@ -709,9 +659,6 @@
 .plan__state[data-state='over'] { color: var(--burgundy); }
 .plan__state[data-state='warn'] { color: var(--amber); }
 
-/* ============================================================
-   REPORTS — printed figures
-   ============================================================ */
 .chart-body {
   width: 100%;
   height: 250px;
@@ -760,7 +707,6 @@
   color: var(--ink);
 }
 
-/* the plate, and the key beside it */
 .plate {
   display: grid;
   grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
@@ -798,7 +744,6 @@
   color: var(--ink);
 }
 
-/* the key to the plate, ruled as an index */
 .key {
   display: flex;
   flex-direction: column;
@@ -844,7 +789,6 @@
   text-align: right;
 }
 
-/* the ranked sections, as a printed league table */
 .rank-list {
   display: flex;
   flex-direction: column;
@@ -886,13 +830,6 @@
   transition: transform 0.8s var(--ease-doc);
 }
 
-/* ============================================================
-   INDEX CARDS — the categories
-   ------------------------------------------------------------
-   Filed as labelled cards in a drawer: a coloured tab along the
-   top edge, the mark at the left, and what has been filed under
-   it at the foot.
-   ============================================================ */
 .card-drawer {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
@@ -917,7 +854,7 @@
   box-shadow: var(--lift-2);
   transform: translateY(-2px);
 }
-/* the coloured tab along the top edge, inside the border box */
+
 .index-card::before {
   content: '';
   position: absolute;
@@ -979,9 +916,6 @@
   opacity: 1;
 }
 
-/* ============================================================
-   ADMINISTRATION — the archives
-   ============================================================ */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -1013,8 +947,6 @@
 .chip button:hover:not(:disabled) { color: var(--burgundy); }
 .chip button:disabled { opacity: 0.3; cursor: not-allowed; }
 
-/* A row of administrative paperwork: what it is, and the one
-   action it offers, ruled off from the next. */
 .admin-row {
   display: flex;
   align-items: center;
@@ -1039,7 +971,6 @@
   max-width: 56ch;
 }
 
-/* the line at the foot of the last sheet */
 .colophon {
   margin-top: var(--s-6);
   font-family: var(--font-display);
@@ -1049,9 +980,6 @@
   text-align: center;
 }
 
-/* ============================================================
-   UPCOMING — the bills expected, as a small standing list
-   ============================================================ */
 .due-list {
   display: flex;
   flex-direction: column;
@@ -1066,7 +994,7 @@
 }
 .due:last-child { border-bottom: none; }
 .due:first-child { padding-top: 0; }
-/* a torn-off calendar corner */
+
 .due__when {
   display: grid;
   place-items: center;
@@ -1114,9 +1042,6 @@
   white-space: nowrap;
 }
 
-/* ============================================================
-   AT A GLANCE — leader-dotted index of figures
-   ============================================================ */
 .index-lines {
   display: flex;
   flex-direction: column;

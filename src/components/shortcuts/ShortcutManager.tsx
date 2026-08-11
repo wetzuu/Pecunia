@@ -80,7 +80,7 @@ export function ShortcutManager({ open, onClose }: ShortcutManagerProps) {
       subtitle="Transactions you record often, saved for one-click entry."
       wide
     >
-      {/* Existing shortcuts, reorderable */}
+      {}
       <div style={{ marginBottom: 22 }}>
         {shortcuts.length === 0 && (
           <p className="muted" style={{ fontSize: 13.5, marginBottom: 8 }}>
@@ -156,7 +156,7 @@ export function ShortcutManager({ open, onClose }: ShortcutManagerProps) {
 
       <hr className="rule" style={{ margin: '4px 0 20px' }} />
 
-      {/* Draft editor */}
+      {}
       <h3 style={{ fontSize: 16, marginBottom: 14 }}>
         {editingId ? 'Edit shortcut' : 'New shortcut'}
       </h3>

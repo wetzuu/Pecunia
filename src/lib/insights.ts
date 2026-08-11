@@ -50,7 +50,6 @@ function within(t: Transaction, start: Date, end: Date) {
   return isWithinInterval(parseISO(t.date), { start, end });
 }
 
-/** The full computed report for a set of transactions, relative to `now`. */
 export function buildInsights(
   transactions: Transaction[],
   categories: Category[],
@@ -87,7 +86,6 @@ export function buildInsights(
     (t) => t.amount,
   );
 
-  // Lifetime balance (all income - all expense)
   const totalIncome = sumBy(incomes, (t) => t.amount);
   const totalExpense = sumBy(expenses, (t) => t.amount);
   const balance = totalIncome - totalExpense;
@@ -95,7 +93,6 @@ export function buildInsights(
   const netMonth = monthIncome - spentMonth;
   const savingsRate = monthIncome > 0 ? (netMonth / monthIncome) * 100 : 0;
 
-  // Previous month for comparisons
   const prevMonthStart = startOfMonth(subMonths(now, 1));
   const prevMonthEnd = endOfMonth(subMonths(now, 1));
   const prevMonthExpenses = expenses.filter((t) =>
@@ -107,15 +104,12 @@ export function buildInsights(
       ? ((spentMonth - spentPrevMonth) / spentPrevMonth) * 100
       : 0;
 
-  // Category breakdown (current month)
   const categoryTotals = buildCategoryTotals(monthExpenses, catMap);
 
-  // Largest / smallest single expense (current month)
   const sortedByAmount = [...monthExpenses].sort((a, b) => b.amount - a.amount);
   const largestExpense = sortedByAmount[0] ?? null;
   const smallestExpense = sortedByAmount[sortedByAmount.length - 1] ?? null;
 
-  // Daily totals across current month
   const monthDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
   const dailyTotals: DayTotal[] = monthDays.map((d) => {
     const key = format(d, 'yyyy-MM-dd');
@@ -132,7 +126,6 @@ export function buildInsights(
   );
   const avgDaily = spentMonth / daysElapsed;
 
-  // Most expensive day this month
   const activeDailies = dailyTotals.filter((d) => d.total > 0);
   const mostExpensiveDay =
     activeDailies.length > 0
@@ -142,7 +135,6 @@ export function buildInsights(
   const avgTransaction =
     monthExpenses.length > 0 ? spentMonth / monthExpenses.length : 0;
 
-  // 12-month trend (income vs expense)
   const monthlyTrend = buildMonthlyTrend(transactions, now, 12);
 
   const highestSpendingMonth =
@@ -150,7 +142,6 @@ export function buildInsights(
       ? monthlyTrend.reduce((a, b) => (b.expense > a.expense ? b : a))
       : null;
 
-  // Most purchased category (by count, current month)
   const mostPurchased =
     categoryTotals.length > 0
       ? [...categoryTotals].sort((a, b) => b.count - a.count)[0]
@@ -254,7 +245,6 @@ export function buildMonthlyTrend(
   return result;
 }
 
-/** Weekly comparison: spend per weekday for current vs previous week. */
 export function buildWeekdayComparison(
   transactions: Transaction[],
   now: Date,
@@ -330,7 +320,6 @@ function buildNarratives(input: NarrativeInput): Narrative[] {
     });
   }
 
-  // Category trend vs previous month
   if (prevMonthExpenses.length > 0 && categoryTotals.length > 0) {
     const prevByCat = new Map<string, number>();
     for (const t of prevMonthExpenses) {

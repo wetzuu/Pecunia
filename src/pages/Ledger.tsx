@@ -13,10 +13,6 @@ import type { TransactionType } from '@/types';
 
 type SortKey = 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc';
 
-/**
- * The full transaction list, ruled into columns, with search and
- * filters above it and totals for the current view between the two.
- */
 export function Ledger() {
   const transactions = useStore((s) => s.transactions);
   const categories = useStore((s) => s.categories);
@@ -105,7 +101,7 @@ export function Ledger() {
       }
     >
       <Stack>
-        {/* ---- finding a record ---- */}
+        {}
         <div>
           <div className="finder">
             <div className="finder__search">
@@ -196,7 +192,7 @@ export function Ledger() {
           )}
         </div>
 
-        {/* ---- what is currently in view, totalled ---- */}
+        {}
         <div className="totals">
           <div className="totals__cell">
             <div className="totals__label">Transactions</div>
@@ -222,7 +218,7 @@ export function Ledger() {
           </div>
         </div>
 
-        {/* ---- the worksheet itself ---- */}
+        {}
         <Section
           title="All transactions"
           note={

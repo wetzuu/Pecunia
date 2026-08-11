@@ -1,18 +1,9 @@
-/* ============================================================
-   Domain model for Pecunia
-   ============================================================ */
+
 
 export type TransactionType = 'expense' | 'income';
 
 export type RecurringInterval = 'weekly' | 'monthly' | 'yearly';
 
-/**
- * A category icon; maps to an SVG in CategoryIcon.
- *
- * Values saved under the previous set (goblet, lute, anvil, …) are
- * still accepted and drawn — CategoryIcon maps them to the nearest
- * current icon, so stored data and older exports keep working.
- */
 export type CategoryIconId =
   | 'food'
   | 'transport'
@@ -34,9 +25,9 @@ export interface Category {
   id: string;
   name: string;
   icon: CategoryIconId;
-  /** Hex color used sparingly for chart tinting / accents. */
+
   color: string;
-  /** Built-in defaults cannot be fully removed, only edited. */
+
   system?: boolean;
 }
 
@@ -48,9 +39,9 @@ export interface Transaction {
   title: string;
   amount: number; // always positive; `type` carries the sign
   categoryId: string;
-  /** ISO date (yyyy-MM-dd). */
+
   date: string;
-  /** 24h time (HH:mm). */
+
   time: string;
   notes?: string;
   paymentMethod: PaymentMethod;
@@ -71,7 +62,7 @@ export interface Shortcut {
 export interface Budget {
   id: string;
   categoryId: string;
-  /** Monthly allocation cap. */
+
   limit: number;
 }
 

@@ -6,16 +6,11 @@ interface StatCardProps {
   value: string;
   tone?: 'default' | 'gold' | 'emerald' | 'crimson';
   trend?: { pct: number; label?: string } | null;
-  /** When true, a downward trend is the favourable one (e.g. spending). */
+
   invertTrend?: boolean;
   footNote?: string;
 }
 
-/**
- * One figure in a ruled band of them. Deliberately not a tile: a
- * statistic belongs in a column of a printed form, ruled off from
- * its neighbours, not floating in a card of its own.
- */
 export function StatCard({
   label,
   value,
@@ -31,7 +26,7 @@ export function StatCard({
         ? 'down'
         : 'flat'
     : 'flat';
-  /* Rising spend reads burgundy; rising savings reads forest. */
+
   const good = invertTrend ? dir === 'down' : dir === 'up';
   const trendClass =
     dir === 'flat' ? 'trend--flat' : good ? 'trend--down' : 'trend--up';

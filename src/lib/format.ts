@@ -1,6 +1,5 @@
 import { format, parseISO } from 'date-fns';
 
-/** Format a number as currency with the guild's symbol. */
 export function formatCurrency(
   amount: number,
   symbol = '₱',
@@ -25,7 +24,6 @@ export function formatCurrency(
   return `${prefix}${symbol}${body}`;
 }
 
-/** Compact plain number, e.g. 12.4k */
 export function formatCompact(n: number): string {
   return new Intl.NumberFormat('en-US', {
     notation: 'compact',
@@ -52,7 +50,6 @@ export function formatPercent(n: number, digits = 0): string {
   return `${n >= 0 ? '' : '−'}${Math.abs(n).toFixed(digits)}%`;
 }
 
-/** Relative-ish label for a date: Today / Yesterday / weekday / date. */
 export function relativeDay(iso: string): string {
   const d = parseISO(iso);
   const today = new Date();

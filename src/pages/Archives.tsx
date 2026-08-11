@@ -16,10 +16,6 @@ const CURRENCIES = [
   { symbol: '₹', code: 'INR' },
 ];
 
-/**
- * Settings, set out as paperwork: a row per item, what it does
- * written beside it, and one action at the right.
- */
 export function Archives() {
   const settings = useStore((s) => s.settings);
   const methods = useStore((s) => s.paymentMethods);
@@ -53,7 +49,7 @@ export function Archives() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pecunia-ledger-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `semita-ledger-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     notify('Data exported.', 'gold');

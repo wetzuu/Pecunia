@@ -19,8 +19,6 @@ import { ChartTooltip } from './ChartTooltip';
 import { formatCompact } from '@/lib/format';
 import type { CategoryTotal, DayTotal, MonthTotal } from '@/lib/insights';
 
-/* Figures printed inside an annual report: hairline rules, horizontal
-   guides only, and one ink per series. Nothing glows or gradients. */
 const RULE = 'rgba(42,39,36,0.2)';
 const GRID = 'rgba(42,39,36,0.06)';
 const TICK = { fill: '#9a9184', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' };
@@ -35,7 +33,6 @@ function useSymbol() {
   return useStore((s) => s.settings.currencySymbol);
 }
 
-/** Twelve months of outgoings, drawn as a single ruled line. */
 export function SpendingTrendChart({ data }: { data: MonthTotal[] }) {
   const symbol = useSymbol();
   return (
@@ -78,7 +75,6 @@ export function SpendingTrendChart({ data }: { data: MonthTotal[] }) {
   );
 }
 
-/** Received against paid out, set as paired columns. */
 export function IncomeExpenseChart({ data }: { data: MonthTotal[] }) {
   const symbol = useSymbol();
   return (
@@ -104,7 +100,6 @@ export function IncomeExpenseChart({ data }: { data: MonthTotal[] }) {
   );
 }
 
-/** Each day of the month as a narrow ruled column. */
 export function DailySpendingChart({ data }: { data: DayTotal[] }) {
   const symbol = useSymbol();
   return (
@@ -136,7 +131,6 @@ export function DailySpendingChart({ data }: { data: DayTotal[] }) {
   );
 }
 
-/** This week set against the last, weekday by weekday. */
 export function WeekdayComparisonChart({
   data,
 }: {
@@ -166,7 +160,6 @@ export function WeekdayComparisonChart({
   );
 }
 
-/** What was kept each month, drawn as a plain ruled line. */
 export function YearlyNetChart({ data }: { data: MonthTotal[] }) {
   const symbol = useSymbol();
   return (
@@ -196,7 +189,6 @@ export function YearlyNetChart({ data }: { data: MonthTotal[] }) {
   );
 }
 
-/** Proportions of the month, as a plain printed ring. */
 export function CategoryDonut({
   data,
   centerLabel,

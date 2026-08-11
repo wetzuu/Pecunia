@@ -24,35 +24,28 @@ interface StoreState {
   settings: Settings;
   seeded: boolean;
 
-  // Transactions
   addTransaction: (t: Omit<Transaction, 'id' | 'createdAt'>) => Transaction;
   updateTransaction: (id: string, patch: Partial<Transaction>) => void;
   deleteTransaction: (id: string) => void;
 
-  // Shortcuts
   addShortcut: (s: Omit<Shortcut, 'id'>) => void;
   updateShortcut: (id: string, patch: Partial<Shortcut>) => void;
   deleteShortcut: (id: string) => void;
   reorderShortcuts: (from: number, to: number) => void;
   fireShortcut: (id: string) => Transaction | null;
 
-  // Categories
   addCategory: (c: Omit<Category, 'id'>) => void;
   updateCategory: (id: string, patch: Partial<Category>) => void;
   deleteCategory: (id: string, reassignTo: string) => void;
 
-  // Budgets
   setBudget: (categoryId: string, limit: number) => void;
   removeBudget: (categoryId: string) => void;
 
-  // Payment methods
   addPaymentMethod: (name: string) => void;
   deletePaymentMethod: (name: string) => void;
 
-  // Settings
   updateSettings: (patch: Partial<Settings>) => void;
 
-  // Data management
   resetAll: () => void;
   clearTransactions: () => void;
   importState: (data: Partial<StoreState>) => void;
@@ -209,15 +202,9 @@ export const useStore = create<StoreState>()(
       importState: (data) => set((s) => ({ ...s, ...data })),
     }),
     {
-      name: 'pecunia-store',
+      name: 'semita-store',
       version: 2,
-      /**
-       * v1 → v2: categories and shortcuts carried a `crest` naming a
-       * heraldic glyph; they now carry an `icon` naming the thing the
-       * category is about. The stored value is moved across as-is —
-       * CategoryIcon still recognises every old name — so nobody's
-       * categories lose their mark on the way.
-       */
+
       migrate: (persisted, version) => {
         if (version >= 2) return persisted as StoreState;
         const s = persisted as Record<string, unknown>;

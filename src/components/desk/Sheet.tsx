@@ -4,25 +4,13 @@ import { format } from 'date-fns';
 import { NAV_ROUTES } from '@/data/nav';
 
 interface SheetProps {
-  /** Written under the title, in the softer hand. */
+
   note?: string;
-  /** Set at the right of the heading — the actions this sheet offers. */
+
   actions?: ReactNode;
   children: ReactNode;
 }
 
-/**
- * The document currently on the desk.
- *
- * Every page renders into this: a printed heading block — section
- * number, title, note, and a date stamp at the right, laid out the
- * way the head of an accounting worksheet is — then the sheet's own
- * content beneath a ruled line.
- *
- * The heading is the only place the page identifies itself, so no
- * page has to draw its own title, and every page's margins, measure
- * and rhythm come from one place.
- */
 export function Sheet({ note, actions, children }: SheetProps) {
   const { pathname } = useLocation();
   const section = NAV_ROUTES.find((r) => r.path === pathname) ?? NAV_ROUTES[0];
@@ -53,19 +41,10 @@ export function Sheet({ note, actions, children }: SheetProps) {
   );
 }
 
-/* ------------------------------------------------------------
-   Arrangements used across the sheets
-   ------------------------------------------------------------ */
-
-/** A run of sections down the sheet, evenly spaced. */
 export function Stack({ children }: { children: ReactNode }) {
   return <div className="stack">{children}</div>;
 }
 
-/**
- * The document, and the notes laid beside it. On a narrow desk the
- * aside falls beneath the main column rather than shrinking.
- */
 export function WithAside({
   children,
   aside,
@@ -81,7 +60,6 @@ export function WithAside({
   );
 }
 
-/** A titled section of a sheet: a printed form heading over a rule. */
 export function Section({
   title,
   note,
@@ -93,7 +71,7 @@ export function Section({
   note?: string;
   actions?: ReactNode;
   children: ReactNode;
-  /** Suppress the section's own padding, for full-bleed tables. */
+
   flush?: boolean;
 }) {
   return (

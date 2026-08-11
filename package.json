@@ -1,9 +1,9 @@
 {
-  "name": "pecunia",
+  "name": "semita",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Pecunia. Clarity over clutter. A calm, wabi-sabi expense tracker.",
+  "description": "A private, browser-based personal finance tracker.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

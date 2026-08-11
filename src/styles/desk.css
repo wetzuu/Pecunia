@@ -1,10 +1,4 @@
-/* ============================================================
-   THE DESK
-   ------------------------------------------------------------
-   Two things sit on it: the index down the left, and the document
-   in the middle. Everything else in the application is written on
-   that document.
-   ============================================================ */
+
 
 .desk {
   display: grid;
@@ -14,9 +8,6 @@
   overflow: hidden;
 }
 
-/* ============================================================
-   THE INDEX — divider tabs down the left
-   ============================================================ */
 .rail {
   display: flex;
   flex-direction: column;
@@ -30,7 +21,6 @@
   border-right: 1px solid var(--rule);
 }
 
-/* ---- the plate at the head of the index ---- */
 .rail__plate {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -41,8 +31,7 @@
   column-gap: 11px;
   padding: 0 26px 26px;
 }
-/* The plate the mark is pressed on: the same cream tile, rounded the
-   same way, as the favicon draws behind itself. */
+
 .rail__mark {
   grid-area: mark;
   display: grid;
@@ -73,9 +62,6 @@
   line-height: 1.6;
 }
 
-/* ---- the tabs themselves ----
-   Filed flush with the edge of the index; the open section is drawn
-   out of the stack and marked in pen. */
 .rail__index {
   display: flex;
   flex-direction: column;
@@ -99,7 +85,7 @@
     color var(--t-fast) var(--ease-ink),
     transform var(--t-mid) var(--ease-doc);
 }
-/* the pen mark down the edge of the open tab */
+
 .tab::before {
   content: '';
   position: absolute;
@@ -159,7 +145,6 @@
   margin-top: 2px;
 }
 
-/* ---- the blotter card at the foot ---- */
 .rail__foot {
   margin: auto 20px 0;
   padding: 16px 16px 14px;
@@ -182,7 +167,7 @@
   font-size: 15px;
   color: var(--ink);
 }
-/* a rubber date stamp, pressed a little off-square */
+
 .rail__stamp {
   display: inline-flex;
   align-items: baseline;
@@ -207,9 +192,6 @@
   opacity: 0.82;
 }
 
-/* ============================================================
-   THE SURFACE — where the document is laid
-   ============================================================ */
 .surface {
   min-width: 0;
   overflow-y: auto;
@@ -222,9 +204,6 @@
   margin: 0 auto;
 }
 
-/* ============================================================
-   THE SHEET — one document
-   ============================================================ */
 .sheet {
   position: relative;
   background: var(--paper);
@@ -233,7 +212,7 @@
   border-radius: var(--r-md);
   box-shadow: var(--lift-2);
 }
-/* the second sheet of the stack, showing just past the edge */
+
 .sheet::after {
   content: '';
   position: absolute;
@@ -248,7 +227,6 @@
   border-radius: 0 0 var(--r-md) var(--r-md);
 }
 
-/* ---- the printed heading block ---- */
 .sheet__head {
   display: flex;
   align-items: flex-start;
@@ -260,7 +238,7 @@
 .sheet__titles {
   min-width: 0;
 }
-/* the section number, with a rule running off it as on a form */
+
 .sheet__index {
   display: flex;
   align-items: center;
@@ -310,7 +288,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
 }
-/* the date, set as it would be typed at the head of a worksheet */
+
 .sheet__stamp {
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -320,28 +298,18 @@
   white-space: nowrap;
 }
 
-/* The measure of the sheet is what its contents must answer to —
-   not the window, which says nothing useful once the index has
-   taken its column. Declared as a query container so the
-   arrangements below can ask the document how wide it actually is. */
 .sheet__body {
   padding: var(--s-6) var(--sheet-pad) var(--s-8);
   container-type: inline-size;
   container-name: sheet;
 }
 
-/* ============================================================
-   ARRANGEMENTS
-   ============================================================ */
-
-/* A run of sections down a sheet. */
 .stack {
   display: flex;
   flex-direction: column;
   gap: var(--s-8);
 }
 
-/* The document, and the notes laid beside it. */
 .with-aside {
   display: grid;
   grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
@@ -362,9 +330,6 @@
   }
 }
 
-/* ---- a titled section of a sheet ----
-   Headed the way a printed form is: the title over a hairline that
-   runs the full measure, and the note set beneath it. */
 .panel {
   min-width: 0;
 }
@@ -401,17 +366,11 @@
 .panel__body {
   min-width: 0;
 }
-/* a table that runs to the edge of its section */
+
 .panel--flush .panel__body {
   margin: 0 calc(var(--s-3) * -1);
 }
 
-/* ============================================================
-   The desk on smaller surfaces
-   ------------------------------------------------------------
-   The index moves to the head of the page and the tabs run across
-   it; the document keeps its own margins but loses the deep ones.
-   ============================================================ */
 @media (max-width: 1080px) {
   :root {
     --sheet-pad: 30px;

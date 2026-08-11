@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Icon, ICON } from './Icon';
 
-/** Everything the keyboard can reach, in the order it reaches it. */
 const REACHABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
@@ -28,26 +27,11 @@ export function Modal({
 }: ModalProps) {
   const sheet = useRef<HTMLDivElement>(null);
 
-  /* Most callers pass `onClose={() => setX(false)}` — a new function
-     every render of the parent. If that identity were a dependency
-     below, typing a single character into any field would re-run the
-     whole effect: it would re-capture "the element focused before
-     this" (now the field mid-keystroke), then re-run the opening
-     ritual and yank focus to the first stop in the dialog. A ref
-     lets the handlers always call the latest `onClose` without the
-     effect needing to know it changed. */
+
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  /* A document laid over the desk takes the keyboard with it.
-     ----------------------------------------------------------------
-     Escape closed the dialog before, but Tab walked straight out of
-     it and on through the page underneath — which is still there,
-     still focusable, and by then behind a scrim. So: focus moves in
-     once when it opens, is kept inside while it is open, and is
-     handed back to whatever was focused before when it closes. Keyed
-     on `open` alone, so none of that repeats while the dialog just
-     sits there being typed into. */
+
   useEffect(() => {
     if (!open) return;
     const returnTo = document.activeElement as HTMLElement | null;
@@ -73,7 +57,7 @@ export function Modal({
     };
 
     window.addEventListener('keydown', onKey);
-    /* after the sheet has been laid down, not during */
+
     const settle = requestAnimationFrame(() => {
       const stops = sheet.current?.querySelectorAll<HTMLElement>(REACHABLE);
       stops?.[0]?.focus();
@@ -87,8 +71,7 @@ export function Modal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  /* Rendered onto the body, so that nothing in the desk's own layout
-     can become its containing block or clip it. */
+
   return createPortal(
     <AnimatePresence>
       {open && (
@@ -104,7 +87,7 @@ export function Modal({
           <motion.div
             ref={sheet}
             className={wide ? 'modal modal--wide' : 'modal'}
-            /* the sheet unfolds towards the reader */
+
             initial={{ opacity: 0, y: -10, rotateX: -6 }}
             animate={{ opacity: 1, y: 0, rotateX: 0 }}
             exit={{ opacity: 0, y: -8, rotateX: -4 }}

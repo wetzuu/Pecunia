@@ -12,11 +12,6 @@ import { useStore } from '@/store/useStore';
 import { formatCurrency } from '@/lib/format';
 import { clamp, sumBy } from '@/lib/utils';
 
-/**
- * Monthly spending limits by category, each with a meter showing how
- * much of the limit has been used. The page reports against a plan;
- * it does not congratulate anybody for keeping to one.
- */
 export function Allocation() {
   const budgets = useStore((s) => s.budgets);
   const categories = useStore((s) => s.categories);

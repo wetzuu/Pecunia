@@ -1,19 +1,10 @@
-/* ============================================================
-   Stationery — the components, treated as things on the desk
-   ============================================================ */
 
-/* ------------------------------------------------------------
-   Buttons
-   ------------------------------------------------------------
-   Quiet by default: a word on the page with a hairline around it.
-   The primary action is the one thing pressed in full ink.
-   ------------------------------------------------------------ */
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* An icon sits closer to its word than two words sit to each other:
-     7px against a 12px label reads as one object, not two. */
+
   gap: 7px;
   padding: 8px 15px;
   font-family: var(--font-body);
@@ -46,7 +37,6 @@
   cursor: not-allowed;
 }
 
-/* Pressed in ink. */
 .btn--primary {
   color: var(--paper);
   background: var(--ink);
@@ -73,7 +63,6 @@
   box-shadow: var(--lift-2);
 }
 
-/* No box at all until it is wanted. */
 .btn--ghost {
   background: transparent;
   border-color: transparent;
@@ -90,7 +79,7 @@
   padding: 5px 10px;
   font-size: 11px;
 }
-/* An icon alone: marked by a wash, never by an outline appearing. */
+
 .btn--icon {
   padding: 6px;
   background: transparent;
@@ -107,10 +96,6 @@
   width: 100%;
 }
 
-/* An SVG is an inline element and sits on the text baseline, which
-   leaves it a couple of pixels low against the words beside it. Every
-   icon in the application is laid out as a block instead, so it
-   centres on the line box rather than hanging from the baseline. */
 .btn svg,
 .chip svg,
 .tag-chip svg,
@@ -129,19 +114,11 @@
   flex-shrink: 0;
 }
 
-/* ------------------------------------------------------------
-   Cards
-   ------------------------------------------------------------
-   A card is a piece of stationery, and there are only two kinds:
-   nothing at all — content written straight onto the sheet — and
-   a slip, which is a smaller, warmer stock tipped onto it.
-   ------------------------------------------------------------ */
 .card {
   position: relative;
   min-width: 0;
 }
 
-/* A slip laid on the sheet: index card, receipt, pasted note. */
 .card--slip {
   background: var(--paper-warm);
   border: 1px solid var(--rule);
@@ -165,7 +142,6 @@
   box-shadow: var(--lift-2);
 }
 
-/* Corner registration marks, as on a printed form. Opt-in. */
 .card__corner {
   position: absolute;
   width: 8px;
@@ -178,12 +154,6 @@
 .card__corner--bl { bottom: 6px; left: 6px; border-bottom-width: 1px; border-left-width: 1px; }
 .card__corner--br { bottom: 6px; right: 6px; border-bottom-width: 1px; border-right-width: 1px; }
 
-/* (Headings belong to `Section` in Sheet.tsx — a card does not
-   title itself, so there is no `.card__header` here.) */
-
-/* ------------------------------------------------------------
-   Fields — writing on good paper, not filling in a box
-   ------------------------------------------------------------ */
 .field {
   display: flex;
   flex-direction: column;
@@ -223,7 +193,7 @@
 .textarea::placeholder {
   color: var(--ink-ghost);
 }
-/* The pen goes down on the line: it thickens where it is written. */
+
 .input:focus,
 .textarea:focus,
 .select:focus {
@@ -237,7 +207,6 @@
   border-bottom-color: var(--ink-faint);
 }
 
-/* Figures typed into a field stay monospaced. */
 .input[inputmode='decimal'],
 .input[type='date'],
 .input[type='time'] {
@@ -248,7 +217,7 @@
 .textarea {
   resize: vertical;
   min-height: 74px;
-  /* feint ruling, as on a notepad */
+
   background-image: repeating-linear-gradient(
     transparent 0px,
     transparent 26px,
@@ -288,9 +257,6 @@
   padding-left: 16px;
 }
 
-/* ------------------------------------------------------------
-   Labels & tabs — printed, not painted
-   ------------------------------------------------------------ */
 .pill {
   display: inline-flex;
   align-items: center;
@@ -311,7 +277,6 @@
 .pill--emerald { color: var(--forest); border-color: rgba(47, 82, 65, 0.34); }
 .pill--crimson { color: var(--burgundy); border-color: rgba(125, 59, 59, 0.34); }
 
-/* A chip you can choose — an index tab in a small drawer. */
 .tag-chip {
   display: inline-flex;
   align-items: center;
@@ -338,9 +303,6 @@
   border-color: var(--ink);
 }
 
-/* ------------------------------------------------------------
-   Modal — an important document brought out and opened
-   ------------------------------------------------------------ */
 .modal__scrim {
   position: fixed;
   inset: 0;
@@ -374,7 +336,7 @@
   gap: 16px;
   padding: 26px 30px 18px;
 }
-/* the crease, at the foot of the head — always, whatever its height */
+
 .modal__head::after {
   content: '';
   position: absolute;
@@ -415,9 +377,6 @@
   border-top: 1px solid var(--rule-hair);
 }
 
-/* ------------------------------------------------------------
-   Empty states — a blank page, ruled and waiting
-   ------------------------------------------------------------ */
 .empty {
   display: flex;
   flex-direction: column;
@@ -454,9 +413,6 @@
   line-height: 1.65;
 }
 
-/* ------------------------------------------------------------
-   Toast — a slip set down at the edge of the desk
-   ------------------------------------------------------------ */
 .toast-wrap {
   position: fixed;
   bottom: 26px;
@@ -490,16 +446,12 @@
 .toast--danger { border-left-color: var(--burgundy); }
 .toast--danger .toast__seal { color: var(--burgundy); }
 
-/* ------------------------------------------------------------
-   Forms — shared arrangements
-   ------------------------------------------------------------ */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--s-5) var(--s-5);
 }
 
-/* Two states, set like the tick boxes on a printed form. */
 .type-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -552,7 +504,6 @@
   border-radius: var(--r-xs);
 }
 
-/* Pickers used when labelling a section */
 .icon-picker {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));

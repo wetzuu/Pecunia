@@ -13,9 +13,9 @@ import type { Transaction } from '@/types';
 interface TransactionListProps {
   transactions: Transaction[];
   compact?: boolean;
-  /** Group rows beneath their date, as a day's entries in a book. */
+
   grouped?: boolean;
-  /** Print the ruled column headings above the first entry. */
+
   showColumns?: boolean;
   emptyTitle?: string;
   emptyText?: string;

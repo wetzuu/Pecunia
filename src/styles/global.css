@@ -1,6 +1,4 @@
-/* ============================================================
-   Global base — the desk surface, and the hand that writes on it
-   ============================================================ */
+
 
 *,
 *::before,
@@ -18,9 +16,6 @@ body,
   height: 100%;
 }
 
-/* The desk. A single warm stone surface, lit softly from above and
-   in front — no grain, no timber, nothing pretending to be wood.
-   Its only job is to be quieter than the paper laid on it. */
 body {
   font-family: var(--font-body);
   font-size: 15px;
@@ -43,8 +38,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* The desk fills the window; scrolling belongs to the document
-   laid on it, not to the surface underneath. */
 html,
 body {
   overflow: hidden;
@@ -83,9 +76,6 @@ h4 {
   color: var(--ink);
 }
 
-/* ---------- Scrollbars ----------
-   A pencil mark down the margin. Inset by a transparent border so
-   whatever stock it lies on shows through. */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(111, 102, 92, 0.28) transparent;
@@ -111,12 +101,6 @@ h4 {
   background: transparent;
 }
 
-/* ============================================================
-   Shared marks — the vocabulary every page draws on
-   ============================================================ */
-
-/* A printed label: the small caps set above a figure or a field.
-   Letterspaced the way a rubber stamp or a form heading is. */
 .label {
   font-family: var(--font-body);
   font-size: 9.5px;
@@ -126,7 +110,6 @@ h4 {
   color: var(--ink-faint);
 }
 
-/* Every financial figure. Tabular, so columns align exactly. */
 .figure {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -138,23 +121,17 @@ h4 {
   color: var(--ink-faint);
 }
 
-/* ---------- Rules ---------- */
 .rule {
   height: 1px;
   border: none;
   background: var(--rule);
 }
 
-/* ---------- Focus: an ink underline, never a glow ----------
-   No border-radius here: an outline already follows whatever
-   radius the element has, and setting one changes the element's
-   own geometry the moment it is tabbed to. */
 :focus-visible {
   outline: 2px solid var(--pen);
   outline-offset: 2px;
 }
 
-/* Accessible-only text */
 .sr-only {
   position: absolute;
   width: 1px;

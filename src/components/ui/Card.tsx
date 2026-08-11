@@ -2,11 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cx } from '@/lib/utils';
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  /**
-   * `plain` writes straight onto the sheet — the default, and what
-   * most things should be. `slip` is a smaller, warmer stock tipped
-   * onto the page: an index card, a receipt, a pasted note.
-   */
+
   variant?: 'plain' | 'slip';
   pad?: boolean;
   interactive?: boolean;

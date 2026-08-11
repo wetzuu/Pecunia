@@ -9,10 +9,6 @@ interface QuickActionsProps {
   onManage: () => void;
 }
 
-/**
- * Saved transactions that can be added in one click, without
- * opening the full form.
- */
 export function QuickActions({ onManage }: QuickActionsProps) {
   const shortcuts = useStore((s) => s.shortcuts);
   const fireShortcut = useStore((s) => s.fireShortcut);

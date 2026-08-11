@@ -2,7 +2,6 @@ import { useStore } from '@/store/useStore';
 import { formatCurrency } from '@/lib/format';
 import type { CategoryTotal } from '@/lib/insights';
 
-/** The key to a plate, ruled as a printed index. */
 export function CategoryLegend({ data }: { data: CategoryTotal[] }) {
   const symbol = useStore((s) => s.settings.currencySymbol);
   return (

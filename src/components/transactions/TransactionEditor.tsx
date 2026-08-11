@@ -110,7 +110,6 @@ export function TransactionEditor() {
       notify('Transaction updated.', 'gold');
       close();
     } else {
-      // brief confirmation stamp before closing
       setSealing(true);
       addTransaction(payload);
       window.setTimeout(() => {
@@ -169,7 +168,7 @@ export function TransactionEditor() {
       </AnimatePresence>
 
       <form id="txn-form" onSubmit={handleSubmit} style={{ display: 'grid', gap: 16 }}>
-        {/* Type toggle */}
+        {}
         <div className="type-toggle" role="group" aria-label="Transaction type">
           {(['expense', 'income'] as TransactionType[]).map((t) => (
             <button

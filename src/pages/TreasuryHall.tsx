@@ -18,7 +18,6 @@ import { formatCurrency, formatDate } from '@/lib/format';
 import { clamp } from '@/lib/utils';
 import type { Transaction } from '@/types';
 
-/** When a repeating entry is next expected, counting on from its last. */
 function nextOccurrence(t: Transaction, from: Date): Date | null {
   if (!t.recurring) return null;
   const step =
@@ -28,17 +27,11 @@ function nextOccurrence(t: Transaction, from: Date): Date | null {
         ? (d: Date) => addMonths(d, 1)
         : (d: Date) => addYears(d, 1);
   let due = parseISO(t.date);
-  /* wind forward from the entry as recorded until it lands ahead of
-     today; capped so a very old entry cannot spin */
+
   for (let i = 0; i < 400 && isBefore(due, from); i += 1) due = step(due);
   return isBefore(due, from) ? null : due;
 }
 
-/**
- * The summary page: the balance at the head, recent activity down the
- * main column, and insights, budgets and upcoming transactions beside
- * it.
- */
 export function TreasuryHall() {
   const symbol = useStore((s) => s.settings.currencySymbol);
   const transactions = useStore((s) => s.transactions);
@@ -51,7 +44,7 @@ export function TreasuryHall() {
   const recent = transactions.slice(0, 6);
   const today = new Date();
 
-  /* ---- recurring transactions falling due soon ---- */
+
   const upcoming = useMemo(() => {
     const horizon = addDays(today, 45);
     const seen = new Set<string>();
@@ -63,7 +56,7 @@ export function TreasuryHall() {
           u.due !== null && isBefore(u.due, horizon),
       )
       .filter((u) => {
-        /* one line per recurring transaction, not one per past instance */
+
         const key = u.txn.title + u.txn.amount;
         if (seen.has(key)) return false;
         seen.add(key);
@@ -74,7 +67,7 @@ export function TreasuryHall() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transactions]);
 
-  /* ---- how this month stands against each budget ---- */
+
   const plans = useMemo(() => {
     return budgets
       .map((b) => {
@@ -134,7 +127,7 @@ export function TreasuryHall() {
         }
       >
         <Stack>
-          {/* ---- balance, savings, income ---- */}
+          {}
           <div className="headline">
             <div>
               <span className="headline__label">Current balance</span>
@@ -171,7 +164,7 @@ export function TreasuryHall() {
             </div>
           </div>
 
-          {/* ---- spending at a glance ---- */}
+          {}
           <div className="figures">
             <StatCard
               label="Spent today"
@@ -197,7 +190,7 @@ export function TreasuryHall() {
           <WithAside
             aside={
               <>
-                {/* ---- insights ---- */}
+                {}
                 {ins.narratives.length > 0 && (
                   <div className="memo">
                     <div className="memo__head">
@@ -208,7 +201,7 @@ export function TreasuryHall() {
                   </div>
                 )}
 
-                {/* ---- budgets ---- */}
+                {}
                 <Section
                   title="Budget progress"
                   note={plans.length > 0 ? 'This month, against your limits.' : undefined}
@@ -267,7 +260,7 @@ export function TreasuryHall() {
                   )}
                 </Section>
 
-                {/* ---- upcoming ---- */}
+                {}
                 <Section
                   title="Upcoming"
                   note="Recurring transactions due soon."
@@ -305,11 +298,7 @@ export function TreasuryHall() {
               </>
             }
           >
-            {/* ---- quick add ----
-                 Placed first in the main column: it is the fastest
-                 path to recording something, so it sits above even
-                 recent activity rather than being found further down
-                 the page. */}
+            {}
             <Section
               title="Quick add"
               note="Add common transactions in one click."
@@ -317,7 +306,7 @@ export function TreasuryHall() {
               <QuickActions onManage={() => setManageOpen(true)} />
             </Section>
 
-            {/* ---- recent transactions ---- */}
+            {}
             <Section
               title="Recent transactions"
               note="Your latest activity."
@@ -336,7 +325,7 @@ export function TreasuryHall() {
               />
             </Section>
 
-            {/* ---- spending by category ---- */}
+            {}
             <Section title="Spending by category" note="This month.">
               {ins.categoryTotals.length > 0 ? (
                 <div className="plate">
@@ -360,7 +349,7 @@ export function TreasuryHall() {
               )}
             </Section>
 
-            {/* ---- statistics ---- */}
+            {}
             <Section title="Statistics" note="This month.">
               <div className="index-lines">
                 {glance.map((f) => (
