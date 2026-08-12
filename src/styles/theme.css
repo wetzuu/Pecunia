@@ -1,3 +1,19 @@
+@font-face {
+  font-family: 'Bigilla';
+  src: url('/fonts/Bigilla.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bigilla';
+  src: url('/fonts/Bigilla-Bold.otf') format('opentype');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 
 
 :root {
@@ -49,7 +65,7 @@
   --c-8: #46685f;
 
 
-  --font-display: 'Spectral', 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --font-display: 'Bigilla', 'Spectral', 'EB Garamond', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
