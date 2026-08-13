@@ -204,9 +204,6 @@ export function Archives() {
           </Section>
         </WithAside>
 
-        <p className="colophon">
-          All data is stored locally in this browser. Nothing is sent anywhere.
-        </p>
       </Stack>
 
       <ConfirmDialog
