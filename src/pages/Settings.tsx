@@ -1,21 +1,21 @@
 import { useRef, useState } from 'react';
-import { Sheet, Section, WithAside, Stack } from '@/components/desk/Sheet';
+import { PageLayout, PageSection, PageWithAside, PageStack } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/Button';
 import { Icon, ICON } from '@/components/ui/Icon';
 import { TextInput } from '@/components/ui/Field';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { useStore } from '@/store/useStore';
-import { useToast } from '@/store/useToast';
-export function Archives() {
-  const settings = useStore((s) => s.settings);
-  const methods = useStore((s) => s.paymentMethods);
-  const updateSettings = useStore((s) => s.updateSettings);
-  const addPaymentMethod = useStore((s) => s.addPaymentMethod);
-  const deletePaymentMethod = useStore((s) => s.deletePaymentMethod);
-  const clearTransactions = useStore((s) => s.clearTransactions);
-  const resetAll = useStore((s) => s.resetAll);
-  const importState = useStore((s) => s.importState);
-  const notify = useToast((s) => s.notify);
+import { useFinanceStore } from '@/store/useFinanceStore';
+import { useToastStore } from '@/store/useToastStore';
+export function Settings() {
+  const settings = useFinanceStore((s) => s.settings);
+  const methods = useFinanceStore((s) => s.paymentMethods);
+  const updateSettings = useFinanceStore((s) => s.updateSettings);
+  const addPaymentMethod = useFinanceStore((s) => s.addPaymentMethod);
+  const deletePaymentMethod = useFinanceStore((s) => s.deletePaymentMethod);
+  const clearTransactions = useFinanceStore((s) => s.clearTransactions);
+  const resetAll = useFinanceStore((s) => s.resetAll);
+  const importState = useFinanceStore((s) => s.importState);
+  const notify = useToastStore((s) => s.notify);
 
   const [newMethod, setNewMethod] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
@@ -23,7 +23,7 @@ export function Archives() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   function exportData() {
-    const state = useStore.getState();
+    const state = useFinanceStore.getState();
     const payload = {
       transactions: state.transactions,
       categories: state.categories,
@@ -71,12 +71,12 @@ export function Archives() {
   }
 
   return (
-    <Sheet note="Profile, payment methods, and your data.">
-      <Stack>
-        <WithAside
+    <PageLayout note="Profile, payment methods, and your data.">
+      <PageStack>
+        <PageWithAside
           aside={
             <>
-              <Section title="Profile">
+              <PageSection title="Profile">
                 <div style={{ display: 'grid', gap: 18 }}>
                   <TextInput
                     label="Your name"
@@ -84,13 +84,13 @@ export function Archives() {
                     onChange={(e) => updateSettings({ stewardName: e.target.value })}
                   />
                 </div>
-              </Section>
+              </PageSection>
             </>
           }
         >
-          <Section
+          <PageSection
             title="Means of payment"
-            note="Accounts and cards used for transactions."
+            note="Payment methods and cards used for transactions."
           >
             <div className="chips" style={{ marginBottom: 18 }}>
               {methods.map((m) => (
@@ -132,9 +132,9 @@ export function Archives() {
                 <Icon name="plus" size={ICON.sm} /> Add
               </Button>
             </div>
-          </Section>
+          </PageSection>
 
-          <Section
+          <PageSection
             title="Data"
             note="Export, import, or reset everything stored in this browser."
           >
@@ -201,10 +201,10 @@ export function Archives() {
                 <Icon name="repeat" size={ICON.sm} /> Reset everything
               </Button>
             </div>
-          </Section>
-        </WithAside>
+          </PageSection>
+        </PageWithAside>
 
-      </Stack>
+      </PageStack>
 
       <ConfirmDialog
         open={confirmClear}
@@ -232,6 +232,6 @@ export function Archives() {
         }}
         onClose={() => setConfirmReset(false)}
       />
-    </Sheet>
+    </PageLayout>
   );
 }

@@ -1,24 +1,24 @@
 import { useMemo, useState } from 'react';
 import { parseISO } from 'date-fns';
-import { Sheet, Section, Stack } from '@/components/desk/Sheet';
+import { PageLayout, PageSection, PageStack } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/Button';
 import { Icon, ICON } from '@/components/ui/Icon';
 import { Select, TextInput } from '@/components/ui/Field';
 import { TransactionList } from '@/components/transactions/TransactionList';
-import { useStore } from '@/store/useStore';
-import { useEditor } from '@/store/useEditor';
+import { useFinanceStore } from '@/store/useFinanceStore';
+import { useTransactionEditor } from '@/store/useTransactionEditor';
 import { formatCurrency } from '@/lib/format';
 import { sumBy } from '@/lib/utils';
 import type { TransactionType } from '@/types';
 
 type SortKey = 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc';
 
-export function Ledger() {
-  const transactions = useStore((s) => s.transactions);
-  const categories = useStore((s) => s.categories);
-  const methods = useStore((s) => s.paymentMethods);
-  const symbol = useStore((s) => s.settings.currencySymbol);
-  const openNew = useEditor((s) => s.openNew);
+export function Transactions() {
+  const transactions = useFinanceStore((s) => s.transactions);
+  const categories = useFinanceStore((s) => s.categories);
+  const methods = useFinanceStore((s) => s.paymentMethods);
+  const symbol = useFinanceStore((s) => s.settings.currencySymbol);
+  const openNew = useTransactionEditor((s) => s.openNew);
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
@@ -92,7 +92,7 @@ export function Ledger() {
     new Date(m + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return (
-    <Sheet
+    <PageLayout
       note="All recorded income and expenses."
       actions={
         <Button variant="primary" onClick={() => openNew('expense')}>
@@ -100,7 +100,7 @@ export function Ledger() {
         </Button>
       }
     >
-      <Stack>
+      <PageStack>
         {}
         <div>
           <div className="finder">
@@ -219,7 +219,7 @@ export function Ledger() {
         </div>
 
         {}
-        <Section
+        <PageSection
           title="All transactions"
           note={
             activeFilters > 0 || query
@@ -243,8 +243,8 @@ export function Ledger() {
                 : 'Try adjusting or clearing your filters.'
             }
           />
-        </Section>
-      </Stack>
-    </Sheet>
+        </PageSection>
+      </PageStack>
+    </PageLayout>
   );
 }

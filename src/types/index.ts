@@ -72,7 +72,7 @@ export interface Settings {
   stewardName: string;
 }
 
-export interface ServaState {
+export interface FinanceState {
   transactions: Transaction[];
   categories: Category[];
   shortcuts: Shortcut[];

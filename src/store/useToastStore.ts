@@ -6,13 +6,13 @@ export interface Toast {
   tone: 'gold' | 'income' | 'danger';
 }
 
-interface ToastState {
+interface ToastStoreState {
   toasts: Toast[];
   notify: (message: string, tone?: Toast['tone']) => void;
   dismiss: (id: string) => void;
 }
 
-export const useToast = create<ToastState>((set) => ({
+export const useToastStore = create<ToastStoreState>((set) => ({
   toasts: [],
   notify: (message, tone = 'gold') => {
     const id = `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;

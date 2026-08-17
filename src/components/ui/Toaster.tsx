@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useToast } from '@/store/useToast';
+import { useToastStore } from '@/store/useToastStore';
 import { Icon } from './Icon';
 import { cx } from '@/lib/utils';
 
 export function Toaster() {
-  const toasts = useToast((s) => s.toasts);
+  const toasts = useToastStore((s) => s.toasts);
   return (
     <div className="toast-wrap" role="status" aria-live="polite">
       <AnimatePresence>

@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { TransactionRow } from './TransactionRow';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { useStore } from '@/store/useStore';
-import { useEditor } from '@/store/useEditor';
-import { useToast } from '@/store/useToast';
+import { useFinanceStore } from '@/store/useFinanceStore';
+import { useTransactionEditor } from '@/store/useTransactionEditor';
+import { useToastStore } from '@/store/useToastStore';
 import { useCategoryMap } from '@/hooks/useInsights';
 import { formatCurrency, relativeDay } from '@/lib/format';
 import { sumBy } from '@/lib/utils';
@@ -29,11 +29,11 @@ export function TransactionList({
   emptyTitle = 'No transactions yet',
   emptyText = 'Add your first transaction to get started.',
 }: TransactionListProps) {
-  const symbol = useStore((s) => s.settings.currencySymbol);
-  const deleteTransaction = useStore((s) => s.deleteTransaction);
+  const symbol = useFinanceStore((s) => s.settings.currencySymbol);
+  const deleteTransaction = useFinanceStore((s) => s.deleteTransaction);
   const catMap = useCategoryMap();
-  const openEdit = useEditor((s) => s.openEdit);
-  const notify = useToast((s) => s.notify);
+  const openEdit = useTransactionEditor((s) => s.openEdit);
+  const notify = useToastStore((s) => s.notify);
   const [pendingDelete, setPendingDelete] = useState<Transaction | null>(null);
 
   const groups = useMemo(() => {

@@ -15,7 +15,7 @@ import {
 } from '@/data/defaults';
 import { uid } from '@/lib/utils';
 
-interface StoreState {
+interface FinanceStoreState {
   transactions: Transaction[];
   categories: Category[];
   shortcuts: Shortcut[];
@@ -48,7 +48,7 @@ interface StoreState {
 
   resetAll: () => void;
   clearTransactions: () => void;
-  importState: (data: Partial<StoreState>) => void;
+  importState: (data: Partial<FinanceStoreState>) => void;
 }
 
 function nowParts() {
@@ -60,7 +60,7 @@ function nowParts() {
   };
 }
 
-export const useStore = create<StoreState>()(
+export const useFinanceStore = create<FinanceStoreState>()(
   persist(
     (set, get) => ({
       transactions: [],
@@ -206,7 +206,7 @@ export const useStore = create<StoreState>()(
       version: 2,
 
       migrate: (persisted, version) => {
-        if (version >= 2) return persisted as StoreState;
+        if (version >= 2) return persisted as FinanceStoreState;
         const s = persisted as Record<string, unknown>;
         const carry = <T extends Record<string, unknown>>(list: unknown) =>
           Array.isArray(list)
@@ -220,7 +220,7 @@ export const useStore = create<StoreState>()(
           ...s,
           categories: carry(s.categories),
           shortcuts: carry(s.shortcuts),
-        } as StoreState;
+        } as FinanceStoreState;
       },
     },
   ),

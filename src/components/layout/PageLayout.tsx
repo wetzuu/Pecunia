@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { format } from 'date-fns';
 import { NAV_ROUTES } from '@/data/nav';
 
-interface SheetProps {
+interface PageLayoutProps {
 
   note?: string;
 
@@ -11,9 +11,9 @@ interface SheetProps {
   children: ReactNode;
 }
 
-export function Sheet({ note, actions, children }: SheetProps) {
+export function PageLayout({ note, actions, children }: PageLayoutProps) {
   const { pathname } = useLocation();
-  const section = NAV_ROUTES.find((r) => r.path === pathname) ?? NAV_ROUTES[0];
+  const currentRoute = NAV_ROUTES.find((route) => route.path === pathname) ?? NAV_ROUTES[0];
   const today = new Date();
 
   return (
@@ -21,11 +21,11 @@ export function Sheet({ note, actions, children }: SheetProps) {
       <header className="sheet__head">
         <div className="sheet__titles">
           <span className="sheet__index">
-            <span className="sheet__index-no">{section.index}</span>
+            <span className="sheet__index-no">{currentRoute.order}</span>
             <span className="sheet__index-rule" aria-hidden="true" />
           </span>
-          <h1 className="sheet__title">{section.label}</h1>
-          {note && <p className="sheet__note">{note}</p>}
+          <h1 className="sheet__title">{currentRoute.label}</h1>
+          <p className="sheet__note">{note ?? currentRoute.description}</p>
         </div>
 
         <div className="sheet__aside">
@@ -41,11 +41,11 @@ export function Sheet({ note, actions, children }: SheetProps) {
   );
 }
 
-export function Stack({ children }: { children: ReactNode }) {
+export function PageStack({ children }: { children: ReactNode }) {
   return <div className="stack">{children}</div>;
 }
 
-export function WithAside({
+export function PageWithAside({
   children,
   aside,
 }: {
@@ -60,7 +60,7 @@ export function WithAside({
   );
 }
 
-export function Section({
+export function PageSection({
   title,
   note,
   actions,

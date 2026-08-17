@@ -1,9 +1,9 @@
-import { useStore } from '@/store/useStore';
+import { useFinanceStore } from '@/store/useFinanceStore';
 import { formatCurrency } from '@/lib/format';
 import type { CategoryTotal } from '@/lib/insights';
 
 export function CategoryLegend({ data }: { data: CategoryTotal[] }) {
-  const symbol = useStore((s) => s.settings.currencySymbol);
+  const symbol = useFinanceStore((s) => s.settings.currencySymbol);
   return (
     <div className="key">
       {data.map((c) => (

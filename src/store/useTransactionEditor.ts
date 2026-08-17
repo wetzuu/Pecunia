@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Transaction } from '@/types';
 
-interface EditorState {
+interface TransactionEditorState {
   open: boolean;
 
   editing: Transaction | null;
@@ -12,7 +12,7 @@ interface EditorState {
   close: () => void;
 }
 
-export const useEditor = create<EditorState>((set) => ({
+export const useTransactionEditor = create<TransactionEditorState>((set) => ({
   open: false,
   editing: null,
   defaultType: 'expense',

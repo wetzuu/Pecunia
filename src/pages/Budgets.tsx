@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { endOfMonth, isWithinInterval, parseISO, startOfMonth } from 'date-fns';
-import { Sheet, Section, Stack } from '@/components/desk/Sheet';
+import { PageLayout, PageSection, PageStack } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/Button';
 import { Icon, ICON } from '@/components/ui/Icon';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
@@ -8,17 +8,17 @@ import { Modal } from '@/components/ui/Modal';
 import { Select, TextInput } from '@/components/ui/Field';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StatCard } from '@/components/dashboard/StatCard';
-import { useStore } from '@/store/useStore';
+import { useFinanceStore } from '@/store/useFinanceStore';
 import { formatCurrency } from '@/lib/format';
 import { clamp, sumBy } from '@/lib/utils';
 
-export function Allocation() {
-  const budgets = useStore((s) => s.budgets);
-  const categories = useStore((s) => s.categories);
-  const transactions = useStore((s) => s.transactions);
-  const symbol = useStore((s) => s.settings.currencySymbol);
-  const setBudget = useStore((s) => s.setBudget);
-  const removeBudget = useStore((s) => s.removeBudget);
+export function Budgets() {
+  const budgets = useFinanceStore((s) => s.budgets);
+  const categories = useFinanceStore((s) => s.categories);
+  const transactions = useFinanceStore((s) => s.transactions);
+  const symbol = useFinanceStore((s) => s.settings.currencySymbol);
+  const setBudget = useFinanceStore((s) => s.setBudget);
+  const removeBudget = useFinanceStore((s) => s.removeBudget);
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [draftCat, setDraftCat] = useState('');
@@ -74,7 +74,7 @@ export function Allocation() {
 
   return (
     <>
-      <Sheet
+      <PageLayout
         note="Monthly spending limits by category."
         actions={
           <Button variant="primary" onClick={openNew}>
@@ -82,7 +82,7 @@ export function Allocation() {
           </Button>
         }
       >
-        <Stack>
+        <PageStack>
           <div className="headline">
             <div>
               <span className="headline__label">Total budgeted</span>
@@ -139,7 +139,7 @@ export function Allocation() {
             />
           </div>
 
-          <Section
+          <PageSection
             title="Budgets"
             note={rows.length > 0 ? 'Sorted by percentage used.' : undefined}
           >
@@ -235,9 +235,9 @@ export function Allocation() {
                 })}
               </div>
             )}
-          </Section>
-        </Stack>
-      </Sheet>
+          </PageSection>
+        </PageStack>
+      </PageLayout>
 
       <Modal
         open={editorOpen}

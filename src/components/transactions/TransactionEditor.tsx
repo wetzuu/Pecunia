@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/Button';
 import { TextInput, TextArea, Select, Field } from '@/components/ui/Field';
 import { InkStamp } from '@/components/ui/InkStamp';
 import { Icon, ICON } from '@/components/ui/Icon';
-import { useStore } from '@/store/useStore';
-import { useEditor } from '@/store/useEditor';
-import { useToast } from '@/store/useToast';
+import { useFinanceStore } from '@/store/useFinanceStore';
+import { useTransactionEditor } from '@/store/useTransactionEditor';
+import { useToastStore } from '@/store/useToastStore';
 import type { RecurringInterval, TransactionType } from '@/types';
 import { cx } from '@/lib/utils';
 
@@ -33,13 +33,13 @@ interface FormState {
 }
 
 export function TransactionEditor() {
-  const { open, editing, defaultType, close } = useEditor();
-  const categories = useStore((s) => s.categories);
-  const paymentMethods = useStore((s) => s.paymentMethods);
-  const symbol = useStore((s) => s.settings.currencySymbol);
-  const addTransaction = useStore((s) => s.addTransaction);
-  const updateTransaction = useStore((s) => s.updateTransaction);
-  const notify = useToast((s) => s.notify);
+  const { open, editing, defaultType, close } = useTransactionEditor();
+  const categories = useFinanceStore((s) => s.categories);
+  const paymentMethods = useFinanceStore((s) => s.paymentMethods);
+  const symbol = useFinanceStore((s) => s.settings.currencySymbol);
+  const addTransaction = useFinanceStore((s) => s.addTransaction);
+  const updateTransaction = useFinanceStore((s) => s.updateTransaction);
+  const notify = useToastStore((s) => s.notify);
 
   const [form, setForm] = useState<FormState>(() => blank(defaultType, categories[0]?.id, paymentMethods[0]));
   const [sealing, setSealing] = useState(false);

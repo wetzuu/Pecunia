@@ -1,12 +1,12 @@
 import { NavLink } from 'react-router-dom';
 import { format } from 'date-fns';
-import { useStore } from '@/store/useStore';
+import { useFinanceStore } from '@/store/useFinanceStore';
 import { NAV_ROUTES } from '@/data/nav';
 
 const MARK_SIZE = 21;
 
-export function Rail() {
-  const name = useStore((s) => s.settings.stewardName);
+export function SidebarNavigation() {
+  const name = useFinanceStore((s) => s.settings.stewardName);
   const today = new Date();
 
   return (
@@ -35,11 +35,11 @@ export function Rail() {
             className="tab"
           >
             <span className="tab__index" aria-hidden="true">
-              {route.index}
+              {route.order}
             </span>
             <span className="tab__body">
               <span className="tab__label">{route.label}</span>
-              <span className="tab__plain">{route.plain}</span>
+              <span className="tab__plain">{route.description}</span>
             </span>
           </NavLink>
         ))}
@@ -47,7 +47,7 @@ export function Rail() {
 
       {}
       <div className="rail__foot">
-        <span className="rail__foot-label">Ledger of</span>
+        <span className="rail__foot-label">Tracker for</span>
         <span className="rail__foot-name">{name}</span>
         <span className="rail__stamp">
           <span className="rail__stamp-day">{format(today, 'd')}</span>

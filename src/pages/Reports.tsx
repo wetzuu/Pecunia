@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Sheet, Section, WithAside, Stack } from '@/components/desk/Sheet';
+import { PageLayout, PageSection, PageWithAside, PageStack } from '@/components/layout/PageLayout';
 import { EmptyState } from '@/components/ui/EmptyState';
 import {
   CategoryDonut,
@@ -10,14 +10,14 @@ import {
   YearlyNetChart,
 } from '@/components/charts/Charts';
 import { CategoryLegend } from '@/components/charts/CategoryLegend';
-import { useStore } from '@/store/useStore';
+import { useFinanceStore } from '@/store/useFinanceStore';
 import { useInsights } from '@/hooks/useInsights';
 import { buildWeekdayComparison } from '@/lib/insights';
 import { formatCurrency } from '@/lib/format';
 
 export function Reports() {
-  const transactions = useStore((s) => s.transactions);
-  const symbol = useStore((s) => s.settings.currencySymbol);
+  const transactions = useFinanceStore((s) => s.transactions);
+  const symbol = useFinanceStore((s) => s.settings.currencySymbol);
   const ins = useInsights();
 
   const weekday = useMemo(
@@ -29,19 +29,19 @@ export function Reports() {
 
   if (transactions.length === 0) {
     return (
-      <Sheet note="Spending trends and this month in detail.">
+      <PageLayout note="Spending trends and this month in detail.">
         <EmptyState
           title="No data to report yet"
           text="Add a few transactions and charts will appear here."
           art="chart"
         />
-      </Sheet>
+      </PageLayout>
     );
   }
 
   return (
-    <Sheet note="Spending trends and this month in detail.">
-      <Stack>
+    <PageLayout note="Spending trends and this month in detail.">
+      <PageStack>
         <div className="totals">
           <div className="totals__cell">
             <div className="totals__label">Spent this month</div>
@@ -69,10 +69,10 @@ export function Reports() {
           </div>
         </div>
 
-        <WithAside
+        <PageWithAside
           aside={
             <>
-              <Section title="Spending by category" note="This month.">
+              <PageSection title="Spending by category" note="This month.">
                 {ins.categoryTotals.length > 0 ? (
                   <div className="plate">
                     <div style={{ position: 'relative', height: 176 }}>
@@ -89,9 +89,9 @@ export function Reports() {
                 ) : (
                   <EmptyState title="No spending this month" art="chart" />
                 )}
-              </Section>
+              </PageSection>
 
-              <Section title="Top categories" note="This month, highest first.">
+              <PageSection title="Top categories" note="This month, highest first.">
                 {ins.categoryTotals.length > 0 ? (
                   <div className="rank-list">
                     {ins.categoryTotals.slice(0, 6).map((c) => (
@@ -118,50 +118,50 @@ export function Reports() {
                 ) : (
                   <EmptyState title="No categories to rank yet" art="chart" />
                 )}
-              </Section>
+              </PageSection>
 
-              <Section title="This week vs last week" note="By day.">
+              <PageSection title="This week vs last week" note="By day.">
                 <div className="chart-body">
                   <WeekdayComparisonChart data={weekday} />
                 </div>
-              </Section>
+              </PageSection>
             </>
           }
         >
-          <Section
+          <PageSection
             title="Monthly spending"
             note="Last 12 months."
           >
             <div className="chart-body">
               <SpendingTrendChart data={yearTrend} />
             </div>
-          </Section>
+          </PageSection>
 
-          <Section
+          <PageSection
             title="Income vs expenses"
             note="Last 12 months."
           >
             <div className="chart-body">
               <IncomeExpenseChart data={yearTrend} />
             </div>
-          </Section>
+          </PageSection>
 
-          <Section
+          <PageSection
             title="Net savings"
             note="Income minus expenses, by month."
           >
             <div className="chart-body">
               <YearlyNetChart data={yearTrend} />
             </div>
-          </Section>
+          </PageSection>
 
-          <Section title="Daily spending" note="This month.">
+          <PageSection title="Daily spending" note="This month.">
             <div className="chart-body">
               <DailySpendingChart data={ins.dailyTotals} />
             </div>
-          </Section>
-        </WithAside>
-      </Stack>
-    </Sheet>
+          </PageSection>
+        </PageWithAside>
+      </PageStack>
+    </PageLayout>
   );
 }

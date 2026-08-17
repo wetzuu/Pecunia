@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
-import { useStore } from '@/store/useStore';
-import { useToast } from '@/store/useToast';
+import { useFinanceStore } from '@/store/useFinanceStore';
+import { useToastStore } from '@/store/useToastStore';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { Icon, ICON } from '@/components/ui/Icon';
 import { formatCurrency } from '@/lib/format';
@@ -10,10 +10,10 @@ interface QuickActionsProps {
 }
 
 export function QuickActions({ onManage }: QuickActionsProps) {
-  const shortcuts = useStore((s) => s.shortcuts);
-  const fireShortcut = useStore((s) => s.fireShortcut);
-  const symbol = useStore((s) => s.settings.currencySymbol);
-  const notify = useToast((s) => s.notify);
+  const shortcuts = useFinanceStore((s) => s.shortcuts);
+  const fireShortcut = useFinanceStore((s) => s.fireShortcut);
+  const symbol = useFinanceStore((s) => s.settings.currencySymbol);
+  const notify = useToastStore((s) => s.notify);
 
   return (
     <div className="slips">

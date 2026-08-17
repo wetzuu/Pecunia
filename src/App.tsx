@@ -1,29 +1,33 @@
 import { useEffect, useRef } from 'react';
-import { Route, Routes, useLocation, type Location } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, type Location } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Rail } from './components/desk/Rail';
+import { SidebarNavigation } from './components/layout/SidebarNavigation';
 import { TransactionEditor } from './components/transactions/TransactionEditor';
 import { Toaster } from './components/ui/Toaster';
-import { TreasuryHall } from './pages/TreasuryHall';
-import { Ledger } from './pages/Ledger';
-import { Allocation } from './pages/Allocation';
+import { Dashboard } from './pages/Dashboard';
+import { Transactions } from './pages/Transactions';
+import { Budgets } from './pages/Budgets';
 import { Reports } from './pages/Reports';
-import { Accounts } from './pages/Accounts';
-import { Archives } from './pages/Archives';
+import { Categories } from './pages/Categories';
+import { Settings } from './pages/Settings';
 import './styles/ui.css';
 import './styles/desk.css';
 import './styles/pages.css';
 
-function SheetRoutes({ at }: { at: Location }) {
+function AppRoutes({ location }: { location: Location }) {
   return (
-    <Routes location={at}>
-      <Route path="/" element={<TreasuryHall />} />
-      <Route path="/ledger" element={<Ledger />} />
-      <Route path="/allocation" element={<Allocation />} />
+    <Routes location={location}>
+      <Route path="/" element={<Dashboard />} />
+      <Route path="/transactions" element={<Transactions />} />
+      <Route path="/budgets" element={<Budgets />} />
       <Route path="/reports" element={<Reports />} />
-      <Route path="/accounts" element={<Accounts />} />
-      <Route path="/archives" element={<Archives />} />
-      <Route path="*" element={<TreasuryHall />} />
+      <Route path="/categories" element={<Categories />} />
+      <Route path="/settings" element={<Settings />} />
+      <Route path="/ledger" element={<Navigate to="/transactions" replace />} />
+      <Route path="/allocation" element={<Navigate to="/budgets" replace />} />
+      <Route path="/accounts" element={<Navigate to="/categories" replace />} />
+      <Route path="/archives" element={<Navigate to="/settings" replace />} />
+      <Route path="*" element={<Dashboard />} />
     </Routes>
   );
 }
@@ -44,10 +48,9 @@ export default function App() {
 
   return (
     <div className="desk">
-      <Rail />
+      <SidebarNavigation />
 
       <main className="surface" ref={surface}>
-        {}
         <motion.div
           key={location.pathname}
           className="surface__sheet"
@@ -55,7 +58,7 @@ export default function App() {
           animate={SETTLE.animate}
           transition={{ duration: 0.3, ease: [0.22, 0.61, 0.24, 1] }}
         >
-          <SheetRoutes at={location} />
+          <AppRoutes location={location} />
         </motion.div>
       </main>
 

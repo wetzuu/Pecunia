@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { TextInput, Select } from '@/components/ui/Field';
 import { Icon, ICON } from '@/components/ui/Icon';
 import { CategoryIcon, CATEGORY_ICONS } from '@/components/ui/CategoryIcon';
-import { useStore } from '@/store/useStore';
+import { useFinanceStore } from '@/store/useFinanceStore';
 import { formatCurrency } from '@/lib/format';
 import type { CategoryIconId, Shortcut, TransactionType } from '@/types';
 import { cx } from '@/lib/utils';
@@ -24,14 +24,14 @@ const emptyDraft = (categoryId: string, method: string) => ({
 });
 
 export function ShortcutManager({ open, onClose }: ShortcutManagerProps) {
-  const shortcuts = useStore((s) => s.shortcuts);
-  const categories = useStore((s) => s.categories);
-  const methods = useStore((s) => s.paymentMethods);
-  const symbol = useStore((s) => s.settings.currencySymbol);
-  const addShortcut = useStore((s) => s.addShortcut);
-  const updateShortcut = useStore((s) => s.updateShortcut);
-  const deleteShortcut = useStore((s) => s.deleteShortcut);
-  const reorderShortcuts = useStore((s) => s.reorderShortcuts);
+  const shortcuts = useFinanceStore((s) => s.shortcuts);
+  const categories = useFinanceStore((s) => s.categories);
+  const methods = useFinanceStore((s) => s.paymentMethods);
+  const symbol = useFinanceStore((s) => s.settings.currencySymbol);
+  const addShortcut = useFinanceStore((s) => s.addShortcut);
+  const updateShortcut = useFinanceStore((s) => s.updateShortcut);
+  const deleteShortcut = useFinanceStore((s) => s.deleteShortcut);
+  const reorderShortcuts = useFinanceStore((s) => s.reorderShortcuts);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState(() =>

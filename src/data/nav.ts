@@ -3,16 +3,16 @@ export interface NavRoute {
   path: string;
   label: string;
 
-  plain: string;
+  description: string;
 
-  index: string;
+  order: string;
 }
 
 export const NAV_ROUTES: NavRoute[] = [
-  { path: '/', label: 'Overview', plain: 'Summary', index: '01' },
-  { path: '/ledger', label: 'Transactions', plain: 'All activity', index: '02' },
-  { path: '/allocation', label: 'Budgets', plain: 'Monthly limits', index: '03' },
-  { path: '/reports', label: 'Reports', plain: 'Charts and trends', index: '04' },
-  { path: '/accounts', label: 'Categories', plain: 'Spending groups', index: '05' },
-  { path: '/archives', label: 'Settings', plain: 'Preferences and data', index: '06' },
+  { path: '/', label: 'Overview', description: 'Summary', order: '01' },
+  { path: '/transactions', label: 'Transactions', description: 'All activity', order: '02' },
+  { path: '/budgets', label: 'Budgets', description: 'Monthly limits', order: '03' },
+  { path: '/reports', label: 'Reports', description: 'Charts and trends', order: '04' },
+  { path: '/categories', label: 'Categories', description: 'Spending groups', order: '05' },
+  { path: '/settings', label: 'Settings', description: 'Preferences and data', order: '06' },
 ];

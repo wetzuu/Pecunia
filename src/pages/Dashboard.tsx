@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { addDays, addMonths, addWeeks, addYears, format, isBefore, parseISO } from 'date-fns';
-import { Sheet, Section, WithAside, Stack } from '@/components/desk/Sheet';
+import { PageLayout, PageSection, PageWithAside, PageStack } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/Button';
 import { Icon, ICON } from '@/components/ui/Icon';
 import { StatCard } from '@/components/dashboard/StatCard';
@@ -11,8 +11,8 @@ import { CategoryDonut } from '@/components/charts/Charts';
 import { CategoryLegend } from '@/components/charts/CategoryLegend';
 import { TransactionList } from '@/components/transactions/TransactionList';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { useStore } from '@/store/useStore';
-import { useEditor } from '@/store/useEditor';
+import { useFinanceStore } from '@/store/useFinanceStore';
+import { useTransactionEditor } from '@/store/useTransactionEditor';
 import { useInsights } from '@/hooks/useInsights';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { clamp } from '@/lib/utils';
@@ -32,12 +32,12 @@ function nextOccurrence(t: Transaction, from: Date): Date | null {
   return isBefore(due, from) ? null : due;
 }
 
-export function TreasuryHall() {
-  const symbol = useStore((s) => s.settings.currencySymbol);
-  const transactions = useStore((s) => s.transactions);
-  const categories = useStore((s) => s.categories);
-  const budgets = useStore((s) => s.budgets);
-  const openNew = useEditor((s) => s.openNew);
+export function Dashboard() {
+  const symbol = useFinanceStore((s) => s.settings.currencySymbol);
+  const transactions = useFinanceStore((s) => s.transactions);
+  const categories = useFinanceStore((s) => s.categories);
+  const budgets = useFinanceStore((s) => s.budgets);
+  const openNew = useTransactionEditor((s) => s.openNew);
   const ins = useInsights();
   const [manageOpen, setManageOpen] = useState(false);
 
@@ -118,7 +118,7 @@ export function TreasuryHall() {
 
   return (
     <>
-      <Sheet
+      <PageLayout
         note="A summary of your finances today."
         actions={
           <Button variant="primary" onClick={() => openNew('expense')}>
@@ -126,7 +126,7 @@ export function TreasuryHall() {
           </Button>
         }
       >
-        <Stack>
+        <PageStack>
           {}
           <div className="headline">
             <div>
@@ -187,7 +187,7 @@ export function TreasuryHall() {
             />
           </div>
 
-          <WithAside
+          <PageWithAside
             aside={
               <>
                 {}
@@ -202,7 +202,7 @@ export function TreasuryHall() {
                 )}
 
                 {}
-                <Section
+                <PageSection
                   title="Budget progress"
                   note={plans.length > 0 ? 'This month, against your limits.' : undefined}
                 >
@@ -258,10 +258,10 @@ export function TreasuryHall() {
                       })}
                     </div>
                   )}
-                </Section>
+                </PageSection>
 
                 {}
-                <Section
+                <PageSection
                   title="Upcoming"
                   note="Recurring transactions due soon."
                 >
@@ -294,20 +294,20 @@ export function TreasuryHall() {
                       ))}
                     </div>
                   )}
-                </Section>
+                </PageSection>
               </>
             }
           >
             {}
-            <Section
+            <PageSection
               title="Quick add"
               note="Add common transactions in one click."
             >
               <QuickActions onManage={() => setManageOpen(true)} />
-            </Section>
+            </PageSection>
 
             {}
-            <Section
+            <PageSection
               title="Recent transactions"
               note="Your latest activity."
               actions={
@@ -323,10 +323,10 @@ export function TreasuryHall() {
                 emptyTitle="No transactions yet"
                 emptyText="Add your first transaction to get started."
               />
-            </Section>
+            </PageSection>
 
             {}
-            <Section title="Spending by category" note="This month.">
+            <PageSection title="Spending by category" note="This month.">
               {ins.categoryTotals.length > 0 ? (
                 <div className="plate">
                   <div style={{ position: 'relative', height: 178 }}>
@@ -347,10 +347,10 @@ export function TreasuryHall() {
                   art="chart"
                 />
               )}
-            </Section>
+            </PageSection>
 
             {}
-            <Section title="Statistics" note="This month.">
+            <PageSection title="Statistics" note="This month.">
               <div className="index-lines">
                 {glance.map((f) => (
                   <div className="index-line" key={f.label}>
@@ -363,10 +363,10 @@ export function TreasuryHall() {
                   </div>
                 ))}
               </div>
-            </Section>
-          </WithAside>
-        </Stack>
-      </Sheet>
+            </PageSection>
+          </PageWithAside>
+        </PageStack>
+      </PageLayout>
 
       <ShortcutManager open={manageOpen} onClose={() => setManageOpen(false)} />
     </>

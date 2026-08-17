@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Sheet, Section, Stack } from '@/components/desk/Sheet';
+import { PageLayout, PageSection, PageStack } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/Button';
 import { Icon, ICON } from '@/components/ui/Icon';
 import { CategoryIcon, CATEGORY_ICONS } from '@/components/ui/CategoryIcon';
 import { Modal } from '@/components/ui/Modal';
 import { TextInput, Select } from '@/components/ui/Field';
 import { StatCard } from '@/components/dashboard/StatCard';
-import { useStore } from '@/store/useStore';
-import { useToast } from '@/store/useToast';
+import { useFinanceStore } from '@/store/useFinanceStore';
+import { useToastStore } from '@/store/useToastStore';
 import { formatCurrency } from '@/lib/format';
 import type { Category, CategoryIconId } from '@/types';
 
@@ -16,14 +16,14 @@ const PALETTE = [
   '#7a6a86', '#8a5a3c', '#5c5548', '#46685f', '#4a6b4a', '#7d7566',
 ];
 
-export function Accounts() {
-  const categories = useStore((s) => s.categories);
-  const transactions = useStore((s) => s.transactions);
-  const symbol = useStore((s) => s.settings.currencySymbol);
-  const addCategory = useStore((s) => s.addCategory);
-  const updateCategory = useStore((s) => s.updateCategory);
-  const deleteCategory = useStore((s) => s.deleteCategory);
-  const notify = useToast((s) => s.notify);
+export function Categories() {
+  const categories = useFinanceStore((s) => s.categories);
+  const transactions = useFinanceStore((s) => s.transactions);
+  const symbol = useFinanceStore((s) => s.settings.currencySymbol);
+  const addCategory = useFinanceStore((s) => s.addCategory);
+  const updateCategory = useFinanceStore((s) => s.updateCategory);
+  const deleteCategory = useFinanceStore((s) => s.deleteCategory);
+  const notify = useToastStore((s) => s.notify);
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
@@ -83,7 +83,7 @@ export function Accounts() {
 
   return (
     <>
-      <Sheet
+      <PageLayout
         note="Groups used to organise transactions."
         actions={
           <Button variant="primary" onClick={openNew}>
@@ -91,7 +91,7 @@ export function Accounts() {
           </Button>
         }
       >
-        <Stack>
+        <PageStack>
           <div className="figures">
             <StatCard label="Categories" value={String(categories.length)} />
             <StatCard label="Default" value={String(categories.length - customCount)} />
@@ -103,7 +103,7 @@ export function Accounts() {
             />
           </div>
 
-          <Section title="All categories" note="Default categories first.">
+          <PageSection title="All categories" note="Default categories first.">
             <div className="card-drawer">
               {categories.map((c) => {
                 const s = stats.get(c.id) ?? { total: 0, count: 0 };
@@ -150,9 +150,9 @@ export function Accounts() {
                 );
               })}
             </div>
-          </Section>
-        </Stack>
-      </Sheet>
+          </PageSection>
+        </PageStack>
+      </PageLayout>
 
       {}
       <Modal

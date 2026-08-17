@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useStore } from '@/store/useStore';
+import { useFinanceStore } from '@/store/useFinanceStore';
 import { ChartTooltip } from './ChartTooltip';
 import { formatCompact } from '@/lib/format';
 import type { CategoryTotal, DayTotal, MonthTotal } from '@/lib/insights';
@@ -30,7 +30,7 @@ const INK_BURGUNDY = '#7d3b3b';
 const INK_NAVY = '#33465b';
 
 function useSymbol() {
-  return useStore((s) => s.settings.currencySymbol);
+  return useFinanceStore((s) => s.settings.currencySymbol);
 }
 
 export function SpendingTrendChart({ data }: { data: MonthTotal[] }) {
